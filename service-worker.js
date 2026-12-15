@@ -1,5 +1,5 @@
 /* Aaradhya Mart PWA Service Worker — root and GitHub Pages project-path safe */
-const CACHE_NAME = 'aaradhya-mart-pwa-v12';
+const CACHE_NAME = 'aaradhya-mart-pwa-v13';
 const BASE_URL = new URL('./', self.registration.scope);
 const CORE_ASSETS = [
   './',
