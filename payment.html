@@ -151,6 +151,21 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
 }
 
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* Order hand-off confirmation */
+.order-success-overlay{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,22,39,.68);backdrop-filter:blur(7px)}
+.order-success-overlay.is-visible{display:flex}
+.order-success-card{width:min(440px,100%);padding:30px 26px 24px;background:#fff;border:1px solid #e5ebf2;border-radius:22px;box-shadow:0 28px 90px rgba(0,0,0,.25);text-align:center;color:#172337}
+.order-success-icon{width:64px;height:64px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;background:#eaf8ef;color:#12834a;font-size:32px;font-weight:900;border:1px solid #ccebd7}
+.order-success-card h2{margin:0 0 8px;color:#10243b;font-size:23px;letter-spacing:-.03em}
+.order-success-card .success-order-id{display:inline-block;margin:7px 0 12px;padding:7px 11px;border-radius:8px;background:#f2f5f9;color:#29425e;font-size:11px;font-weight:800;overflow-wrap:anywhere}
+.order-success-card p{margin:0 auto 12px;max-width:350px;color:#5f6f82;font-size:12px;line-height:1.65}
+.order-success-card .payment-pending-note{padding:10px 12px;border:1px solid #f0dfbd;border-radius:11px;background:#fffaf0;color:#805b1c;font-size:11px}
+.order-success-countdown{margin-top:16px;color:#718096;font-size:11px}
+.order-success-countdown strong{color:#10243b;font-size:16px;font-variant-numeric:tabular-nums}
+.order-success-home{display:block;width:100%;margin-top:15px;padding:12px 16px;border:0;border-radius:11px;background:#10243b;color:#fff;font-size:12px;font-weight:850;cursor:pointer}
+@media(max-width:420px){.order-success-card{padding:25px 18px 20px;border-radius:18px}.order-success-card h2{font-size:21px}}
+
 </style>
 </head>
 <body>
@@ -218,6 +233,19 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
   </section>
 </main>
 <footer class="pay-footer">Aaradhya Mart · Thank you for shopping with us</footer>
+
+<div class="order-success-overlay" id="orderSuccessOverlay" role="dialog" aria-modal="true" aria-labelledby="orderSuccessTitle" aria-hidden="true">
+  <div class="order-success-card">
+    <div class="order-success-icon" aria-hidden="true">✓</div>
+    <h2 id="orderSuccessTitle">Order request received!</h2>
+    <div class="success-order-id" id="successOrderId">Order ID</div>
+    <p>Your order has been saved with Aaradhya Mart. WhatsApp has opened with your order details. Please press <strong>Send</strong> there and attach your payment screenshot.</p>
+    <p class="payment-pending-note"><strong>Payment verification pending:</strong> Your payment will be confirmed only after Aaradhya Mart verifies the actual UPI credit.</p>
+    <div class="order-success-countdown">Returning to Home in <strong id="homeCountdown">5</strong> seconds</div>
+    <button class="order-success-home" id="goHomeNow" type="button">Continue to Home</button>
+  </div>
+</div>
+
 <script>
 (() => {
   // Review Order uses the checkout.html link; checkout restores the saved form draft.
@@ -316,9 +344,45 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
       "I am attaching my payment screenshot. Please verify the payment."
     ].join("\n");
     const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
-    window.open(whatsappUrl, "_blank");
+    // Open WhatsApp directly from the user's click so popup blockers are less likely to interfere.
+    const whatsappWindow = window.open(whatsappUrl, "_blank");
+    if (!whatsappWindow) {
+      error.textContent = "WhatsApp could not be opened. Please allow pop-ups for this website and try again.";
+      error.style.display = "block";
+      return;
+    }
+
     error.style.display = "none";
-    document.getElementById("sendBtn").textContent = "WHATSAPP OPENED — SEND YOUR MESSAGE";
+    const sendButton = document.getElementById("sendBtn");
+    sendButton.disabled = true;
+    sendButton.textContent = "WHATSAPP OPENED";
+
+    // The Firestore order was saved by checkout.html before this page opened.
+    // Clear only the local cart/draft after the WhatsApp hand-off succeeds; do not mark UPI as paid.
+    try { localStorage.removeItem("aaradhyaMartCart"); } catch (_) {}
+    try { sessionStorage.removeItem("am_payment_order"); } catch (_) {}
+    try { sessionStorage.removeItem("am_checkout_draft"); } catch (_) {}
+
+    const overlay = document.getElementById("orderSuccessOverlay");
+    const countdown = document.getElementById("homeCountdown");
+    document.getElementById("successOrderId").textContent = "Order ID: " + order.orderId;
+    overlay.classList.add("is-visible");
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    let secondsLeft = 5;
+    countdown.textContent = String(secondsLeft);
+    const countdownTimer = window.setInterval(() => {
+      secondsLeft -= 1;
+      countdown.textContent = String(Math.max(0, secondsLeft));
+      if (secondsLeft <= 0) window.clearInterval(countdownTimer);
+    }, 1000);
+    const returnHome = () => {
+      window.clearInterval(countdownTimer);
+      window.location.replace("./index.html");
+    };
+    document.getElementById("goHomeNow").addEventListener("click", returnHome, { once: true });
+    window.setTimeout(returnHome, 5000);
   });
 
 })();
