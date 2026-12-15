@@ -10,24 +10,30 @@
   <title>Track Order | Aaradhya Mart</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    /* Aaradhya Mart animated order tracker */
-    .result-box { animation:trackReveal .45s ease both; }
+    /* Aaradhya Mart order-tracking motion: restrained, accessible and status-led. */
+    .result-box { animation: trackReveal .48s cubic-bezier(.2,.75,.25,1) both; }
     .tracker-wrap { --track-progress:0%; position:relative; overflow:visible; }
     .tracker-steps { position:relative; }
-    .tracker-progress-line { transition:width 1s cubic-bezier(.2,.8,.2,1); background-image:linear-gradient(90deg,#22c55e,#70e2a1,#22c55e); background-size:220px 100%; animation:lineShimmer 3s linear infinite; }
-    .step.active .step-icon { animation:iconPop .45s ease both; }
-    .step.current .step-icon { animation:successPulse 2s ease-in-out infinite; }
+    .tracker-progress-line { transition:width 1.05s cubic-bezier(.2,.8,.2,1); background-image:linear-gradient(90deg,#15966b,#61d6a0,#15966b); background-size:220px 100%; animation:lineShimmer 3.8s linear infinite; }
+    .step.active .step-icon { animation:iconPop .42s cubic-bezier(.2,.8,.2,1) both; }
+    .step.current .step-icon { animation:successPulse 2.2s ease-in-out infinite; }
     .step.current .step-label { color:#10243b; font-weight:800; }
-    .tracker-delivery-truck { position:absolute; top:-29px; left:var(--track-progress); z-index:3; font-size:22px; line-height:1; transform:translateX(-50%); animation:truckRide 1.25s ease-in-out infinite, truckGlow 2s ease-in-out infinite; transition:left 1s cubic-bezier(.2,.8,.2,1); pointer-events:none; }
+    .tracker-delivery-truck { position:absolute; top:-29px; left:var(--track-progress); z-index:3; font-size:22px; line-height:1; transform:translateX(-50%); filter:drop-shadow(0 3px 4px rgba(16,36,59,.22)); animation:truckRide 1.45s ease-in-out infinite; transition:left 1.05s cubic-bezier(.2,.8,.2,1); pointer-events:none; }
     .tracker-wrap.is-delivered .tracker-delivery-truck { display:none; }
-    .tracker-wrap.is-delivered .step:last-child .step-icon { animation:successPulse 1.7s ease-in-out infinite; }
+    .tracker-wrap.is-delivered .step:last-child .step-icon { animation:successPulse 1.8s ease-in-out infinite; }
     .tracker-wrap.is-cancelled { animation:trackReveal .4s ease both; }
-    #trackBtn { transition:transform .2s ease, opacity .2s ease; }
-    #trackBtn:not(:disabled):hover { transform:translateY(-2px); }
+    #trackBtn { transition:transform .2s ease, opacity .2s ease, box-shadow .2s ease; }
+    #trackBtn:not(:disabled):hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(16,36,59,.16); }
     #trackBtn:disabled { opacity:.75; cursor:wait; }
     .track-loading-dot { display:inline-block; width:7px; height:7px; margin:0 2px; border-radius:50%; background:currentColor; animation:loadingDots .9s infinite ease-in-out; }
     .track-loading-dot:nth-child(2) { animation-delay:.15s; } .track-loading-dot:nth-child(3) { animation-delay:.3s; }
-    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+    @keyframes trackReveal { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes iconPop { 0% { transform:scale(.82); } 65% { transform:scale(1.16); } 100% { transform:scale(1.1); } }
+    @keyframes successPulse { 0%,100% { box-shadow:0 0 0 0 rgba(21,150,107,.22); } 55% { box-shadow:0 0 0 8px rgba(21,150,107,0); } }
+    @keyframes lineShimmer { from { background-position:0 0; } to { background-position:220px 0; } }
+    @keyframes truckRide { 0%,100% { transform:translate(-50%,0) rotate(0); } 50% { transform:translate(-50%,-3px) rotate(-2deg); } }
+    @keyframes loadingDots { 0%,80%,100% { opacity:.35; transform:translateY(0); } 40% { opacity:1; transform:translateY(-3px); } }
+    @media (prefers-reduced-motion:reduce) { .track-page *, .track-page *::before, .track-page *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
 
     .cancel-reason-card{margin:16px 0;padding:15px 16px;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:10px;background:#fff7f7;color:#7f1d1d}
     .cancel-reason-card strong{display:block;margin-bottom:6px;color:#991b1b;font-size:14px}
@@ -65,7 +71,6 @@
 
   <link rel="stylesheet" href="./bottom-nav.css">
   <link rel="stylesheet" href="redesign.css?v=2">
-<style>*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style>
 </head>
 <body class="track-page">
   <header class="site-header">
