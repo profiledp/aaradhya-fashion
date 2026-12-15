@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=2">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=2">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243b">
+<title>Secure UPI Payment | Aaradhya Mart</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bottom-nav.css?v=3">
+<style>
+:root{--pay-navy:#10243b;--pay-blue:#1d4268;--pay-gold:#d7b77a;--pay-green:#12834a;--pay-ink:#172337;--pay-muted:#64748b;--pay-line:#e6ebf1}
+*{box-sizing:border-box}
+html{min-height:100%;background:#f4f7fb}
+body{display:block!important;width:100%;min-height:100vh;margin:0;background:radial-gradient(circle at 15% 10%,#e7eef7 0,transparent 32%),linear-gradient(180deg,#f7f9fc 0%,#edf2f7 100%);color:var(--pay-ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.pay-header{height:76px;padding:0 clamp(18px,5vw,72px);display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(16,36,59,.08);box-shadow:0 4px 18px rgba(16,36,59,.04);position:relative;z-index:2}
+.pay-brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--pay-navy);font-weight:900;letter-spacing:.08em;font-size:15px}
+.pay-logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#173b61,#0d2035);color:#fff;border:1px solid #d7b77a;box-shadow:0 5px 14px #10243b22;font-family:Georgia,serif;font-size:17px;letter-spacing:-.05em}
+.pay-brand small{display:block;color:#9a7b43;font-size:9px;letter-spacing:.2em;margin-top:3px}
+.pay-back{display:inline-flex;align-items:center;gap:7px;color:var(--pay-navy);text-decoration:none;font-size:13px;font-weight:750;padding:10px 14px;border:1px solid var(--pay-line);border-radius:11px;background:#fff;transition:none}
+.pay-back:hover{border-color:var(--pay-gold);transform:translateY(-1px)}
+.pay-wrap{width:min(1040px,calc(100% - 32px));margin:38px auto 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,410px);gap:22px;align-items:start;animation:none}
+.pay-intro{padding:28px 8px 0 4px}
+.pay-kicker{display:inline-flex;align-items:center;gap:8px;color:#96743d;background:#fbf6eb;border:1px solid #eee1c5;border-radius:99px;padding:7px 12px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.pay-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#21a366;box-shadow:0 0 0 4px #21a3661c}
+.pay-intro h1{font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.04em;color:var(--pay-navy);margin:20px 0 12px;max-width:520px}
+.pay-intro>p{font-size:15px;line-height:1.75;color:var(--pay-muted);max-width:480px;margin:0}
+.pay-benefits{display:grid;gap:13px;margin-top:30px;max-width:440px}
+.pay-benefit{display:flex;gap:12px;align-items:center;color:#43536a;font-size:13px;line-height:1.45}
+.pay-benefit span:first-child{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#fff;border:1px solid var(--pay-line);box-shadow:0 4px 12px #10243b08}
+.pay-card{background:rgba(255,255,255,.97);border:1px solid #e4eaf1;border-radius:23px;padding:24px;box-shadow:0 22px 65px rgba(16,36,59,.11),0 3px 10px rgba(16,36,59,.04);position:relative;overflow:hidden}
+.pay-card:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#10243b,#d7b77a,#12834a)}
+.pay-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.pay-card-head h2{margin:0;color:var(--pay-navy);font-size:18px;letter-spacing:-.02em}
+.secure-tag{display:inline-flex;align-items:center;gap:5px;color:#16804a;background:#edf9f1;border:1px solid #d5efde;border-radius:99px;padding:6px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+.pay-summary{background:linear-gradient(135deg,#f7f9fc,#f1f5f9);border:1px solid #e8edf3;border-radius:14px;padding:13px 15px;margin-bottom:16px;color:#42536a;font-size:12px;line-height:1.8}
+.pay-amount-box{text-align:center;padding:14px 12px 16px;border-radius:17px;background:linear-gradient(145deg,#10243b,#1d4268);color:#fff;position:relative;overflow:hidden}
+.pay-amount-box:after{content:"";position:absolute;width:180px;height:180px;right:-75px;top:-105px;border-radius:50%;border:1px solid #ffffff20;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff05}
+.pay-amount-label{font-size:10px;letter-spacing:.16em;font-weight:800;color:#cbd7e5}
+.pay-amount{font-size:36px;line-height:1.2;font-weight:900;letter-spacing:-.04em;margin-top:5px;color:#fff}
+.pay-qr-frame{width:min(100%,286px);margin:17px auto 10px;padding:10px;background:#fff;border:1px solid #e7ebf0;border-radius:18px;box-shadow:0 9px 24px #10243b12;animation:none}
+.pay-qr{display:block;width:100%;height:auto;border-radius:10px}
+.pay-merchant{text-align:center;color:#69788b;font-size:11px;margin:0 0 15px}
+.pay-steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 15px}
+.pay-step{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;background:#f7f9fb;border:1px solid #e8edf2;border-radius:99px;color:#526176;font-size:10px;font-weight:700}
+.pay-notice{display:flex;gap:10px;padding:12px;border:1px solid #f1dfbd;background:#fffaf0;border-radius:13px;color:#865d1e;font-size:11px;line-height:1.55;margin:15px 0}
+.pay-notice strong{color:#704b12}
+.pay-form label{display:block;font-size:12px;font-weight:800;color:#34445a;margin:13px 0 6px}
+.pay-form input{width:100%;height:47px;padding:0 13px;border:1px solid #d8e0e9;border-radius:11px;background:#fff;font-size:14px;color:#172337;outline:none;transition:none}
+.pay-form input:focus{border-color:#b99553;box-shadow:0 0 0 4px #d7b77a25}
+.pay-form input::placeholder{color:#9aa6b5}
+.pay-send{width:100%;min-height:51px;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:17px;padding:13px 16px;border:0;border-radius:12px;background:linear-gradient(135deg,#168b50,#08723d);color:#fff;font-size:12px;font-weight:900;letter-spacing:.045em;cursor:pointer;box-shadow:0 9px 20px #12834a30;transition:none}
+.pay-send:hover{box-shadow:0 13px 25px #12834a3b;filter:saturate(1.08)}
+.pay-send:active{transform:translateY(0) scale(.99)}
+.pay-send:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.pay-error{display:none;color:#c62828;font-size:12px;margin:10px 0 0}
+.pay-footnote{font-size:10px;line-height:1.6;color:#7a8798;margin:12px 2px 0}
+.pay-footer{text-align:center;color:#8b97a7;font-size:11px;padding:0 15px 26px}
+.bill-breakdown{margin:15px 0 16px;padding:15px;border:1px solid #e5ebf2;border-radius:15px;background:#fff}
+.bill-heading{display:flex;justify-content:space-between;align-items:center;color:#203650;font-size:13px;margin-bottom:10px}
+.bill-heading span{font-size:10px;color:#8a97a7;font-weight:700}
+.bill-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:7px 0;color:#617086;font-size:12px;line-height:1.4}
+.bill-row strong{color:#26384e;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.discount-row strong{color:#16834b}
+.bill-divider{height:1px;background:#e9eef3;margin:7px 0}
+.advance-row span,.advance-row strong{color:#12834a;font-weight:850}
+.balance-row span,.balance-row strong{color:#a36b16;font-weight:750}
+.bill-total{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:9px;padding:11px 12px;border-radius:11px;background:#10243b;color:#fff;font-size:11px;font-weight:800}
+.bill-total strong{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+ 
+.order-receipt{grid-column:1/-1;border:1px dashed #cbd5e1;border-radius:13px;padding:13px;margin-top:4px;background:#fff}
+.receipt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:9px;border-bottom:1px solid #e8edf3}
+.receipt-head strong{display:block;color:#10243b;font-size:12px;letter-spacing:.08em}
+.receipt-head small{display:block;color:#718096;font-size:10px;margin-top:3px}
+.receipt-print{border:1px solid #d9e1ea;border-radius:8px;background:#f8fafc;padding:7px 10px;font-size:10px;font-weight:800;color:#29425e;cursor:pointer}
+.receipt-meta{font-size:11px;line-height:1.6;color:#4b5c70;padding:9px 0}
+.receipt-items{border-top:1px solid #edf1f5;border-bottom:1px solid #edf1f5;padding:6px 0}
+.receipt-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 0;font-size:11px;color:#43536a}
+.receipt-item small{display:block;color:#8491a2;font-size:9px;margin-top:2px}
+.receipt-address{font-size:10px;line-height:1.5;color:#64748b;padding-top:8px}
+.whatsapp-confirm{grid-column:1/-1;padding:13px;border-radius:13px;background:#effaf3;border:1px solid #ccebd7;color:#17633b}
+.whatsapp-confirm p{font-size:11px;line-height:1.5;margin:5px 0 10px;color:#49735a}
+.finish-order{width:100%;border:0;border-radius:9px;padding:12px;background:#12834a;color:#fff;font-size:11px;font-weight:900;cursor:pointer}
+@page{size:A4;margin:14mm}
+@media print{
+  html,body{background:#fff!important;min-height:0!important;margin:0!important;padding:0!important}
+  body *{visibility:hidden!important}
+  .order-receipt,.order-receipt *{visibility:visible!important}
+  .order-receipt{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:18px!important;border:1px solid #cbd5e1!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;break-inside:avoid}
+  .receipt-actions{display:none!important}
+  .receipt-head{border-bottom:1px solid #cbd5e1!important}
+  .receipt-item,.receipt-meta,.receipt-address{color:#111827!important}
+}
+
+@media(max-width:780px){.pay-header{height:68px;padding:0 16px}.pay-wrap{grid-template-columns:1fr;width:min(500px,calc(100% - 24px));margin:19px auto 35px;gap:16px}.pay-intro{padding:8px 3px 0}.pay-intro h1{font-size:28px;margin:13px 0 8px}.pay-intro>p{font-size:13px}.pay-benefits{display:none}.pay-card{padding:18px;border-radius:19px}.pay-qr-frame{width:min(100%,260px)}.pay-amount{font-size:32px}}
+@media(max-width:390px){.pay-brand{font-size:12px}.pay-logo{width:38px;height:38px}.pay-back{padding:9px 10px}.pay-card{padding:15px}.pay-card-head h2{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Compact payment layout: desktop two-column payment card, mobile single-column */
+.pay-wrap{width:min(1160px,calc(100% - 36px));grid-template-columns:minmax(230px,.72fr) minmax(0,1.5fr);gap:26px;margin:24px auto 34px}
+.pay-intro{padding:20px 6px 0 4px}
+.pay-intro h1{font-size:clamp(27px,3vw,36px);margin:15px 0 9px}
+.pay-intro>p{font-size:13px;line-height:1.6}
+.pay-benefits{gap:9px;margin-top:20px}
+.pay-benefit{font-size:12px}
+.pay-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;row-gap:10px;padding:20px;align-items:start}
+.pay-card-head{grid-column:1/-1;margin-bottom:2px}
+.pay-summary{grid-column:1/-1;margin:0;padding:10px 13px;line-height:1.55}
+.bill-breakdown{grid-column:1;grid-row:3 / span 3;margin:0;padding:13px}
+.pay-amount-box{grid-column:2;grid-row:3;padding:12px}
+.pay-amount{font-size:31px}
+.pay-qr-frame{grid-column:2;grid-row:4;width:min(100%,205px);margin:0 auto;padding:8px}
+.pay-merchant{grid-column:2;grid-row:5;margin:0;font-size:10px}
+.pay-steps{grid-column:2;grid-row:6;margin:0;gap:5px}
+.pay-step{font-size:9px;padding:6px 8px}
+.pay-notice{grid-column:1;grid-row:6;margin:0;padding:10px;font-size:10px}
+.pay-form{grid-column:1;grid-row:7}
+.pay-form label{margin:8px 0 5px}
+.pay-form input{height:43px}
+.pay-send{min-height:46px;margin-top:12px}
+.pay-footnote{grid-column:1/-1;margin:0;font-size:10px}
+.pay-footer{padding-bottom:18px}
+@media(max-width:780px){
+ .pay-wrap{display:grid;grid-template-columns:1fr;width:min(500px,calc(100% - 22px));margin:12px auto 22px;gap:10px}
+ .pay-intro{padding:3px 2px 0}
+ .pay-intro h1{font-size:23px;margin:8px 0 5px}
+ .pay-intro>p{font-size:12px;line-height:1.45}
+ .pay-kicker{font-size:9px;padding:5px 9px}
+ .pay-benefits{display:none}
+ .pay-card{display:flex;flex-direction:column;gap:9px;padding:14px;border-radius:17px}
+ .pay-card-head{width:100%;margin:0 0 2px}
+ .pay-summary{width:100%;margin:0;padding:9px 11px}
+ .bill-breakdown{width:100%;margin:0;padding:11px}
+ .bill-row{padding:5px 0;font-size:11px}
+ .pay-amount-box{width:100%;padding:10px}
+ .pay-amount{font-size:28px}
+ .pay-qr-frame{width:min(100%,190px);margin:0 auto;padding:7px}
+ .pay-merchant{margin:0 0 2px;font-size:10px}
+ .pay-steps{margin:0 0 2px}
+ .pay-notice{width:100%;margin:0;padding:9px;font-size:10px}
+ .pay-form{width:100%}
+ .pay-form label{margin:7px 0 4px;font-size:11px}
+ .pay-form input{height:42px;font-size:13px}
+ .pay-send{min-height:45px;margin-top:10px;font-size:11px}
+ .pay-footnote{margin:0;font-size:9px}
+ .pay-footer{font-size:10px;padding-bottom:14px}
+}
+
+*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+</style>
+</head>
+<body>
+<header class="pay-header">
+  <a class="pay-brand" href="index.html"><span class="pay-logo">AM</span><span>AARADHYA MART<small>PAYMENT CHECKOUT</small></span></a>
+  <a class="pay-back" id="reviewOrderBack" href="checkout.html">← <span>Review Order</span></a>
+</header>
+
+<main class="pay-wrap">
+  <section class="pay-intro">
+    <span class="pay-kicker">Simple · Secure · UPI</span>
+    <h1>Pay securely with UPI.</h1>
+    <p>Scan the QR using any UPI app, pay the advance amount and share your payment screenshot on WhatsApp.</p>
+    <div class="pay-benefits">
+      <div class="pay-benefit"><span>🔒</span><span><strong>Direct UPI payment</strong><br>Pay directly to the merchant QR.</span></div>
+      <div class="pay-benefit"><span>🧾</span><span><strong>Order-linked details</strong><br>Your Order ID and amount are included in the WhatsApp message.</span></div>
+      <div class="pay-benefit"><span>✓</span><span><strong>Manual payment confirmation</strong><br>Our team checks the actual payment credit.</span></div>
+    </div>
+  </section>
+
+  <section class="pay-card">
+    <div class="pay-card-head">
+      <h2>UPI Payment</h2>
+      <span class="secure-tag">✓ Merchant QR</span>
+    </div>
+    <div class="pay-summary" id="orderSummary">Loading order details…</div>
+    <div class="bill-breakdown" aria-label="Order payment breakdown">
+      <div class="bill-heading"><strong>Order payment summary</strong><span>₹ INR</span></div>
+      <div class="bill-row"><span>Subtotal (item amount)</span><strong id="billSubtotal">₹0</strong></div>
+      <div class="bill-row discount-row" id="billDiscountRow" hidden><span>Discount</span><strong id="billDiscount">−₹0</strong></div>
+      <div class="bill-row"><span>Order total</span><strong id="billTotal">₹0</strong></div>
+      <div class="bill-divider"></div>
+      <div class="bill-row advance-row"><span id="advanceLabel">20% advance payable now</span><strong id="billAdvance">₹0</strong></div>
+      <div class="bill-row balance-row"><span>Remaining payable on delivery</span><strong id="billRemaining">₹0</strong></div>
+      <div class="bill-total"><span>Total (advance + delivery balance)</span><strong id="billGrandTotal">₹0</strong></div>
+    </div>
+    <div class="pay-amount-box">
+      <div class="pay-amount-label">AMOUNT TO PAY NOW</div>
+      <div class="pay-amount" id="payAmount">₹0</div>
+    </div>
+    <div class="pay-qr-frame">
+      <img class="pay-qr" src="assets/upi-qr.png" alt="Aaradhya Fashion PhonePe merchant UPI QR code">
+    </div>
+    <p class="pay-merchant">Merchant name displayed in UPI app: <strong>Aaradhya Fashion</strong></p>
+    <div class="pay-steps">
+      <span class="pay-step">1 · Scan QR</span><span class="pay-step">2 · Pay amount</span><span class="pay-step">3 · Send screenshot</span>
+    </div>
+    <div class="pay-notice">
+      <span>ⓘ</span>
+      <span><strong>After payment:</strong> Enter the payer name shown in your UPI app. WhatsApp opens with your order details. Attach your payment screenshot and send the message.</span>
+    </div>
+    <div class="pay-form">
+      <label for="payer">Name shown in UPI app *</label>
+      <input id="payer" type="text" maxlength="80" autocomplete="name" placeholder="Enter payer name">
+      <button class="pay-send" id="sendBtn" type="button">SEND PAYMENT DETAILS ON WHATSAPP <span>↗</span></button>
+      <p class="pay-error" id="error"></p>
+    </div>
+    <p class="pay-footnote">Your order is saved on the website. Payment remains pending until Aaradhya Mart verifies the actual credit. Attach your payment screenshot in WhatsApp before sending. You do not need to return here to confirm.</p>
+    <section class="order-receipt" id="orderReceipt">
+      <div class="receipt-head"><div><strong>ORDER SLIP</strong><small id="receiptOrderId">Order details</small></div><div class="receipt-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="saveSlip" class="receipt-print">Save Slip</button><button type="button" id="printSlip" class="receipt-print">Print Slip</button></div></div>
+      <div class="receipt-meta" id="receiptCustomer"></div>
+      <div class="receipt-items" id="receiptItems"></div>
+      <div class="receipt-address" id="receiptAddress"></div>
+    </section>
+  </section>
+</main>
+<footer class="pay-footer">Aaradhya Mart · Thank you for shopping with us</footer>
+<script>
+(() => {
+  // Review Order uses the checkout.html link; checkout restores the saved form draft.
+
+  const WHATSAPP_NUMBER = "918931911428";
+  const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+  let order = null;
+  try { order = JSON.parse(sessionStorage.getItem("am_payment_order") || "null"); } catch (_) {}
+  const summary = document.getElementById("orderSummary");
+  const error = document.getElementById("error");
+  if (!order || !order.orderId) {
+    summary.textContent = "Order details are not available here. Please open this payment page from your checkout confirmation.";
+    document.getElementById("sendBtn").disabled = true;
+    document.getElementById("payAmount").textContent = "—";
+    return;
+  }
+  document.getElementById("payAmount").textContent = money(order.paymentAmount);
+  document.getElementById("billSubtotal").textContent = money(order.subtotal);
+  if (Number(order.discount || 0) > 0) {
+    document.getElementById("billDiscountRow").hidden = false;
+    document.getElementById("billDiscount").textContent = "−" + money(order.discount);
+  }
+  document.getElementById("billTotal").textContent = money(order.total);
+  document.getElementById("billAdvance").textContent = money(order.paymentAmount);
+  document.getElementById("billRemaining").textContent = money(order.remainingAmount);
+  document.getElementById("billGrandTotal").textContent = money(Number(order.paymentAmount || 0) + Number(order.remainingAmount || 0));
+  document.getElementById("advanceLabel").textContent = order.paymentMode === "Online" ? "100% payment payable now" : "20% advance payable now";
+  summary.innerHTML =
+    "<strong>Order ID:</strong> " + escapeHtml(order.orderId) + "<br>" +
+    "<strong>Customer:</strong> " + escapeHtml(order.customerName || "") + "<br>" +
+    "<strong>Order total:</strong> " + money(order.total) + "<br>" +
+    "<strong>Payment now:</strong> " + money(order.paymentAmount) + "<br>" +
+    "<strong>Pay on delivery:</strong> " + money(order.remainingAmount) + "<br>" +
+    "<strong>Payment type:</strong> " + (order.paymentMode === "Online" ? "100% UPI" : "20% UPI advance (COD)");
+  function escapeHtml(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  // Render a printable order slip from the checkout payload.
+  document.getElementById("receiptOrderId").textContent = "Order ID: " + order.orderId;
+  document.getElementById("receiptCustomer").innerHTML =
+    "<strong>Customer:</strong> " + escapeHtml(order.customerName || "—") +
+    " &nbsp; | &nbsp; <strong>Phone:</strong> " + escapeHtml(order.customerPhone || "—") +
+    "<br><strong>Date:</strong> " + escapeHtml(order.orderDate || "—");
+  document.getElementById("receiptAddress").innerHTML =
+    "<strong>Delivery address:</strong> " + escapeHtml(order.address || "Not provided");
+  document.getElementById("receiptItems").innerHTML = (order.products || []).map(p =>
+    '<div class="receipt-item"><span>' + escapeHtml(p.name || "Product") +
+    '<small>Size: ' + escapeHtml(p.size || "N/A") + ' · Colour: ' + escapeHtml(p.color || "N/A") +
+    ' · Qty: ' + escapeHtml(p.qty || 0) + '</small></span><strong>' +
+    money(Number(p.price || 0) * Number(p.qty || 0)) + '</strong></div>'
+  ).join("") || '<div class="receipt-item">Item details unavailable</div>';
+
+  // Print the visible order slip only.
+  document.getElementById("printSlip").addEventListener("click", () => window.print());
+
+  // Save a self-contained HTML copy of the order slip for the customer.
+  document.getElementById("saveSlip").addEventListener("click", () => {
+    const receipt = document.getElementById("orderReceipt").cloneNode(true);
+    receipt.querySelectorAll("button").forEach(button => button.remove());
+    const slipHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aaradhya Mart Order Slip</title><style>body{font-family:Arial,sans-serif;color:#172337;margin:24px}.order-receipt{max-width:760px;margin:auto;border:1px solid #cbd5e1;border-radius:12px;padding:20px}.receipt-head{display:flex;justify-content:space-between;border-bottom:1px solid #e8edf3;padding-bottom:12px}.receipt-head strong{font-size:16px}.receipt-head small{display:block;color:#64748b;margin-top:5px}.receipt-meta{font-size:13px;line-height:1.7;padding:12px 0}.receipt-items{border-top:1px solid #edf1f5;border-bottom:1px solid #edf1f5;padding:8px 0}.receipt-item{display:grid;grid-template-columns:1fr auto;gap:10px;padding:8px 0;font-size:13px}.receipt-item small{display:block;color:#64748b;font-size:11px;margin-top:4px}.receipt-address{font-size:12px;line-height:1.6;padding-top:12px}@media print{body{margin:0}.order-receipt{border:0;border-radius:0}}</style></head><body>${receipt.outerHTML}</body></html>`;
+    const blob = new Blob([slipHtml], {type:"text/html;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Aaradhya-Mart-Order-${String(order.orderId).replace(/[^a-zA-Z0-9_-]/g,"_")}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  document.getElementById("sendBtn").addEventListener("click", () => {
+    const payer = document.getElementById("payer").value.trim();
+    if (payer.length < 2) {
+      error.textContent = "Please enter the name shown in your UPI app.";
+      error.style.display = "block";
+      return;
+    }
+    const itemLines = (order.products || []).map(p =>
+      `- ${p.name} | ${p.size || "N/A"} | ${p.color || "N/A"} | Qty: ${p.qty} | ${money(Number(p.price) * Number(p.qty))}`
+    ).join("\n");
+    const message = [
+      "*AARADHYA MART – PAYMENT DETAILS*",
+      "Order ID: " + order.orderId,
+      "Customer: " + (order.customerName || ""),
+      "Phone: " + (order.customerPhone || ""),
+      "Order total: " + money(order.total),
+      "Paid now (claimed): " + money(order.paymentAmount),
+      "Remaining on delivery: " + money(order.remainingAmount),
+      "Payment mode: " + (order.paymentMode === "Online" ? "100% UPI" : "20% UPI advance + COD balance"),
+      "Payer name: " + payer,
+      "",
+      "*Items:*",
+      itemLines || "Order items are in the website order record.",
+      "",
+      "I am attaching my payment screenshot. Please verify the payment."
+    ].join("\n");
+    const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+    window.open(whatsappUrl, "_blank");
+    error.style.display = "none";
+    document.getElementById("sendBtn").textContent = "WHATSAPP OPENED — SEND YOUR MESSAGE";
+  });
+
+})();
+</script>
+<script src="./bottom-nav.js?v=3" defer></script>
+</body>
+</html>

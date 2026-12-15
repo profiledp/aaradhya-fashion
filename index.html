@@ -1,0 +1,1983 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=2">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=2">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="google-site-verification" content="hiQAkLa44zyk1N-KNLhALM6FzgBbLJ4TtERoyBT3tvU" />
+  <title>Aaradhya Mart | Fashion, Printing & Kirana Store in Azamgarh</title>
+  <meta name="description" content="Shop the latest fashion clothes, custom printing services, and daily grocery essentials (Kirana) online at Aaradhya Mart. Fast delivery in Bongariya Bazar, Azamgarh.">
+  <meta property="og:title" content="Aaradhya Mart | Fashion, Printing & Kirana">
+  <meta property="og:description" content="Shop clothing, printing services and groceries online. Fast delivery in Azamgarh.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80">
+  <meta property="og:url" content="https://aaradhyamart.netlify.app/">
+  <meta name="theme-color" content="#102b4e">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Aaradhya Mart">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* ============ FLOATING BUTTONS ============ */
+    .global-cart-btn { position: fixed; bottom: 30px; right: 30px; background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 50px; display: flex; align-items: center; gap: 8px; text-decoration: none; box-shadow: 0 8px 25px rgba(16,36,59,0.3); z-index: 9999; transition: transform 0.3s; border: 1px solid var(--gold); }
+    .global-cart-btn:hover { transform: translateY(-3px); }
+    .cart-icon-svg { font-size: 20px; } .cart-text { font-size: 14px; font-weight: bold; }
+    .cart-badge { background: var(--gold); color: var(--navy); width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 12px; font-weight: bold; }
+
+    .whatsapp-float-btn { position: fixed; bottom: 30px; left: 25px; background-color: #25D366; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(37,211,102,0.4); z-index: 9999; animation: pulse 2s infinite; }
+    .whatsapp-float-btn svg { width: 32px; height: 32px; }
+
+    .track-float-btn { position: fixed; bottom: 100px; left: 25px; background-color: #fff; color: var(--navy); padding: 10px 18px; border-radius: 50px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); z-index: 9999; text-decoration: none; border: 2px solid var(--navy); transition: 0.2s; }
+    .track-float-btn svg { width: 18px; height: 18px; stroke: var(--navy); stroke-width: 2.5; }
+    .track-float-btn span { font-size: 12px; font-weight: 900; text-transform: uppercase; }
+    .track-float-btn:hover { background: var(--navy); color: #fff; }
+    .track-float-btn:hover svg { stroke: #fff; }
+
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,0.7); } 70% { box-shadow: 0 0 0 15px rgba(37,211,102,0); } 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } }
+
+    @media (max-width: 768px) {
+      .track-float-btn { bottom: 85px !important; left: 15px !important; padding: 8px 12px !important; border-width: 1px !important; }
+      .track-float-btn span { display: none !important; }
+      .track-float-btn svg { width: 20px !important; height: 20px !important; }
+      .whatsapp-float-btn { bottom: 20px !important; left: 15px !important; width: 48px !important; height: 48px !important; }
+      .whatsapp-float-btn svg { width: 24px !important; height: 24px !important; }
+      .global-cart-btn { bottom: 20px !important; right: 15px !important; padding: 10px 14px !important; }
+      .global-cart-btn .cart-text { display: none !important; }
+      .global-cart-btn .cart-badge { width: 20px !important; height: 20px !important; font-size: 10px !important; }
+      .header-actions { gap: 5px !important; }
+      .header-wa { padding: 8px 10px !important; font-size: 10px !important; }
+    }
+
+    /* ============ HERO ============ */
+    .hero-new { min-height: 560px; position: relative; background: #0b1b2d url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2000&q=85') center 38%/cover; display: flex; align-items: center; padding: 60px 7%; color: #fff; overflow: hidden; }
+    .hero-new .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,24,42,.96) 0%, rgba(8,24,42,.75) 45%, rgba(8,24,42,.35) 100%); }
+    .hero-grid { position: relative; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; width: 100%; max-width: 1300px; margin: 0 auto; align-items: center; }
+    .hero-copy-new { max-width: 580px; }
+    .hero-copy-new .eyebrow { display: block; margin-bottom: 12px; }
+    .hero-copy-new h1 { font: normal clamp(36px, 4.8vw, 62px)/1.06 Georgia, serif; margin: 0 0 22px; color: #fff; }
+    .hero-copy-new h1 em { color: var(--gold); font-weight: normal; font-style: italic; }
+    .hero-copy-new p { font-size: 15px; line-height: 1.8; color: #cbd5e1; margin: 0 0 28px; max-width: 480px; }
+    .hero-cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 34px; }
+    .hero-btn-primary { background: var(--gold); color: var(--navy); padding: 15px 30px; border-radius: 6px; font-size: 13px; font-weight: bold; letter-spacing: 0.5px; text-decoration: none; cursor: pointer; border: none; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+    .hero-btn-primary:hover { background: #d4b47a; transform: translateY(-2px); }
+    .hero-btn-secondary { background: transparent; color: #fff; padding: 15px 30px; border-radius: 6px; font-size: 13px; font-weight: bold; letter-spacing: 0.5px; text-decoration: none; cursor: pointer; border: 1px solid rgba(255,255,255,0.35); transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+    .hero-btn-secondary:hover { background: rgba(255,255,255,0.1); border-color: var(--gold); color: var(--gold); }
+
+    .hero-stats { display: flex; gap: 30px; flex-wrap: wrap; padding-top: 25px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .hero-stat strong { display: block; font: normal 26px Georgia, serif; color: var(--gold); margin-bottom: 4px; }
+    .hero-stat span { font-size: 11px; letter-spacing: 1px; color: #94a3b8; text-transform: uppercase; }
+
+    .hero-collage { position: relative; height: 400px; display: none; }
+    .hero-collage-img { position: absolute; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 2px solid rgba(197,163,107,0.3); object-fit: cover; }
+    .hero-collage-img.img-1 { width: 210px; height: 260px; top: 0; left: 10%; transform: rotate(-4deg); z-index: 1; }
+    .hero-collage-img.img-2 { width: 190px; height: 230px; top: 90px; right: 5%; transform: rotate(5deg); z-index: 2; }
+    .hero-collage-img.img-3 { width: 170px; height: 200px; bottom: 0; left: 35%; transform: rotate(-2deg); z-index: 3; }
+
+    @media (min-width: 900px) { .hero-collage { display: block; } }
+    @media (max-width: 650px) {
+      .hero-new { min-height: auto; padding: 50px 5%; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 20px; padding-top: 20px; }
+      .hero-stat strong { font-size: 20px; }
+      .hero-stat span { font-size: 10px; }
+    }
+
+    /* ============ TRUST BADGES ============ */
+    .trust-badges-bar { display: flex; justify-content: center; gap: 30px; padding: 18px 7%; background: #f8f9fa; border-bottom: 1px solid #eee; flex-wrap: wrap; }
+    .trust-badge { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: bold; color: var(--navy); }
+    .trust-badge svg { width: 18px; height: 18px; stroke: var(--gold); stroke-width: 2; fill: none; }
+
+    /* ============ OFFER BANNER ============ */
+    .offer-banner-container { background: #ef4444; color: #fff; padding: 10px 0; overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+    .offer-banner-track { display: inline-flex; animation: scrollText 20s linear infinite; }
+    .offer-banner-item { display: inline-block; margin-right: 50px; font-size: 13px; font-weight: bold; }
+    .offer-banner-item span { background:#fff; color:#ef4444; padding:2px 8px; border-radius:4px; font-family:monospace; margin-left: 5px;}
+    @keyframes scrollText { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* ============ QUICK SHOP PILLS ============ */
+    .quick-shop-section { padding: 45px 7% 25px; text-align: center; background: #fff; }
+    .quick-shop-pills { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .quick-pill { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 30px; font-size: 12px; font-weight: 600; color: var(--navy); background: #fff; border: 1px solid var(--line); text-decoration: none; transition: 0.25s; }
+    .quick-pill:hover { background: var(--navy); color: #fff; border-color: var(--navy); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(16,36,59,0.15); }
+
+    /* ============ SECTION HEADINGS ============ */
+    .section-wrap h2 { font: normal 36px/1.2 Georgia, serif; color: var(--navy); margin: 8px 0 0; }
+    .eyebrow { display: block; font-size: 11px; letter-spacing: 2.5px; color: var(--gold); font-weight: bold; text-transform: uppercase; }
+
+    /* ============ FEATURED SECTION ============ */
+    .featured-section { padding: 55px 7%; background: #f8f9fa; }
+    .featured-header { display: flex; justify-content: space-between; align-items: end; margin-bottom: 35px; flex-wrap: wrap; gap: 15px; }
+    .featured-view-all { font-size: 12px; font-weight: bold; color: var(--navy); text-decoration: underline; letter-spacing: 0.3px; }
+    .featured-view-all:hover { color: var(--gold); }
+    .featured-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+
+    /* ============ STORE CARDS ============ */
+    .store-directory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 40px; }
+    .store-dir-card-new { position: relative; overflow: hidden; border-radius: 16px; min-height: 320px; padding: 35px 30px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; transition: transform 0.35s ease, box-shadow 0.35s ease; box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+    .store-dir-card-new:hover { transform: translateY(-8px); box-shadow: 0 20px 45px rgba(0,0,0,0.25); }
+    .store-dir-card-new .store-icon-circle { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 18px; background: rgba(255,255,255,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.25); }
+    .store-dir-card-new h3 { font: normal 26px Georgia, serif; margin: 0 0 8px; }
+    .store-dir-card-new p { font-size: 13px; line-height: 1.6; margin: 0; opacity: 0.92; }
+    .store-dir-card-new .store-cta { font-weight: bold; font-size: 13px; margin-top: 20px; display: inline-flex; align-items: center; gap: 6px; }
+    .store-dir-card-new .store-cta::after { content: '→'; transition: transform 0.3s; }
+    .store-dir-card-new:hover .store-cta::after { transform: translateX(5px); }
+
+    .store-fashion { background: linear-gradient(135deg, rgba(16,36,59,0.92), rgba(30,58,95,0.85)), url('https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80') center/cover; color: #fff; }
+    .store-fashion .store-cta { color: var(--gold); }
+
+    .store-print { background: linear-gradient(135deg, rgba(197,163,107,0.92), rgba(168,135,86,0.85)), url('https://images.unsplash.com/photo-1562654501-a0ccc0fc3fb1?auto=format&fit=crop&w=800&q=80') center/cover; color: #10243b; }
+    .store-print .store-cta { color: #10243b; }
+    .store-print .store-icon-circle { background: rgba(16,36,59,0.15); border-color: rgba(16,36,59,0.25); }
+
+    .store-kirana { background: linear-gradient(135deg, rgba(11,61,46,0.93), rgba(22,90,69,0.85)), url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80') center/cover; color: #fff; }
+    .store-kirana .store-cta { color: #a7f3d0; }
+
+    /* ============ HOW IT WORKS ============ */
+    .how-it-works { padding: 65px 7%; background: var(--cream); text-align: center; }
+    .hiw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 35px; max-width: 1000px; margin: 40px auto 0; }
+    .hiw-step-num { width: 72px; height: 72px; background: var(--navy); color: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font: bold 28px Georgia, serif; margin: 0 auto 18px; box-shadow: 0 8px 20px rgba(16,36,59,0.2); }
+    .hiw-step h3 { font: normal 19px Georgia, serif; color: var(--navy); margin: 0 0 8px; }
+    .hiw-step p { font-size: 13px; color: #68717a; line-height: 1.7; margin: 0; }
+
+    /* ============ WHY CHOOSE US ============ */
+    .features-section { padding: 65px 7%; background: #fff; text-align: center; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; max-width: 1200px; margin: 40px auto 0; }
+    .feature-card-new { background: #fff; padding: 35px 25px; border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,0.04); border: 1px solid #f0efec; transition: all 0.3s; }
+    .feature-card-new:hover { transform: translateY(-6px); box-shadow: 0 15px 35px rgba(0,0,0,0.08); border-color: var(--gold); }
+    .feature-icon-circle { width: 60px; height: 60px; margin: 0 auto 18px; background: rgba(197,163,107,0.12); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .feature-icon-circle svg { width: 26px; height: 26px; stroke: var(--gold); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .feature-card-new h3 { font: normal 19px Georgia, serif; color: var(--navy); margin: 0 0 10px; }
+    .feature-card-new p { font-size: 13px; color: #68717a; line-height: 1.7; margin: 0; }
+
+    /* ============ TESTIMONIALS ============ */
+    .testimonials-section { padding: 65px 7%; background: #f8f9fa; }
+    .testimonials-section h2 { text-align: center; margin-bottom: 40px; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; }
+    .testimonial-card { background: #fff; padding: 28px; border-radius: 14px; border: 1px solid #f0efec; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+    .testimonial-card::before { content: "“"; position: absolute; top: 8px; right: 22px; font-size: 80px; font-family: Georgia; color: rgba(197,163,107,0.18); line-height: 1; }
+    .testimonial-stars { color: #f59e0b; font-size: 14px; margin-bottom: 12px; }
+    .testimonial-text { font-size: 14px; color: #4b5563; line-height: 1.75; font-style: italic; margin-bottom: 18px; position: relative; z-index: 1; }
+    .testimonial-author { font-size: 11px; font-weight: bold; color: var(--navy); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ============ RECENTLY VIEWED ============ */
+    .recent-section { padding: 40px 7% 20px; background: #fff; }
+    .recent-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .recent-header h2 { font-size: 22px; margin: 0; color: var(--navy); }
+
+    /* ============ MAP SECTION ============ */
+    .map-section { padding: 65px 7%; background: #fff; }
+    .map-container { display: flex; flex-wrap: wrap; gap: 35px; max-width: 1200px; margin: 0 auto; align-items: center; }
+    .map-info { flex: 1; min-width: 300px; }
+    .map-info h2 { font: normal 36px Georgia, serif; color: var(--navy); margin: 8px 0 20px; }
+    .map-info p { font-size: 14px; line-height: 1.8; color: #4b5563; margin-bottom: 15px; }
+    .map-info .store-address { font-size: 15px; font-weight: bold; color: var(--navy); border-left: 4px solid var(--gold); padding-left: 15px; margin-bottom: 25px; line-height: 1.6; }
+    .map-btn { display: inline-block; background: var(--navy); color: #fff; padding: 14px 26px; border-radius: 6px; font-weight: bold; font-size: 13px; text-decoration: none; transition: 0.3s; }
+    .map-btn:hover { background: #1e3a5f; transform: translateY(-2px); }
+    .map-iframe { flex: 1; min-width: 300px; height: 380px; border-radius: 14px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.12); }
+    .map-iframe iframe { width: 100%; height: 100%; border: 0; }
+
+
+    /* ============ FESTIVE BANNER ============ */
+    .festive-banner { display: none; background: linear-gradient(90deg, #d97706, #f59e0b); color: #fff; text-align: center; padding: 15px; font-size: 15px; font-weight: bold; text-decoration: none; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(217, 119, 6, 0.3); position: relative; overflow: hidden; }
+    .festive-banner::before { content: "✨"; position: absolute; left: 10%; top: 50%; transform: translateY(-50%); font-size: 20px; opacity: 0.5; }
+    .festive-banner::after { content: "✨"; position: absolute; right: 10%; top: 50%; transform: translateY(-50%); font-size: 20px; opacity: 0.5; }
+    .festive-banner:hover { background: linear-gradient(90deg, #b45309, #d97706); color: #fff; }
+
+    /* ============ WELCOME POPUP ============ */
+    .welcome-overlay { position: fixed; inset: 0; background: rgba(16,36,59,0.85); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 99999; opacity: 0; visibility: hidden; transition: opacity 0.4s ease; padding: 15px; }
+    .welcome-overlay.active { opacity: 1; visibility: visible; }
+    .welcome-box { background: #fff; width: 100%; max-width: 440px; border-radius: 16px; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.35); transform: scale(0.85); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); overflow: hidden; position: relative; }
+    .welcome-overlay.active .welcome-box { transform: scale(1); }
+    .welcome-image { width: 100%; height: 170px; object-fit: cover; }
+    .welcome-content { padding: 30px 28px; }
+    .welcome-content h2 { font: normal 25px Georgia, serif; color: var(--navy); margin: 0 0 8px; }
+    .welcome-content > p { font-size: 13px; color: #555; line-height: 1.65; margin-bottom: 22px; }
+    .welcome-coupon { display: inline-block; background: linear-gradient(135deg, #fff3cd, #ffe69c); border: 2px dashed #d97706; padding: 14px 26px; border-radius: 10px; margin-bottom: 20px; position: relative; cursor: pointer; transition: 0.2s; }
+    .welcome-coupon:hover { transform: scale(1.03); }
+    .welcome-coupon span { font-size: 10px; color: #856404; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+    .welcome-coupon strong { display: block; font-size: 24px; color: #d97706; font-family: monospace; margin-top: 4px; letter-spacing: 2px; }
+    .welcome-coupon small { display: block; margin-top: 6px; color: #a16207; font-size: 9px; font-weight: bold; text-transform: uppercase; }
+    .welcome-btn { display: block; width: 100%; background: var(--navy); color: #fff; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 14px; text-decoration: none; border: none; cursor: pointer; transition: 0.3s; letter-spacing: 0.5px; }
+    .welcome-btn:hover { background: #1e3a5f; }
+    .welcome-skip { display: block; margin-top: 14px; font-size: 11px; color: #999; text-decoration: underline; cursor: pointer; background: none; border: none; }
+    .welcome-close { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.55); color: #fff; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; transition: 0.2s; }
+    .welcome-close:hover { background: rgba(0,0,0,0.8); }
+
+    /* ============ DEALS MODAL ============ */
+    .deal-modal-overlay { position: fixed; inset: 0; background: rgba(16,36,59,0.85); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; visibility: hidden; transition: 0.3s; padding: 20px; }
+    .deal-modal-overlay.active { opacity: 1; visibility: visible; }
+    .deal-modal-box { background: #f8f9fa; width: 100%; max-width: 950px; border-radius: 14px; position: relative; max-height: 90vh; overflow-y: auto; padding: 30px; transform: scale(0.9); transition: 0.3s; }
+    .deal-modal-overlay.active .deal-modal-box { transform: scale(1); }
+    .deal-close-btn { position: absolute; top: 15px; right: 15px; background: #fff; border: 1px solid #ddd; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: 0.2s; z-index: 3; }
+    .deal-close-btn:hover { background: #fee2e2; color: #ef4444; }
+    .deal-header { text-align: center; margin-bottom: 30px; }
+    .deal-header h2 { font: normal 32px Georgia, serif; color: #ef4444; margin: 0; }
+    .deal-header p { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .deal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; }
+
+    /* ============ FOOTER ============ */
+    .footer-new { background: #0b1b2d; color: #fff; padding: 55px 7% 25px; }
+    .footer-grid-new { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto 40px; }
+    .footer-new .brand { margin-bottom: 15px; }
+    .footer-new .brand-mark { background: #fff; color: var(--navy); border-color: var(--gold); }
+    .footer-new .brand strong { color: #fff; font-family: Georgia, serif; }
+    .footer-new .brand small { color: var(--gold); }
+    .footer-col h4 { font-size: 11px; letter-spacing: 2px; color: var(--gold); margin: 0 0 16px; text-transform: uppercase; font-weight: bold; }
+    .footer-col a, .footer-col p { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 10px; line-height: 1.6; transition: 0.2s; text-decoration: none; }
+    .footer-col a:hover { color: var(--gold); }
+    .footer-bottom { border-top: 1px solid #1e3a5f; padding-top: 22px; text-align: center; font-size: 11px; color: #64748b; }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 900px) {
+      .hero-new { min-height: auto; padding: 60px 5%; }
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .section-wrap h2, .featured-section h2, .map-info h2 { font-size: 28px !important; }
+      .featured-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .store-dir-card-new { min-height: 260px; padding: 28px 22px; }
+      .store-dir-card-new h3 { font-size: 22px; }
+      .quick-shop-pills { gap: 8px; }
+      .quick-pill { padding: 10px 16px; font-size: 11px; }
+      .map-iframe { height: 280px; }
+      .hero-stats { gap: 18px; }
+      .hero-stat strong { font-size: 20px; }
+    }
+
+    /* ✅ NAYA: Flipkart Style Header */
+    .header-search-container {
+      flex: 1;
+      max-width: 700px;
+      margin: 0 30px;
+      position: relative;
+    }
+    .header-search-input {
+      width: 100%;
+      padding: 12px 18px 12px 45px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      background: #f8f9fa url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 15px center;
+      transition: 0.3s;
+    }
+    .header-search-input:focus {
+      background-color: #fff;
+      border-color: var(--navy);
+      box-shadow: 0 4px 15px rgba(16,36,59,0.1);
+    }
+    .header-search-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-top: 5px;
+      max-height: 400px;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      display: none;
+      z-index: 1000;
+    }
+    .header-search-results.active {
+      display: block;
+    }
+    .search-result-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 12px 18px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      transition: 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .search-result-item:hover {
+      background: #f0fdf4;
+    }
+    .search-result-item img {
+      width: 45px;
+      height: 45px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: #f8f9fa;
+    }
+    .search-result-item h4 {
+      margin: 0 0 3px;
+      font-size: 14px;
+      color: var(--navy);
+    }
+    .search-result-item p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .search-result-item .s-price {
+      font-weight: bold;
+      font-size: 14px;
+      color: var(--navy);
+    }
+
+    @media (max-width: 768px) {
+      .header-search-container {
+        display: none;
+      }
+    }
+
+    /* ============ MARKETPLACE CATEGORY BALANCE ============ */
+    .home-store-grid .home-category-card{min-height:290px}
+    .home-store-grid .home-category-card strong{font-size:clamp(21px,2.3vw,28px)}
+    .home-store-grid .home-category-card small{font-size:10px;letter-spacing:1px}
+    .home-store-grid .home-category-card img{object-position:center}
+    @media(max-width:650px){.home-store-grid .home-category-card{min-height:210px}.home-store-grid .home-category-card strong{font-size:21px}}
+    /* ============ HOMEPAGE PREMIUM REFRESH ============ */
+    .home-intro-strip{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:13px 5%;background:#f7f4ee;border-bottom:1px solid #e9e2d7;color:#34465a;font-size:12px;font-weight:700}
+    .home-intro-strip span{display:inline-flex;align-items:center;gap:7px}
+    .home-intro-strip i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block}
+    .home-category-section{padding:58px 7%;background:#fff}
+    .home-section-head{text-align:center;max-width:680px;margin:0 auto 30px}
+    .home-section-head h2{font:normal clamp(27px,3vw,38px) Georgia,serif;color:var(--navy);margin:8px 0 10px}
+    .home-section-head p{font-size:13px;line-height:1.7;color:#697586;margin:0}
+    .home-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:1250px;margin:auto}
+    .home-category-card{position:relative;overflow:hidden;min-height:190px;border-radius:13px;text-decoration:none;background:#e9e4dc;box-shadow:0 7px 22px rgba(16,36,59,.07);isolation:isolate}
+    .home-category-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+    .home-category-card:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,20,35,.83),rgba(7,20,35,.02) 75%);z-index:0}
+    .home-category-card:hover img{transform:scale(1.07)}
+    .home-category-card strong{position:absolute;z-index:1;bottom:17px;left:14px;right:10px;color:#fff;font:normal 19px Georgia,serif}
+    .home-category-card small{display:block;font:600 9px Arial,sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:#ead6b5;margin-top:5px}
+    .home-budget-section{padding:52px 7%;background:#f5f3ef}
+    .home-budget-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1100px;margin:28px auto 0}
+    .home-budget-card{border:1px solid #e7dfd2;background:#fff;border-radius:12px;padding:22px 18px;text-decoration:none;color:var(--navy);transition:.25s;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .home-budget-card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 10px 25px rgba(16,36,59,.08)}
+    .home-budget-card b{display:block;font:normal 24px Georgia,serif}
+    .home-budget-card small{display:block;color:#78818c;font-size:10px;margin-top:5px}
+    .home-budget-card .budget-arrow{font-size:23px;color:var(--gold)}
+    .home-promo-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:52px 7%;background:#fff}
+    .home-promo-card{min-height:230px;border-radius:15px;overflow:hidden;position:relative;display:flex;align-items:center;padding:30px;color:#fff;text-decoration:none;background:#142b45;isolation:isolate}
+    .home-promo-card:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,25,43,.94),rgba(9,25,43,.25));z-index:-1}
+    .home-promo-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s}
+    .home-promo-card:hover img{transform:scale(1.05)}
+    .home-promo-card span{font-size:9px;letter-spacing:2px;color:#e5c58e;font-weight:800;text-transform:uppercase}
+    .home-promo-card h3{font:normal 27px Georgia,serif;margin:9px 0}
+    .home-promo-card p{font-size:12px;line-height:1.6;color:#e1e7ef;max-width:300px;margin:0 0 15px}
+    .home-promo-card b{font-size:11px;color:#f1d5a5}
+    .home-service-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:28px 7%;background:#10243b;color:#fff}
+    .home-service-item{display:flex;align-items:center;gap:11px;justify-content:center;padding:8px}
+    .home-service-icon{width:39px;height:39px;flex:0 0 39px;border:1px solid rgba(214,183,132,.45);border-radius:50%;display:grid;place-items:center;color:#e3c38e;font-size:17px}
+    .home-service-item strong{display:block;font-size:11px}
+    .home-service-item small{display:block;font-size:9px;color:#bdc8d5;margin-top:4px}
+    @media(max-width:950px){.home-category-grid{grid-template-columns:repeat(3,1fr)}.home-category-card{min-height:200px}}
+    @media(max-width:650px){.home-category-section,.home-budget-section{padding:40px 5%}.home-category-grid{grid-template-columns:1fr;gap:12px}.home-category-card{min-height:170px}.home-category-card strong{font-size:17px}.home-budget-grid{grid-template-columns:repeat(2,1fr);gap:9px}.home-budget-card{padding:17px 13px}.home-budget-card b{font-size:21px}.home-promo-row{grid-template-columns:1fr;padding:35px 5%;gap:12px}.home-promo-card{min-height:205px;padding:24px}.home-service-strip{grid-template-columns:repeat(2,1fr);padding:20px 4%;gap:8px}.home-service-item{justify-content:flex-start}.home-intro-strip{font-size:10px;gap:8px}}
+
+
+  /* Simple product search results - no filters or dropdown controls */
+  .header-search-results{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:10000;display:none;max-height:min(440px,70vh);overflow-y:auto;background:#fff;border:1px solid #e3e8ef;border-radius:14px;box-shadow:0 16px 40px rgba(16,36,59,.16);padding:10px;color:#10243b}
+  .header-search-results.active{display:block}
+  .am-search-heading{padding:4px 7px 9px;color:#64748b;font-size:11px;border-bottom:1px solid #edf0f4;margin-bottom:8px}
+  .am-universal-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .am-universal-card{display:flex;gap:9px;align-items:center;text-decoration:none;color:#10243b;border:1px solid #edf0f4;border-radius:10px;padding:8px;min-width:0;transition:background .18s,border-color .18s}
+  .am-universal-card:hover{background:#f8fafc;border-color:#c5a36b}
+  .am-universal-card img{width:58px;height:58px;object-fit:cover;border-radius:8px;background:#f1f5f9;flex:0 0 58px}
+  .am-universal-card .am-card-text{min-width:0;flex:1}
+  .am-universal-card strong{display:block;font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis}
+  .am-universal-card small{display:block;color:#64748b;font-size:10px;margin-top:3px}
+  .am-universal-card b{display:block;font-size:12px;color:#b58a4b;margin-top:4px}
+  .am-no-results{padding:18px;text-align:center;color:#64748b;font-size:13px}
+  @media(max-width:650px){.header-search-results{left:0;right:0;max-height:65vh}.am-universal-results{grid-template-columns:1fr}}
+
+
+    /* ===== Homepage premium polish v4: visual-only, no markup/JS changes ===== */
+    .hero-new{background-position:center 38%;background-attachment:scroll;isolation:isolate}
+    .hero-new:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 24%,rgba(197,163,107,.18),transparent 36%);pointer-events:none;z-index:0}
+    .hero-new .hero-shade{background:linear-gradient(105deg,rgba(7,19,33,.97) 0%,rgba(8,24,42,.82) 42%,rgba(8,24,42,.38) 100%)}
+    .hero-copy-new{animation:amHeroReveal .7s ease both}
+    .hero-copy-new .eyebrow{letter-spacing:2.4px}
+    .hero-copy-new h1{letter-spacing:-.7px;text-wrap:balance}
+    .hero-copy-new p{max-width:470px}
+    .hero-btn-primary,.hero-btn-secondary{border-radius:999px;min-height:48px;box-shadow:0 6px 22px rgba(0,0,0,.14)}
+    .hero-btn-primary{box-shadow:0 7px 25px rgba(197,163,107,.22)}
+    .hero-btn-primary:focus-visible,.hero-btn-secondary:focus-visible,.quick-pill:focus-visible,.home-category-card:focus-visible,.home-budget-card:focus-visible{outline:3px solid #c5a36b;outline-offset:3px}
+    .hero-stat strong{letter-spacing:-.4px}
+    .hero-collage-img{will-change:transform;animation:amFloat 5.5s ease-in-out infinite}
+    .hero-collage-img.img-2{animation-delay:-1.8s}.hero-collage-img.img-3{animation-delay:-3.2s}
+    .quick-shop-section{padding-top:34px;padding-bottom:32px}
+    .quick-shop-pills{gap:10px}
+    .quick-pill{padding:12px 20px;box-shadow:0 2px 9px rgba(16,36,59,.035)}
+    .home-category-section{padding-top:66px;padding-bottom:66px}
+    .home-section-head h2{letter-spacing:-.45px}
+    .home-section-head p{max-width:580px;margin-inline:auto}
+    .home-category-grid{gap:16px}
+    .home-category-card{border-radius:16px;box-shadow:0 10px 26px rgba(16,36,59,.09);transition:transform .28s ease,box-shadow .28s ease}
+    .home-category-card img{filter:saturate(.94);transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .4s}
+    .home-category-card:after{background:linear-gradient(0deg,rgba(7,20,35,.88) 0%,rgba(7,20,35,.22) 56%,rgba(7,20,35,0) 100%)}
+    .home-category-card strong{bottom:18px;left:16px;letter-spacing:.1px}
+    .home-category-card:hover{transform:translateY(-5px);box-shadow:0 17px 34px rgba(16,36,59,.16)}
+    .home-category-card:hover img{transform:scale(1.06);filter:saturate(1.08)}
+    .home-budget-section{padding-top:62px;padding-bottom:62px;background:linear-gradient(135deg,#f7f5f1,#f0ece5)}
+    .home-budget-card{border-radius:15px;box-shadow:0 4px 15px rgba(16,36,59,.035);min-height:86px}
+    .home-budget-card:hover{box-shadow:0 14px 28px rgba(16,36,59,.10)}
+    .featured-section{padding-top:66px;padding-bottom:66px}
+    .featured-header{align-items:center;margin-bottom:28px}
+    .featured-view-all{border-radius:999px;padding:10px 15px;border:1px solid rgba(16,36,59,.16);transition:background .2s,color .2s,border .2s}
+    .featured-view-all:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .home-promo-row{padding-top:62px;padding-bottom:62px;gap:20px}
+    .home-promo-card{border-radius:18px;box-shadow:0 10px 28px rgba(16,36,59,.10);transition:transform .28s ease,box-shadow .28s ease}
+    .home-promo-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(16,36,59,.17)}
+    .home-promo-card:before{background:linear-gradient(100deg,rgba(8,21,37,.94),rgba(8,21,37,.30))}
+    .home-service-strip{padding-top:30px;padding-bottom:30px}
+    .home-service-item{transition:transform .22s ease}.home-service-item:hover{transform:translateY(-2px)}
+    @keyframes amHeroReveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes amFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+    @media(max-width:900px){.hero-new{min-height:490px}.home-category-grid{gap:12px}}
+    @media(max-width:650px){.hero-new{min-height:0;padding:42px 5%}.hero-copy-new h1{font-size:clamp(34px,9vw,48px);margin-bottom:16px}.hero-copy-new p{font-size:13px;line-height:1.7}.hero-cta-row{gap:9px;margin-bottom:26px}.hero-btn-primary,.hero-btn-secondary{padding:12px 19px;font-size:12px}.hero-stats{gap:14px}.hero-stat strong{font-size:19px}.hero-stat span{font-size:9px;letter-spacing:.6px}.quick-shop-section{padding-top:28px;padding-bottom:24px}.quick-shop-pills{gap:8px}.quick-pill{padding:10px 14px;font-size:11px}.home-category-section{padding-top:42px;padding-bottom:42px}.home-category-card{border-radius:13px;min-height:220px}.home-category-card strong{left:12px;bottom:14px}.home-budget-section{padding-top:42px;padding-bottom:42px}.home-budget-card{min-height:76px;border-radius:12px}.featured-section{padding-top:44px;padding-bottom:44px}.featured-header{margin-bottom:20px}.home-promo-row{padding-top:36px;padding-bottom:36px}.home-promo-card{border-radius:14px}.home-service-strip{padding-top:22px;padding-bottom:22px}}
+    @media(prefers-reduced-motion:reduce){.hero-copy-new,.hero-collage-img{animation:none!important}.home-category-card,.home-category-card img,.home-budget-card,.home-promo-card,.home-service-item{transition:none!important}}
+
+/* QUICK VIEW v8 */
+.quickview-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(7,17,30,.72);backdrop-filter:blur(5px);z-index:10050}.quickview-modal.is-open{display:flex}.quickview-box{position:relative;width:min(880px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.32);display:grid;grid-template-columns:1fr 1fr;color:#13283f}.quickview-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:#f1f5f9;color:#13283f;font-size:24px;cursor:pointer;z-index:2}.quickview-photo{background:#f6f7f9;min-height:320px;display:flex;align-items:center;justify-content:center;padding:24px;border-radius:20px 0 0 20px}.quickview-photo img{width:100%;max-height:480px;object-fit:contain;border-radius:12px}.quickview-info{padding:36px 30px;display:flex;flex-direction:column;justify-content:center;gap:12px}.quickview-store{align-self:flex-start;background:#eef2f7;color:#42566c;border-radius:30px;padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}.quickview-title{font:normal 26px/1.25 Georgia,serif;margin:0;color:#13283f}.quickview-price{font-size:21px;font-weight:800;color:#13283f;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.quickview-old-price{font-size:13px;color:#8491a0;text-decoration:line-through;font-weight:500}.quickview-discount{background:#e7f5ed;color:#187346;border-radius:5px;padding:4px 7px;font-size:11px;font-weight:800}.quickview-stock{font-size:12px;color:#19804b;font-weight:700}.quickview-description{font-size:13px;line-height:1.65;color:#64748b;margin:0;white-space:pre-line}.quickview-primary{display:inline-flex;justify-content:center;align-items:center;text-align:center;text-decoration:none;background:#13283f;color:#fff;padding:13px 18px;border-radius:10px;font-weight:700;font-size:13px;margin-top:6px}.quickview-primary:hover{background:#243d58}.quickview-trigger{position:relative;display:block;width:100%;z-index:11;border:0;border-radius:8px;background:rgba(17,38,60,.94);color:#fff;padding:10px 12px;margin-top:8px;font-weight:700;font-size:12px;cursor:pointer;opacity:1;transform:none;transition:background .2s}.quickview-trigger:hover,.quickview-trigger:focus{background:#243d58}.product-card{position:relative}@media(max-width:650px){.quickview-modal{padding:10px}.quickview-box{grid-template-columns:1fr;max-height:92vh;border-radius:16px}.quickview-photo{min-height:230px;max-height:38vh;padding:14px;border-radius:16px 16px 0 0}.quickview-photo img{max-height:34vh}.quickview-info{padding:22px 20px 24px;gap:10px}.quickview-title{font-size:22px}.quickview-close{top:9px;right:9px}.quickview-trigger{opacity:1;transform:none;padding:9px;font-size:11px}}
+  
+  /* FIX: Homepage service strip contrast — dark background with readable text */
+  .home-service-strip { background:#10243b !important; color:#ffffff !important; border-top:1px solid #203a56 !important; border-bottom:1px solid #203a56 !important; }
+  .home-service-item strong { color:#ffffff !important; font-weight:700 !important; }
+  .home-service-item small { color:#d5deea !important; opacity:1 !important; }
+  .home-service-icon { color:#f0c987 !important; border-color:rgba(240,201,135,.55) !important; background:rgba(255,255,255,.06) !important; }
+  .home-service-item { opacity:1 !important; filter:none !important; }
+
+
+  /* Aaradhya Mart instant PWA install popup */
+  .pwa-install-overlay{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(7,20,35,.78);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:1;visibility:visible}
+  .pwa-install-overlay[hidden]{display:none!important}
+  .pwa-install-dialog{position:relative;width:min(420px,100%);padding:34px 26px 24px;border:1px solid rgba(197,163,107,.55);border-radius:22px;background:#fff;text-align:center;box-shadow:0 24px 75px rgba(0,0,0,.32);animation:pwaInstallPop .28s ease-out}
+  .pwa-install-logo{width:76px;height:76px;margin:0 auto 13px;display:block;object-fit:cover;border-radius:18px;border:2px solid #c5a36b;box-shadow:0 6px 18px rgba(16,36,59,.16)}
+  .pwa-install-eyebrow{font:800 10px Arial,sans-serif;letter-spacing:2px;color:#a17b42}
+  .pwa-install-dialog h2{margin:9px 0 8px;color:#10243b;font:normal 25px Georgia,serif}
+  .pwa-install-description{margin:0 auto 22px;max-width:310px;color:#64748b;font:13px/1.65 Arial,sans-serif}
+  #pwaInstallButton{width:100%;min-height:48px;border:0;border-radius:999px;background:#10243b;color:#fff;padding:13px 18px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 7px 20px rgba(16,36,59,.2)}
+  #pwaInstallButton:disabled{opacity:.65;cursor:default}
+  .pwa-install-help{min-height:30px;margin:12px 0 0;color:#64748b;font:11px/1.5 Arial,sans-serif}
+  .pwa-install-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#f1f5f9;color:#475569;font-size:23px;cursor:pointer}
+  .pwa-install-later{margin-top:8px;border:0;background:transparent;color:#64748b;text-decoration:underline;font-size:12px;cursor:pointer;padding:8px 14px}
+  @keyframes pwaInstallPop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @media(max-width:420px){.pwa-install-dialog{padding:30px 20px 20px;border-radius:19px}.pwa-install-dialog h2{font-size:22px}}
+  @media(prefers-reduced-motion:reduce){.pwa-install-dialog{animation:none}}
+
+
+  /* ===== HOMEPAGE PREMIUM UI/UX REFRESH v6 =====
+  :root { --am-focus:#c5a36b; }
+  .site-header { box-shadow:0 6px 22px rgba(16,36,59,.06); }
+  .brand-mark { border:1px solid rgba(197,163,107,.45); }
+  .pwa-install-card { border-radius:16px; }
+  #pwaInstallButton { border:0; border-radius:999px; background:var(--navy,#10243b); color:#fff; font-weight:800; padding:10px 16px; cursor:pointer; }
+  #pwaInstallClose { border:0; background:transparent; font-size:20px; color:#64748b; padding:5px 8px; cursor:pointer; }
+  .trust-badges-bar { border-bottom:1px solid #e9edf2; }
+  .trust-badge { min-height:28px; }
+  .quick-pill { min-height:40px; }
+  .home-category-card { position:relative; isolation:isolate; }
+  .home-category-card:after { content:"";position:absolute;inset:0;pointer-events:none;border:1px solid rgba(255,255,255,.12);border-radius:inherit; }
+  .home-budget-card { min-height:84px; }
+  .featured-section,.home-category-section,.home-budget-section { scroll-margin-top:90px; }
+  @media (max-width:760px) {
+    .site-header { position:relative!important; display:grid!important; grid-template-columns:minmax(0,1fr) auto!important; grid-template-rows:auto auto!important; align-items:center!important; gap:10px 8px!important; padding:12px 13px!important; }
+    .brand { grid-column:1!important;grid-row:1!important;justify-self:start!important;min-width:0!important; }
+    .brand-mark { width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;border-radius:12px!important; }
+    .brand strong { font-size:clamp(13px,3.6vw,16px)!important;letter-spacing:.8px!important; }
+    .brand small { font-size:8px!important;letter-spacing:1.2px!important; }
+    .header-actions { grid-column:2!important;grid-row:1!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;width:auto!important;gap:6px!important;white-space:nowrap!important; }
+    .header-actions .header-wa { flex:0 0 auto!important;width:auto!important;min-height:38px!important;padding:8px 10px!important;font-size:10px!important;line-height:1!important;border-radius:999px!important; }
+    .header-actions .header-cart-btn { flex:0 0 auto!important;width:auto!important;min-height:38px!important;padding:8px 9px!important;font-size:11px!important;gap:4px!important;border-radius:999px!important; }
+    .header-actions .header-cart-label { display:inline!important; }
+    .header-actions .cart-badge { width:18px!important;height:18px!important;font-size:10px!important; }
+    .header-search-container { grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important; }
+    .header-search-input { min-height:42px!important;border-radius:12px!important;font-size:13px!important; }
+    .trust-badges-bar { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:10px 12px!important; }
+    .trust-badge { flex-basis:auto!important;justify-content:center!important;font-size:10px!important; }
+    .hero-new { min-height:0!important;padding:34px 18px 30px!important;border-radius:0 0 20px 20px!important; }
+    .hero-grid { grid-template-columns:1fr!important;gap:8px!important; }
+    .hero-copy-new h1 { font-size:clamp(34px,9.4vw,44px)!important;line-height:1.04!important; }
+    .hero-copy-new p { font-size:13px!important;line-height:1.65!important; }
+    .hero-cta-row { display:flex!important;gap:8px!important;flex-wrap:wrap!important; }
+    .hero-btn-primary,.hero-btn-secondary { min-height:44px!important;padding:11px 16px!important;font-size:12px!important; }
+    .hero-stats { justify-content:space-between!important;gap:10px!important; }
+    .hero-stat strong { font-size:19px!important; }
+    .hero-stat span { font-size:9px!important;letter-spacing:.45px!important; }
+    .quick-shop-section { padding:22px 12px 24px!important; }
+    .quick-shop-pills { display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;gap:8px!important;padding:2px 2px 8px!important;scroll-snap-type:x proximity!important;-webkit-overflow-scrolling:touch!important; }
+    .quick-pill { flex:0 0 auto!important;scroll-snap-align:start!important;padding:10px 13px!important;font-size:11px!important;min-height:40px!important; }
+    .home-category-section,.featured-section,.home-budget-section,.home-promo-row { padding-left:13px!important;padding-right:13px!important; }
+    .home-section-head h2,.featured-header h2,.how-it-works h2,.features-section h2,.map-info h2 { font-size:clamp(25px,7vw,29px)!important; }
+    .home-category-grid { grid-template-columns:1fr!important;gap:11px!important; }
+    .home-category-card { min-height:185px!important;border-radius:16px!important; }
+    .home-budget-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important; }
+    .home-budget-card { padding:14px 12px!important;min-height:72px!important;border-radius:13px!important; }
+    .featured-grid { gap:10px!important; }
+    .home-promo-row { grid-template-columns:1fr!important;gap:12px!important; }
+    .home-promo-card { min-height:200px!important;border-radius:16px!important; }
+    .store-directory-grid { grid-template-columns:1fr!important;gap:11px!important; }
+    .store-dir-card-new { border-radius:16px!important;padding:18px!important; }
+    .whatsapp-float-btn { width:48px!important;height:48px!important;bottom:13px!important;left:12px!important; }
+    .track-float-btn { bottom:70px!important;left:12px!important;padding:9px 13px!important; }
+    .global-cart-btn { display:none!important; }
+  }
+  @media (max-width:420px) {
+    .site-header { padding:10px 10px!important;gap:8px 6px!important; }
+    .brand { gap:7px!important; }
+    .brand strong { font-size:12px!important;letter-spacing:.55px!important; }
+    .brand small { font-size:7px!important;letter-spacing:.9px!important; }
+    .header-actions .header-wa { padding:7px 8px!important;font-size:9px!important; }
+    .header-actions .header-cart-btn { padding:7px 8px!important;font-size:10px!important; }
+    .hero-new { padding:30px 15px 26px!important; }
+    .hero-cta-row a,.hero-cta-row button { flex:1 1 auto!important;justify-content:center!important; }
+  }
+  @media(prefers-reduced-motion:reduce){.home-category-card img,.home-budget-card,.product-card{transition:none!important}}
+  /* End homepage premium UI/UX refresh v6 */
+
+
+/* ===== Aaradhya Mart dynamic Flipkart-style homepage banner ===== */
+.am-home-banner{position:relative;width:min(1320px,calc(100% - 48px));height:382px;margin:18px auto 0;border-radius:18px;overflow:hidden;background:linear-gradient(105deg,#0b1f3a 0%,#173d67 62%,#d99a25 100%);box-shadow:0 14px 34px rgba(16,36,59,.13);isolation:isolate}
+.am-home-banner-track,.am-home-banner-slide{position:absolute;inset:0}
+.am-home-banner-slide{display:flex;align-items:center;opacity:0;visibility:hidden;transition:opacity .55s ease;pointer-events:none}
+.am-home-banner-slide.is-active{opacity:1;visibility:visible;pointer-events:auto}
+.am-home-banner-slide:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,25,48,.97) 0%,rgba(13,43,76,.91) 48%,rgba(13,43,76,.18) 100%);z-index:1}
+.am-home-banner-slide picture{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0}
+.am-home-banner-slide picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.am-home-banner-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.am-home-banner-copy{position:relative;z-index:2;width:min(650px,62%);padding:42px 6%;color:#fff}
+.am-home-banner-kicker{display:block;font-size:11px;letter-spacing:2.2px;font-weight:900;color:#ffe18a;text-transform:uppercase;margin-bottom:15px}
+.am-home-banner-badge{display:inline-block;background:#ffdf00;color:#10243b;padding:7px 13px;border-radius:5px;font-size:11px;font-weight:900;margin-bottom:17px}
+.am-home-banner-copy h1{font:900 clamp(34px,4.2vw,56px)/1.03 Arial,sans-serif;color:#fff;margin:0 0 14px;letter-spacing:-1.1px}
+.am-home-banner-copy h1 em{display:block;color:#ffdf7e;font-style:normal}
+.am-home-banner-copy p{font-size:15px;line-height:1.65;color:#f0f4fa;margin:0 0 24px;max-width:510px}
+.am-home-banner-cta{display:inline-flex;align-items:center;gap:8px;background:#ffdf00;color:#10243b;padding:14px 23px;border-radius:6px;text-decoration:none;font-weight:900;font-size:13px;transition:transform .2s,background .2s}
+.am-home-banner-cta:hover{background:#ffe95a;transform:translateY(-2px)}
+.am-home-banner-arrow[hidden],.am-home-banner-dots[hidden]{display:none!important}
+.am-home-banner-arrow{position:absolute;z-index:4;top:50%;transform:translateY(-50%);width:43px;height:43px;border:0;border-radius:50%;background:#fff;color:#10243b;box-shadow:0 3px 12px #0002;font-size:24px;cursor:pointer;display:grid;place-items:center}
+.am-home-banner-arrow.prev{left:16px}.am-home-banner-arrow.next{right:16px}
+.am-home-banner-dots{position:absolute;z-index:4;bottom:17px;left:50%;transform:translateX(-50%);display:flex;gap:7px}
+.am-home-banner-dot{width:8px;height:8px;border:0;border-radius:99px;background:#ffffff88;padding:0;cursor:pointer}
+.am-home-banner-dot.is-active{width:23px;background:#ffdf00}
+.am-home-banner-empty-art{position:absolute;right:9%;top:50%;transform:translateY(-50%);z-index:1;font-size:clamp(46px,7vw,84px);display:flex;gap:22px;filter:drop-shadow(0 8px 12px #0002)}
+@media(max-width:700px){
+ .am-home-banner{width:calc(100% - 24px);height:clamp(340px,108vw,440px);margin-top:12px;border-radius:14px}
+ .am-home-banner-slide:before{background:linear-gradient(90deg,rgba(7,25,48,.94) 0%,rgba(7,25,48,.78) 58%,rgba(7,25,48,.42) 100%)}
+ .am-home-banner-slide.is-default:before{background:linear-gradient(180deg,rgba(7,25,48,.08) 0%,rgba(7,25,48,.24) 34%,rgba(7,25,48,.96) 100%)}
+ .am-home-banner-slide.is-default .am-home-banner-copy{align-self:flex-end;padding-top:24px;padding-bottom:42px}
+ .am-home-banner-slide.is-default picture img{object-position:center 42%}
+ .am-home-banner-slide picture img{object-fit:cover;object-position:center}
+ .am-home-banner-copy{width:100%;max-width:100%;padding:30px 42px 42px 22px}
+ .am-home-banner-copy h1{font-size:clamp(28px,8vw,39px);line-height:1.06;max-width:100%;overflow-wrap:anywhere;margin-bottom:12px}
+ .am-home-banner-copy p{font-size:12px;line-height:1.55;max-width:100%;margin-bottom:17px}
+ .am-home-banner-kicker{font-size:9px;letter-spacing:1.2px;margin-bottom:12px}
+ .am-home-banner-badge{font-size:10px;padding:7px 10px;margin-bottom:13px}
+ .am-home-banner-cta{padding:12px 16px;font-size:12px}
+ .am-home-banner-arrow{width:31px;height:31px;font-size:18px;top:auto;bottom:12px;transform:none}
+ .am-home-banner-arrow.prev{left:12px}.am-home-banner-arrow.next{right:12px}
+ .am-home-banner-empty-art{right:8%;top:auto;bottom:50px;transform:none;font-size:30px;gap:5px;opacity:.42}
+ .am-home-banner-dots{bottom:22px}
+}
+@media(max-width:380px){
+ .am-home-banner{height:360px}
+ .am-home-banner-copy{padding-left:18px;padding-right:38px}
+ .am-home-banner-copy h1{font-size:28px}
+ .am-home-banner-arrow{width:28px;height:28px}
+}
+@media(prefers-reduced-motion:reduce){.am-home-banner-slide{transition:none}.am-home-banner-cta{transition:none}}
+/* Search dropdown contains product results only; filter controls removed. */
+
+
+    /* Separate Aaradhya AI page launcher */
+    .ai-launcher-dock{position:fixed;right:22px;bottom:105px;z-index:10001;display:flex;align-items:center;gap:8px;padding:7px;background:#fff;border:1px solid #e2e8f0;border-radius:999px;box-shadow:0 8px 28px rgba(16,36,59,.2)}
+    .ai-fab{background:linear-gradient(135deg,#10243b,#1e3a5f);color:#fff;border:1px solid var(--gold);border-radius:999px;padding:12px 16px;display:flex;align-items:center;gap:9px;text-decoration:none;cursor:pointer;font-weight:800;white-space:nowrap}
+    .ai-fab:hover,.ai-dock-link:hover{transform:translateY(-2px)}.ai-fab .ai-dot{width:9px;height:9px;background:#55df9b;border-radius:50%;box-shadow:0 0 0 4px rgba(85,223,155,.15)}
+    .ai-dock-link{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;text-decoration:none;transition:transform .2s;flex:0 0 auto}
+    .ai-dock-link.track{background:#f1f5f9;color:#10243b}.ai-dock-link.whatsapp{background:#25D366;color:#fff}.ai-dock-link svg{width:21px;height:21px;display:block}
+    /* Mobile-only compact Call button */
+    .ai-dock-link.call{display:none;background:#10243b;color:#fff;border:1px solid #c5a36b}
+    .ai-dock-link.call svg{width:19px;height:19px}
+    @media(max-width:600px){
+      .ai-dock-link.call{display:grid;width:36px;height:36px}
+      .ai-dock-link.call svg{width:18px;height:18px}
+    }
+
+    .ai-dock-link .dock-tip{position:absolute;bottom:calc(100% + 9px);background:#10243b;color:#fff;padding:5px 8px;border-radius:6px;font-size:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+    .ai-dock-link:hover .dock-tip{opacity:1}
+    @media(max-width:600px){.ai-launcher-dock{right:8px;bottom:82px;gap:5px;padding:5px}.ai-fab{padding:10px 12px;font-size:12px}.ai-dock-link{width:36px;height:36px}.ai-dock-link svg{width:19px;height:19px}}
+</style>
+  <style>
+
+
+  /* HEADER CART + FOOTER ADMIN PLACEMENT */
+  .header-cart-btn { display:inline-flex; align-items:center; gap:7px; white-space:nowrap; text-decoration:none; color:#fff; background:var(--navy); border:1px solid var(--gold); border-radius:999px; padding:11px 15px; font-size:13px; font-weight:800; box-shadow:0 4px 12px rgba(16,36,59,.12); transition:transform .2s,box-shadow .2s; }
+  .header-cart-btn:hover { transform:translateY(-1px); box-shadow:0 7px 17px rgba(16,36,59,.18); }
+  .header-cart-btn .cart-badge { background:#fff; color:var(--navy); width:23px; height:23px; }
+  .footer-admin-link { display:inline-block; margin-left:12px; color:var(--am-gold)!important; text-decoration:none; opacity:.9; }
+  .footer-admin-link:hover { opacity:1; text-decoration:underline; }
+  @media(max-width:650px){ .header-cart-btn { justify-content:center; padding:9px 10px; font-size:11px; } .header-cart-btn .cart-badge { width:19px;height:19px;font-size:10px; } .footer-admin-link { display:block; margin:10px 0 0; } }
+
+  /* ===== AARADHYA MART HOMEPAGE PREMIUM UI/UX REFRESH v5 ===== */
+  :root { --am-ink:#10243b; --am-gold:#c5a36b; --am-paper:#f7f8fa; --am-border:#e6eaf0; }
+  html { scroll-behavior:smooth; scroll-padding-top:100px; }
+  body { background:#fff; color:var(--am-ink); }
+  .site-header { position:sticky; top:0; z-index:1000; display:grid; grid-template-columns:auto minmax(220px,1fr) auto; gap:22px; align-items:center; padding:12px clamp(16px,4vw,56px); background:rgba(255,255,255,.94); backdrop-filter:blur(16px); border-bottom:1px solid rgba(16,36,59,.09); box-shadow:0 5px 24px rgba(16,36,59,.045); }
+  .brand { gap:11px; text-decoration:none; color:var(--am-ink); }
+  .brand-mark { width:44px; height:44px; min-width:44px; border-radius:13px; display:grid; place-items:center; background:linear-gradient(145deg,#10243b,#244765); color:var(--am-gold); font-weight:900; box-shadow:0 6px 16px rgba(16,36,59,.2); }
+  .brand strong { font-size:14px; letter-spacing:1.2px; }
+  .brand small { letter-spacing:1.8px; opacity:.65; }
+  .header-search-container { width:100%; max-width:760px; margin-inline:auto; }
+  .header-search-input { border:1px solid #dbe2ea!important; border-radius:999px!important; background:#f7f9fb!important; min-height:46px; padding:0 20px!important; box-shadow:inset 0 1px 2px rgba(16,36,59,.02); transition:.2s; }
+  .header-search-input:focus { border-color:var(--am-gold)!important; background:#fff!important; box-shadow:0 0 0 4px rgba(197,163,107,.12)!important; outline:none; }
+  .header-actions { white-space:nowrap; }
+  .header-wa { border-radius:999px!important; font-weight:750!important; transition:transform .2s,box-shadow .2s!important; }
+  .header-wa:hover { transform:translateY(-1px); box-shadow:0 5px 15px rgba(16,36,59,.1); }
+  .trust-badges-bar { gap:clamp(14px,3vw,35px); background:#f8fafc; padding:13px 5%; }
+  .trust-badge { font-size:11px; letter-spacing:.2px; color:#34465a; }
+  .hero-new { min-height:530px; border-radius:0 0 30px 30px; }
+  .hero-grid { max-width:1380px; gap:clamp(24px,4vw,60px); }
+  .hero-copy-new h1 { font-size:clamp(38px,5.1vw,68px); line-height:1.02; }
+  .hero-copy-new p { font-size:clamp(14px,1.15vw,16px); max-width:500px; }
+  .hero-btn-primary,.hero-btn-secondary { min-height:50px; padding-inline:24px; }
+  .hero-stats { gap:clamp(14px,2.5vw,32px); }
+  .hero-stat strong { font-size:clamp(21px,2.5vw,28px); }
+  .quick-shop-section { padding:32px 5% 38px; }
+  .quick-shop-pills { max-width:1000px; margin:20px auto 0; }
+  .quick-pill { border-color:#e4e9ef; border-radius:999px; background:#fff; font-weight:700; box-shadow:0 3px 12px rgba(16,36,59,.045); }
+  .home-category-section,.featured-section,.home-budget-section,.home-promo-row { padding-left:clamp(18px,5vw,72px); padding-right:clamp(18px,5vw,72px); }
+  .home-section-head { text-align:center; margin:0 auto 30px; max-width:750px; }
+  .home-section-head h2,.featured-header h2,.how-it-works h2,.features-section h2,.map-info h2 { font-size:clamp(28px,3.2vw,40px)!important; letter-spacing:-.6px; }
+  .home-section-head p { color:#64748b; font-size:14px; line-height:1.7; }
+  .home-category-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .home-category-card { min-height:250px; overflow:hidden; border-radius:20px; box-shadow:0 9px 26px rgba(16,36,59,.1); }
+  .home-category-card img { transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .3s; }
+  .home-category-card strong { font-size:clamp(20px,2vw,26px); }
+  .home-category-card strong small { font-size:12px; font-weight:500; }
+  .home-budget-grid { gap:14px; }
+  .home-budget-card { padding:20px 22px; border:1px solid #e6eaf0; background:#fff; box-shadow:0 5px 16px rgba(16,36,59,.04); border-radius:16px; text-align:left; transition:transform .2s,box-shadow .2s,border-color .2s; }
+  .home-budget-card b { color:#132a43; font-size:15px; }
+  .home-budget-card small { color:#64748b; }
+  .home-budget-card:hover { transform:translateY(-3px); border-color:#c5a36b; box-shadow:0 12px 24px rgba(16,36,59,.1); }
+  .featured-grid { gap:18px; }
+  .featured-header { align-items:center; }
+  .featured-view-all { text-decoration:none; }
+  .product-card { border:1px solid #e7ebf0; border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 4px 14px rgba(16,36,59,.04); transition:transform .25s,box-shadow .25s; }
+  .product-card:hover { transform:translateY(-4px); box-shadow:0 12px 26px rgba(16,36,59,.11); }
+  .product-image-wrap { background:#f7f8fa; }
+  .product-info { padding:14px; }
+  .home-promo-row { gap:18px; }
+  .home-promo-card { min-height:250px; overflow:hidden; }
+  .home-promo-card h3 { font-size:clamp(21px,2.5vw,29px); }
+  .store-directory-grid { gap:18px; }
+  .store-dir-card-new { border-radius:18px; padding:24px; transition:transform .25s,box-shadow .25s; }
+  .store-dir-card-new:hover { transform:translateY(-4px); box-shadow:0 14px 30px rgba(16,36,59,.12); }
+  .store-icon-circle { box-shadow:0 5px 15px rgba(16,36,59,.08); }
+  .how-it-works,.features-section { padding:clamp(42px,6vw,76px) clamp(18px,5vw,72px); }
+  .hiw-grid,.features-grid { gap:18px; }
+  .hiw-step,.feature-card-new { border:1px solid #e8edf2; border-radius:18px; background:#fff; padding:24px; box-shadow:0 5px 18px rgba(16,36,59,.035); transition:transform .25s,box-shadow .25s; }
+  .hiw-step:hover,.feature-card-new:hover { transform:translateY(-3px); box-shadow:0 12px 25px rgba(16,36,59,.08); }
+  .hiw-step-num,.feature-icon-circle { box-shadow:0 5px 15px rgba(16,36,59,.07); }
+  .map-section { padding:clamp(35px,5vw,65px) clamp(18px,5vw,72px); background:#f8fafc; }
+  .map-container { border-radius:22px; overflow:hidden; box-shadow:0 10px 30px rgba(16,36,59,.08); }
+  .map-info { padding:clamp(22px,4vw,42px); }
+  .map-btn { border-radius:999px; }
+  .home-service-strip { padding:25px clamp(18px,5vw,72px); background:#fff; border-top:1px solid #edf0f4; border-bottom:1px solid #edf0f4; }
+  .home-service-item { border-radius:12px; padding:12px; }
+  .footer-new { padding:clamp(35px,5vw,62px) clamp(18px,5vw,72px) 20px; }
+  .footer-grid-new { gap:clamp(18px,3vw,40px); }
+  .footer-col a { transition:color .2s,transform .2s; }
+  .footer-col a:hover { transform:translateX(2px); }
+  .track-float-btn { border-radius:999px; }
+  .quickview-box,.deal-modal-box,.welcome-box { border-radius:22px; }
+  button,a,input,select { -webkit-tap-highlight-color:transparent; }
+  :focus-visible { outline:3px solid rgba(197,163,107,.7); outline-offset:3px; }
+  @media(max-width:1000px){
+    .site-header { grid-template-columns:1fr auto; gap:12px; }
+    .header-search-container { grid-column:1/-1; grid-row:2; max-width:none; }
+    .header-actions { grid-column:2; grid-row:1; }
+    .home-category-card { min-height:220px; }
+  }
+  @media(max-width:650px){
+    .site-header { position:relative; grid-template-columns:1fr; padding:12px 14px; gap:10px; }
+    .brand { justify-self:center; }
+    .header-actions { grid-column:auto; grid-row:auto; justify-content:center; width:100%; }
+    .header-actions .header-wa { flex:1; text-align:center; justify-content:center; font-size:11px!important; padding:9px 8px!important; }
+    .header-search-container { grid-column:auto; grid-row:auto; }
+    .header-search-input { min-height:44px; font-size:13px; }
+    .trust-badges-bar { justify-content:space-around; gap:10px 12px; padding:12px 10px; }
+    .trust-badge { flex-basis:calc(50% - 10px); justify-content:center; font-size:10px; }
+    .hero-new { border-radius:0 0 20px 20px; padding:38px 18px 34px; min-height:0; }
+    .hero-grid { grid-template-columns:1fr; gap:10px; }
+    .hero-copy-new h1 { font-size:clamp(34px,10vw,45px); }
+    .hero-copy-new p { font-size:13px; }
+    .hero-cta-row { gap:9px; }
+    .hero-btn-primary,.hero-btn-secondary { min-height:44px; padding:11px 17px; font-size:12px; }
+    .hero-stats { gap:10px 16px; }
+    .hero-stat strong { font-size:19px; }
+    .hero-stat span { font-size:9px; letter-spacing:.5px; }
+    .quick-shop-section { padding:24px 14px 26px; }
+    .quick-shop-pills { gap:8px; }
+    .quick-pill { padding:10px 13px; font-size:11px; }
+    .home-section-head { margin-bottom:22px; }
+    .home-section-head h2,.featured-header h2,.how-it-works h2,.features-section h2,.map-info h2 { font-size:28px!important; }
+    .home-category-section,.featured-section,.home-budget-section,.home-promo-row { padding-left:14px; padding-right:14px; }
+    .home-category-grid { grid-template-columns:1fr; gap:12px; }
+    .home-category-card { min-height:190px; border-radius:15px; }
+    .home-budget-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .home-budget-card { padding:15px 13px; min-height:72px; }
+    .home-budget-card b { font-size:13px; }
+    .home-budget-card small { font-size:10px; }
+    .featured-header { gap:12px; }
+    .featured-view-all { font-size:11px; padding:8px 11px; }
+    .featured-grid { gap:10px; }
+    .home-promo-row { grid-template-columns:1fr; gap:12px; }
+    .home-promo-card { min-height:210px; }
+    .store-directory-grid { grid-template-columns:1fr; gap:12px; }
+    .store-dir-card-new { padding:18px; border-radius:15px; }
+    .how-it-works,.features-section { padding:40px 14px; }
+    .hiw-grid,.features-grid { grid-template-columns:1fr; gap:12px; }
+    .hiw-step,.feature-card-new { padding:19px; border-radius:15px; }
+    .map-section { padding:34px 14px; }
+    .map-container { grid-template-columns:1fr; border-radius:16px; }
+    .map-iframe { min-height:260px; }
+    .home-service-strip { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:18px 12px; }
+    .home-service-item { padding:10px 8px; }
+    .home-service-item strong { font-size:11px; }
+    .home-service-item small { font-size:10px; }
+    .footer-grid-new { grid-template-columns:1fr 1fr; gap:22px 16px; }
+    .footer-bottom { font-size:10px; line-height:1.6; }
+    .whatsapp-float-btn { bottom:14px!important; left:12px!important; }
+    .track-float-btn { bottom:74px!important; left:12px!important; }
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+  
+  /* Mobile header refinement: keep Orders and Cart compact, side-by-side with brand */
+  @media (max-width:650px){
+    .site-header{position:relative!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:10px 8px!important;padding:12px 14px!important}
+    .brand{grid-column:1!important;grid-row:1!important;justify-self:start!important;min-width:0!important}
+    .brand-mark{width:42px!important;height:42px!important;flex:0 0 42px!important}
+    .brand strong{font-size:clamp(14px,4vw,17px)!important;letter-spacing:1.2px!important}
+    .brand small{font-size:8px!important;letter-spacing:1.6px!important}
+    .header-actions{grid-column:2!important;grid-row:1!important;display:flex!important;width:auto!important;justify-content:flex-end!important;gap:6px!important;white-space:nowrap!important}
+    .header-actions .header-wa{flex:0 0 auto!important;width:auto!important;min-height:40px!important;padding:8px 11px!important;font-size:11px!important;line-height:1!important;border-radius:999px!important}
+    .header-actions .header-cart-btn{flex:0 0 auto!important;width:auto!important;min-height:40px!important;padding:8px 10px!important;font-size:11px!important;gap:5px!important;border-radius:999px!important}
+    .header-actions .header-cart-label{display:inline!important}
+    .header-actions .cart-badge{width:18px!important;height:18px!important;font-size:10px!important}
+    .header-search-container{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important}
+    .header-search-input{min-height:42px!important;border-radius:12px!important}
+    .trust-badges-bar{gap:8px!important;padding:10px 9px!important}
+    .trust-badge{flex-basis:calc(50% - 6px)!important;font-size:10px!important;justify-content:center!important}
+  }
+  @media(max-width:390px){
+    .brand strong{font-size:13px!important;letter-spacing:.8px!important}
+    .brand small{letter-spacing:1.1px!important}
+    .header-actions .header-wa{padding:8px 9px!important;font-size:10px!important}
+    .header-actions .header-cart-btn{padding:8px 9px!important}
+  }
+</style>
+
+<style id="aaradhyaAiDrawerStyles">
+/* Floating assistant: visible, smooth open AND close motion */
+.ai-drawer-backdrop{position:fixed;inset:0;background:rgba(7,18,32,.50);z-index:2147483000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .34s ease,visibility 0s linear .42s}
+.ai-drawer-backdrop.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .34s ease,visibility 0s linear 0s}
+.ai-drawer{position:fixed;z-index:2147483001;right:18px;bottom:18px;width:min(440px,calc(100vw - 36px));height:min(760px,calc(100vh - 36px));background:#fff;border:1px solid #dce3eb;border-radius:20px;box-shadow:0 24px 80px rgba(7,18,32,.28);overflow:hidden;display:flex;flex-direction:column;transform-origin:bottom right;transform:translate3d(30px,28px,0) scale(.88);opacity:0;visibility:hidden;pointer-events:none;will-change:transform,opacity;transition:transform .38s cubic-bezier(.22,.8,.25,1),opacity .30s ease,visibility 0s linear .42s}
+.ai-drawer.open{transform:translate3d(0,0,0) scale(1);opacity:1;visibility:visible;pointer-events:auto;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .30s ease,visibility 0s linear 0s}
+.ai-drawer-bar{background-size:200% 200%;background-image:linear-gradient(110deg,#10243b,#1b385b,#10243b);animation:aiHeaderGlow 6s ease infinite}
+@keyframes aiHeaderGlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.ai-drawer-close{transition:transform .22s ease,background .22s ease}.ai-drawer-close:hover{transform:rotate(90deg) scale(1.08);background:rgba(255,255,255,.25)}
+.ai-fab{transition:transform .22s ease,box-shadow .22s ease}.ai-fab:hover{transform:translateY(-3px) scale(1.025);box-shadow:0 8px 20px rgba(16,36,59,.18)}
+.ai-drawer-bar{height:48px;flex:0 0 48px;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:700 13px Arial,sans-serif}
+.ai-drawer-close{border:0;background:rgba(255,255,255,.14);color:#fff;width:30px;height:30px;border-radius:50%;font-size:21px;cursor:pointer}
+.ai-drawer iframe{width:100%;height:calc(100% - 48px);border:0;display:block;background:#fff}
+.ai-fab{cursor:pointer}
+@media(max-width:600px){.ai-drawer{left:0;right:0;bottom:0;width:100%;height:min(88dvh,780px);border-radius:20px 20px 0 0;transform-origin:bottom center;transform:translate3d(0,44px,0) scale(.96)}.ai-drawer.open{transform:translate3d(0,0,0) scale(1)}.ai-launcher-dock{z-index:2147482999}.ai-drawer-backdrop{z-index:2147483000}}
+@media(prefers-reduced-motion:reduce){.ai-drawer,.ai-drawer-backdrop,.ai-drawer.open,.ai-drawer-bar,.ai-drawer-close,.ai-fab{transition:none!important;animation:none!important;transform:none!important}}
+</style>
+  <link rel="stylesheet" href="./bottom-nav.css?v=4">
+  <link rel="stylesheet" href="redesign.css?v=2">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>AARADHYA MART</strong><small>YOUR EVERYDAY STORE</small></span></a>
+    
+    <!-- Flipkart Style Search Bar -->
+    <div class="header-search-container">
+      <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search for Products, Brands and More..." autocomplete="off">
+      <div id="headerSearchResults" class="header-search-results" role="listbox" aria-label="Product search results"></div>
+    </div>
+
+    <div class="header-actions" style="display: flex; gap: 8px; align-items: center;">
+      <a href="my-orders.html" class="header-wa" style="background:#fff; color:var(--navy); border:1px solid var(--navy); padding: 11px 15px;">📦 My Orders</a>
+      <a href="cart.html" id="globalCartBtn" class="header-cart-btn" aria-label="Open cart">🛒 <span class="header-cart-label">Cart</span> <span class="cart-badge" id="globalCartCount">0</span></a>
+    </div>
+  </header>
+
+  <div id="pwaInstallCard" class="pwa-install-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pwaInstallTitle">
+    <div class="pwa-install-dialog">
+      <button id="pwaInstallClose" class="pwa-install-x" type="button" aria-label="Close install popup">×</button>
+      <img class="pwa-install-logo" src="./icons/icon-512.png" alt="Aaradhya Mart App Logo">
+      <div class="pwa-install-eyebrow">AARADHYA MART APP</div>
+      <h2 id="pwaInstallTitle">Shop faster with our App!</h2>
+      <p class="pwa-install-description">Install Aaradhya Mart on your phone for quick shopping and easy access.</p>
+      <button id="pwaInstallButton" type="button">Install App</button>
+      <p id="pwaInstallHelp" class="pwa-install-help" aria-live="polite">One tap to add Aaradhya Mart to your home screen.</p>
+      <button id="pwaInstallLater" class="pwa-install-later" type="button">Maybe Later</button>
+    </div>
+  </div>
+
+  <!-- TRUST BADGES -->
+  <div class="trust-badges-bar">
+    <div class="trust-badge"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>100% Secure</div>
+    <div class="trust-badge"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>Fast Delivery</div>
+    <div class="trust-badge"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>Cash on Delivery</div>
+    <div class="trust-badge"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>Best Quality</div>
+  </div>
+  
+  <main>
+    <!-- DYNAMIC HOMEPAGE PROMOTIONAL BANNER -->
+    <section class="am-home-banner" id="amHomeBanner" aria-label="Aaradhya Mart promotional banners">
+      <div class="am-home-banner-track" id="amHomeBannerTrack">
+        <article class="am-home-banner-slide is-active is-default">
+          <div class="am-home-banner-copy">
+            <span class="am-home-banner-kicker">AARADHYA MART · BONGARIYA BAZAR</span>
+            <span class="am-home-banner-badge">WELCOME OFFER</span>
+            <h1>Big Savings.<em>Better Shopping.</em></h1>
+            <p>Fashion, Kirana and Print — everything you need, all in one place.</p>
+            <a class="am-home-banner-cta" href="#shops">Explore Stores →</a>
+          </div>
+        </article>
+      </div>
+      <button class="am-home-banner-arrow prev" id="amHomeBannerPrev" type="button" aria-label="Previous banner">‹</button>
+      <button class="am-home-banner-arrow next" id="amHomeBannerNext" type="button" aria-label="Next banner">›</button>
+      <div class="am-home-banner-dots" id="amHomeBannerDots" aria-label="Banner navigation"></div>
+    </section>
+
+    <a href="#" id="festiveBanner" class="festive-banner"></a>
+
+    <div id="offerBanner" class="offer-banner-container" style="display:none;">
+      <div class="offer-banner-track" id="bannerTrack"></div>
+    </div>
+
+    <!-- QUICK SHOP PILLS -->
+    <section class="quick-shop-section">
+      <span class="eyebrow">QUICK SHOP</span>
+      <div class="quick-shop-pills">
+        <a href="fashion.html" class="quick-pill">👕 Fashion</a>
+        <a href="kirana.html" class="quick-pill">🛒 Kirana</a>
+        <a href="print.html" class="quick-pill">🖨️ Print</a>
+        <a href="fashion.html?category=Men" class="quick-pill">👔 Men</a>
+        <a href="fashion.html?category=Women" class="quick-pill">👚 Women</a>
+        <a href="fashion.html?category=Kids" class="quick-pill">🧒 Kids</a>
+        <a href="fashion.html?category=Winter%20Wear" class="quick-pill">🧥 Winter</a>
+      </div>
+      <div class="pwa-home-install-wrap">
+        <button id="pwaHomeInstallButton" class="pwa-home-install-button" type="button">
+          <span aria-hidden="true">📲</span> Install Aaradhya Mart App
+        </button>
+        <p class="pwa-home-install-caption">Add our store to your phone’s home screen for quick access.</p>
+      </div>
+    </section>
+
+    <!-- SHOP BY CATEGORY: VISUAL CATEGORY NAVIGATION -->
+    <section class="home-category-section" id="homeCategories">
+      <div class="home-section-head"><span class="eyebrow">FASHION · KIRANA · PRINT</span><h2>Shop What You Need</h2><p>Everything in one place—fashion, daily essentials and custom printing.</p></div>
+      <div class="home-category-grid home-store-grid">
+        <a class="home-category-card home-store-fashion" href="fashion.html"><img loading="lazy" src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80" alt="Fashion store"><strong>Fashion<small>Clothing for everyone · Explore Store →</small></strong></a>
+        
+        <a class="home-category-card home-store-kirana" href="kirana.html"><img loading="lazy" src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80" alt="Kirana daily essentials"><strong>Kirana<small>Daily essentials · Shop Store →</small></strong></a>
+        <a class="home-category-card home-store-print" href="print.html"><img loading="lazy" src="https://images.unsplash.com/photo-1562654501-a0ccc0fc3fb1?auto=format&fit=crop&w=800&q=80" alt="Print services" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 420%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%2310243b%22/%3E%3Cstop offset=%221%22 stop-color=%22%233d6b80%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22600%22 height=%22420%22 fill=%22url(%23g)%22/%3E%3Ccircle cx=%22300%22 cy=%22145%22 r=%2265%22 fill=%22%23e8e1d6%22 opacity=%22.9%22/%3E%3Cpath d=%22M190 360c8-100 55-145 110-145s102 45 110 145%22 fill=%22%23e8e1d6%22 opacity=%22.9%22/%3E%3Ctext x=%22300%22 y=%22395%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2224%22 fill=%22white%22%3EPRINT SERVICES%3C/text%3E%3C/svg%3E';"><strong>Print<small>Custom printing · Explore Services →</small></strong></a>
+        
+        
+      </div>
+    </section>
+
+    <!-- SHOP BY BUDGET: ASSISTANT-POWERED QUICK FILTERS -->
+    <section class="home-budget-section" id="shopByBudget">
+      <div class="home-section-head"><span class="eyebrow">VALUE ACROSS ALL STORES</span><h2>Great Products, Great Value</h2><p>Find products and everyday value across Fashion, Kirana and Print. Ask Aaradhya can help you explore the catalog.</p></div>
+      <div class="home-budget-grid">
+        <a class="home-budget-card" href="ai.html?q=Show%20products%20under%20%E2%82%B9299"><span><b>Under ₹299</b><small>Explore affordable products</small></span><span class="budget-arrow">→</span></a>
+        <a class="home-budget-card" href="ai.html?q=Show%20products%20under%20%E2%82%B9500"><span><b>Under ₹500</b><small>Everyday value finds</small></span><span class="budget-arrow">→</span></a>
+        <a class="home-budget-card" href="ai.html?q=Show%20products%20under%20%E2%82%B9999"><span><b>Under ₹999</b><small>More value to explore</small></span><span class="budget-arrow">→</span></a>
+        <a class="home-budget-card" href="ai.html?q=Show%20the%20cheapest%20products"><span><b>Lowest Price</b><small>See lowest priced products</small></span><span class="budget-arrow">→</span></a>
+      </div>
+    </section>
+
+    <!-- FEATURED PRODUCTS -->
+    <section class="featured-section" id="featuredSection">
+      <div class="featured-header">
+        <div>
+          <span class="eyebrow">HANDPICKED ACROSS OUR STORES</span>
+          <h2 style="font: normal 36px Georgia, serif; color: var(--navy); margin: 8px 0 0;">Bestsellers</h2>
+        </div>
+        <a href="#homeCategories" class="featured-view-all">Explore All Stores →</a>
+      </div>
+      <div class="featured-grid" id="featuredGrid">
+        <p style="grid-column: 1/-1; text-align: center; color: #999; padding: 30px;">Loading featured products...</p>
+      </div>
+    </section>
+
+    <!-- SEASONAL / SERVICE PROMOTIONS -->
+    <section class="home-promo-row" aria-label="Explore more at Aaradhya Mart">
+      <a class="home-promo-card home-promo-kirana" href="kirana.html"><img loading="lazy" src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=80" alt="Kirana and daily essentials"><div><span>Daily needs made easy</span><h3>Shop Your Essentials</h3><p>Explore groceries and everyday essentials at Aaradhya Kirana.</p><b>EXPLORE KIRANA →</b></div></a>
+      <a class="home-promo-card home-promo-print" href="print.html"><img loading="lazy" src="https://images.unsplash.com/photo-1562654501-a0ccc0fc3fb1?auto=format&fit=crop&w=1000&q=80" alt="Printing and custom services"><div><span>Made to order</span><h3>Custom Print Services</h3><p>Explore print products and personalized printing services.</p><b>EXPLORE PRINT →</b></div></a>
+    </section>
+
+
+<div class="quickview-modal" id="productQuickView" role="dialog" aria-modal="true" aria-labelledby="quickViewTitle" aria-hidden="true"><div class="quickview-box"><button class="quickview-close" type="button" aria-label="Close product preview" onclick="closeProductQuickView()">&times;</button><div class="quickview-photo"><img id="quickViewImage" src="https://placehold.co/500?text=Product" alt="Product preview"></div><div class="quickview-info"><span class="quickview-store" id="quickViewStore">Aaradhya Mart</span><h2 class="quickview-title" id="quickViewTitle">Product name</h2><div class="quickview-price" id="quickViewPrice"></div><div class="quickview-stock" id="quickViewStock"></div><p class="quickview-description" id="quickViewDescription">Product details</p><a class="quickview-primary" id="quickViewShopLink" href="fashion.html">View in Store</a></div></div></div>
+
+    <!-- RECENTLY VIEWED -->
+    <section class="recent-section" id="recentlyViewedSection" style="display:none;">
+      <div class="recent-header">
+        <h2>👀 Recently Viewed</h2>
+      </div>
+      <div class="featured-grid" id="recentGrid"></div>
+    </section>
+
+    <!-- OUR STORES -->
+    <section class="section-wrap" id="shops" style="padding-top: 55px; padding-bottom: 60px;">
+      <div style="text-align: center; margin-bottom: 40px;">
+        <span class="eyebrow">THREE WAYS TO SHOP</span>
+        <h2>One Mart. Three Ways to Shop.</h2>
+      </div>
+
+      <div class="store-directory-grid">
+        <a href="fashion.html" class="store-dir-card-new store-fashion">
+          <div>
+            <div class="store-icon-circle">👗</div>
+            <h3>Aaradhya Fashion</h3>
+            <p>Men · Women · Kids · Sports · Winter wear</p>
+          </div>
+          <span class="store-cta">Explore Collection</span>
+        </a>
+
+        <a href="print.html" class="store-dir-card-new store-print">
+          <div>
+            <div class="store-icon-circle">🖨️</div>
+            <h3>Printing Services</h3>
+            <p>Custom printing · T-Shirts · Cards · Banners</p>
+          </div>
+          <span class="store-cta">Get Custom Quote</span>
+        </a>
+
+        <a href="kirana.html" class="store-dir-card-new store-kirana">
+          <div>
+            <div class="store-icon-circle">🛒</div>
+            <h3>Aaradhya Kirana</h3>
+            <p>Grocery · Essentials · Household items</p>
+          </div>
+          <span class="store-cta">Order Groceries</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works">
+      <span class="eyebrow">SIMPLE & EASY</span>
+      <h2 style="font: normal 36px Georgia, serif; color: var(--navy); margin: 8px 0 0;">How It Works</h2>
+      <div class="hiw-grid">
+        <div class="hiw-step">
+          <div class="hiw-step-num">1</div>
+          <h3>Browse</h3>
+          <p>Pick from our 3 stores — Fashion, Print, or Kirana.</p>
+        </div>
+        <div class="hiw-step">
+          <div class="hiw-step-num">2</div>
+          <h3>Order</h3>
+          <p>Pay 20% advance, confirm on WhatsApp, we pack.</p>
+        </div>
+        <div class="hiw-step">
+          <div class="hiw-step-num">3</div>
+          <h3>Receive</h3>
+          <p>Track live status & receive at your doorstep in 1-2 hours.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY CHOOSE US -->
+    <section class="features-section">
+      <span class="eyebrow">WHY CHOOSE US</span>
+      <h2>We Provide Best Service</h2>
+      <div class="features-grid">
+        <div class="feature-card-new">
+          <div class="feature-icon-circle">
+            <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+          </div>
+          <h3>Fast Delivery</h3>
+          <p>Get your order delivered to your doorstep within 1–2 hours — available within a 5 km radius of Bongariya Bazar.</p>
+        </div>
+        <div class="feature-card-new">
+          <div class="feature-icon-circle">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <h3>Best Quality</h3>
+          <p>We source the highest quality products for our customers at affordable prices.</p>
+        </div>
+        <div class="feature-card-new">
+          <div class="feature-icon-circle">
+            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+          </div>
+          <h3>Cash on Delivery</h3>
+          <p>Pay only when you receive your order. 100% safe and secure shopping.</p>
+        </div>
+        <div class="feature-card-new">
+          <div class="feature-icon-circle">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+          </div>
+          <h3>Easy Returns</h3>
+          <p>Not satisfied with the product? Get easy returns and exchanges.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPPORT CTA -->
+    <section style="padding: 50px 7%; background: linear-gradient(135deg, #10243b, #1e3a5f); text-align: center;">
+      <span class="eyebrow" style="color: var(--gold);">NEED HELP?</span>
+      <h2 style="font: normal 32px Georgia, serif; color: #fff; margin: 10px 0 12px;">We're Here to Help</h2>
+      <p style="font-size: 14px; color: #cbd5e1; max-width: 520px; margin: 0 auto 25px;">Order inquiry, returns, payments, or custom print quotes — get instant help from our team on WhatsApp.</p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="support.html" style="display: inline-flex; align-items: center; gap: 8px; background: #25D366; color: #fff; padding: 14px 28px; border-radius: 8px; font-weight: bold; font-size: 13px; text-decoration: none; transition: 0.3s;">
+          💬 Visit Support Center
+        </a>
+        <a href="https://wa.me/918931911428?text=Hello%20Aaradhya%20Mart%2C%20I%20need%20help." target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; background: transparent; color: #fff; padding: 14px 28px; border-radius: 8px; font-weight: bold; font-size: 13px; text-decoration: none; border: 1px solid rgba(255,255,255,0.3); transition: 0.3s;">
+          📞 WhatsApp: +91 89319 11428
+        </a>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials-section" id="testimonialsSection" style="display:none;">
+      <span class="eyebrow" style="text-align: center; display: block;">WHAT OUR CUSTOMERS SAY</span>
+      <h2>Customer Reviews</h2>
+      <div class="testimonials-grid" id="testimonialsGrid"></div>
+    </section>
+
+    <!-- MAP -->
+    <section class="map-section">
+      <div class="map-container">
+        <div class="map-info">
+          <span class="eyebrow">VISIT OUR STORE</span>
+          <h2>Find Us on Map</h2>
+          <p>Our shop is located in Bongariya Bazaar, Azamgarh. Come visit us and enjoy our new collection!</p>
+          <p class="store-address">📍 Bongariya Bazar, Azamgarh,<br>Uttar Pradesh - 276126</p>
+          <a href="https://www.google.com/maps/@25.8356927,83.2665054,21z?hl=en" target="_blank" class="map-btn">🗺️ Get Directions →</a>
+        </div>
+        <div class="map-iframe">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d500!2d83.2665054!3d25.8356927!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjXCsDUwJzA4LjUiTiA4M8KwMTUnNTkuNCJF!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="home-service-strip" aria-label="Shopping support highlights">
+    <div class="home-service-item"><span class="home-service-icon">🛍</span><span><strong>Easy Product Browsing</strong><small>Explore categories and collections</small></span></div>
+    <div class="home-service-item"><span class="home-service-icon">📦</span><span><strong>Order Assistance</strong><small>Get help with your orders</small></span></div>
+    <div class="home-service-item"><span class="home-service-icon">💬</span><span><strong>WhatsApp Support</strong><small>Talk to our store team</small></span></div>
+    <div class="home-service-item"><span class="home-service-icon">📍</span><span><strong>Visit Our Local Store</strong><small>Bongariya Bazar, Azamgarh</small></span></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer-new">
+    <div class="footer-grid-new">
+      <div class="footer-col">
+        <div class="brand" style="margin-bottom: 15px;">
+          <span class="brand-mark">AM</span>
+          <span>
+            <strong>AARADHYA MART</strong>
+            <small>YOUR EVERYDAY STORE</small>
+          </span>
+        </div>
+        <p>Serving Azamgarh with fashion, custom printing, and groceries — all under one trusted roof.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="my-orders.html">My Orders</a>
+        <a href="about.html">About & Policies</a>
+        <a href="track.html">Track Order</a>
+        <a href="delivery-policy.html">🚚 Delivery Policy</a>
+      </div>
+      <div class="footer-col">
+        <h4>Our Stores</h4>
+        <a href="fashion.html">Aaradhya Fashion</a>
+        <a href="print.html">Printing Services</a>
+        <a href="kirana.html">Aaradhya Kirana</a>
+        <a href="support.html">Customer Support</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>📍 Bongariya Bazar,<br>Azamgarh, UP - 276126</p>
+        <a href="https://wa.me/918931911428" style="color: #25D366;">📞 +91 89319 11428</a>
+        <a href="support.html" style="color: #25D366;">💬 Customer Support</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2026 Aradhya Mart. All rights reserved. Created with ❤️ by Deepak Pal - Vijay.
+      <a href="admin.html" class="footer-admin-link">⚙ Admin Login</a>
+    </div>
+  </footer>
+
+  <!-- FLOATING BUTTONS -->
+  <!-- Cart moved to the header. WhatsApp, Track Order and Ask Aaradhya remain in the floating group. -->
+
+  <!-- DEALS MODAL -->
+  <div class="deal-modal-overlay" id="dealsModal">
+    <div class="deal-modal-box">
+      <button class="deal-close-btn" onclick="closeDealsModal()">×</button>
+      <div class="deal-header">
+        <h2>🔥 Deal of the Day</h2>
+        <p>Grab these offers before they're gone!</p>
+      </div>
+      <div class="deal-grid" id="dealGrid"></div>
+    </div>
+  </div>
+
+  <!-- WELCOME POPUP -->
+  <div class="welcome-overlay" id="welcomeModal">
+    <div class="welcome-box">
+      <button class="welcome-close" onclick="closeWelcome()">×</button>
+      <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80" alt="Welcome" class="welcome-image">
+      <div class="welcome-content">
+        <h2>Welcome to Aaradhya Mart!</h2>
+        <p>Aapke liye laye hain kuch khaas offers. Ab shopping karein aur payein <strong>Special Discount</strong>!</p>
+
+        <div class="welcome-coupon" id="welcomeCouponBox" onclick="copyCouponCode()">
+          <span>🎉 FIRST ORDER OFFER</span>
+          <strong id="welcomeCouponCode">LOADING...</strong>
+          <small>Tap to copy →</small>
+        </div>
+
+        <a href="#shops" class="welcome-btn" onclick="closeWelcome()">START SHOPPING →</a>
+        <button class="welcome-skip" onclick="closeWelcome()">No thanks, I'll browse</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    
+    let allProductsForSearch = [];
+
+    /* ============ CART ============ */
+    function updateGlobalCart() {
+      try {
+        const cart = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]");
+        const count = cart.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+        const badge = document.getElementById("globalCartCount");
+        if (badge) {
+          badge.textContent = count;
+          badge.style.background = count === 0 ? "#ccc" : "var(--gold)";
+          badge.style.color = count === 0 ? "#fff" : "var(--navy)";
+        }
+      } catch(e) {}
+    }
+
+    /* ============ HEADER SEARCH BAR (SIMPLE SEARCH - NO FILTERS) ============ */
+    async function initHeaderSearch() {
+      const input = document.getElementById("headerSearchInput");
+      const resultsBox = document.getElementById("headerSearchResults");
+      if (!input || !resultsBox) return;
+
+      const priceOf = (p) => {
+        const raw = p.price ?? p.sellingPrice ?? p.selling_price ?? p.salePrice ?? 0;
+        const value = Number(String(raw).replace(/[^0-9.]/g, ""));
+        return Number.isFinite(value) ? value : 0;
+      };
+      const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+      const safeImageUrl = (value) => {
+        const url = String(value || "").trim();
+        if (/^https:\/\//i.test(url) || /^assets\/[a-z0-9_./-]+$/i.test(url)) return url;
+        return "https://placehold.co/120x120?text=Product";
+      };
+      const storeFile = (store) => ({
+        Fashion: "fashion.html",
+        Kirana: "kirana.html",
+        Print: "print.html"
+      }[String(store || "").trim()] || "index.html");
+      const productText = (p) => [
+        p.name, p.category, p.store, p.description, p.brand,
+        p.tags, p.color, p.colors, p.size, p.sizes
+      ].flat().filter(Boolean).join(" ").toLowerCase();
+
+      let productsLoaded = false;
+      let loadingPromise = null;
+
+      async function loadSearchProducts() {
+        if (productsLoaded) return;
+        if (loadingPromise) return loadingPromise;
+        loadingPromise = (async () => {
+          const snap = await getDocs(collection(db, "products"));
+          allProductsForSearch = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          window.allProductsForSearch = allProductsForSearch;
+          productsLoaded = true;
+        })();
+        try {
+          await loadingPromise;
+        } finally {
+          loadingPromise = null;
+        }
+      }
+
+      function closeResults() {
+        resultsBox.classList.remove("active");
+        resultsBox.innerHTML = "";
+        input.setAttribute("aria-expanded", "false");
+      }
+
+      function renderResults() {
+        const queryText = input.value.trim().toLowerCase();
+        if (!queryText) {
+          closeResults();
+          return;
+        }
+
+        const matches = allProductsForSearch
+          .filter((product) => productText(product).includes(queryText))
+          .slice(0, 12);
+
+        const heading = `<div class="am-search-heading">${matches.length} product${matches.length === 1 ? "" : "s"} found</div>`;
+        const cards = matches.map((product) => {
+          const imageValue = product.image || product.imageUrl || (Array.isArray(product.images) ? product.images[0] : "");
+          const image = escapeHtml(safeImageUrl(String(imageValue || "").split(",")[0]));
+          const name = escapeHtml(product.name || "Product");
+          const category = escapeHtml(product.category || "General");
+          const store = escapeHtml(product.store || "Aaradhya Mart");
+          const destination = storeFile(product.store);
+          const price = priceOf(product).toLocaleString("en-IN");
+          return `<a class="am-universal-card" role="option" href="${destination}">
+            <img src="${image}" alt="${name}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/120x120?text=Product'">
+            <span class="am-card-text"><strong>${name}</strong><small>${category} · ${store}</small><b>₹${price}</b></span>
+          </a>`;
+        }).join("");
+
+        resultsBox.innerHTML = heading + (cards || '<div class="am-no-results">No matching products found. Try another product name.</div>');
+        resultsBox.classList.add("active");
+        input.setAttribute("aria-expanded", "true");
+      }
+
+      let searchRequest = 0;
+      input.addEventListener("input", async () => {
+        const requestId = ++searchRequest;
+        if (!input.value.trim()) {
+          closeResults();
+          return;
+        }
+        resultsBox.innerHTML = '<div class="am-no-results">Searching products…</div>';
+        resultsBox.classList.add("active");
+        input.setAttribute("aria-expanded", "true");
+        try {
+          await loadSearchProducts();
+          if (requestId === searchRequest) renderResults();
+        } catch (error) {
+          console.error("Product search could not load:", error);
+          if (requestId === searchRequest) {
+            resultsBox.innerHTML = '<div class="am-no-results">Search is temporarily unavailable. Please try again.</div>';
+            resultsBox.classList.add("active");
+          }
+        }
+      });
+
+      input.addEventListener("focus", async () => {
+        if (!input.value.trim()) return;
+        try {
+          await loadSearchProducts();
+          renderResults();
+        } catch (error) {
+          console.error("Product search could not load:", error);
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".header-search-container")) closeResults();
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeResults();
+      });
+    }
+
+
+    /* ============ DYNAMIC HOMEPAGE BANNERS ============ */
+    let amBannerIndex = 0;
+    let amBannerTimer = null;
+
+    function amBannerSafeLink(value) {
+      const link = String(value || '#shops').trim();
+      if (/^(https?:\/\/|\/|#|[a-z0-9_-]+\.html(?:[?#].*)?)$/i.test(link)) return link;
+      return '#shops';
+    }
+
+    function amBannerText(value, fallback) {
+      return String(value == null || value === '' ? fallback : value);
+    }
+
+    // Admin-managed default hero image URLs. Local assets remain as offline-safe fallbacks.
+    async function loadDefaultHeroImageUrls() {
+      try {
+        const snap = await getDoc(doc(db, 'settings', 'banner'));
+        if (!snap.exists()) return;
+        const settings = snap.data() || {};
+        const desktopUrl = String(settings.defaultHeroDesktopUrl || '').trim();
+        const mobileUrl = String(settings.defaultHeroMobileUrl || '').trim();
+        const desktopImage = document.getElementById('amDefaultHeroDesktopImage');
+        const mobileSource = document.getElementById('amDefaultHeroMobileSource');
+        if (desktopImage && /^https:\/\//i.test(desktopUrl)) {
+          desktopImage.onerror = () => { desktopImage.onerror = null; desktopImage.src = 'assets/images/aaradhya-mart-default-hero-desktop.jpg'; };
+          desktopImage.src = desktopUrl;
+        }
+        if (mobileSource && /^https:\/\//i.test(mobileUrl)) {
+          mobileSource.srcset = mobileUrl;
+        }
+      } catch (error) {
+        console.warn('Default hero image settings unavailable; using bundled images.', error);
+      }
+    }
+
+    function amShowBanner(index) {
+      const slides = Array.from(document.querySelectorAll('#amHomeBannerTrack .am-home-banner-slide'));
+      const dots = Array.from(document.querySelectorAll('#amHomeBannerDots .am-home-banner-dot'));
+      if (!slides.length) return;
+      amBannerIndex = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === amBannerIndex));
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === amBannerIndex));
+    }
+
+    function amRenderBanners(items) {
+      const track = document.getElementById('amHomeBannerTrack');
+      const dots = document.getElementById('amHomeBannerDots');
+      if (!track || !dots || !items.length) return;
+
+      track.replaceChildren();
+      dots.replaceChildren();
+
+      items.forEach((banner, index) => {
+        const slide = document.createElement('article');
+        slide.className = 'am-home-banner-slide' + (index === 0 ? ' is-active' : '');
+
+        const imageUrl = String(banner.imageUrl || '').trim();
+        const mobileImageUrl = String(banner.mobileImageUrl || '').trim();
+        if (/^https:\/\//i.test(imageUrl)) {
+          const picture = document.createElement('picture');
+          if (/^https:\/\//i.test(mobileImageUrl)) {
+            const mobileSource = document.createElement('source');
+            mobileSource.media = '(max-width: 700px)';
+            mobileSource.srcset = mobileImageUrl;
+            picture.appendChild(mobileSource);
+          }
+          const image = document.createElement('img');
+          image.src = imageUrl;
+          image.alt = amBannerText(banner.title, 'Aaradhya Mart offer');
+          image.loading = index === 0 ? 'eager' : 'lazy';
+          image.onerror = () => picture.remove();
+          picture.appendChild(image);
+          slide.appendChild(picture);
+        }
+
+        const copy = document.createElement('div');
+        copy.className = 'am-home-banner-copy';
+
+        const kicker = document.createElement('span');
+        kicker.className = 'am-home-banner-kicker';
+        kicker.textContent = 'AARADHYA MART · BONGARIYA BAZAR';
+
+        const badge = document.createElement('span');
+        badge.className = 'am-home-banner-badge';
+        badge.textContent = amBannerText(banner.badge, 'SPECIAL OFFER');
+
+        const heading = document.createElement('h1');
+        const title = amBannerText(banner.title, 'Big Savings. Better Shopping.');
+        const titleParts = title.split('|');
+        heading.append(document.createTextNode(titleParts[0]));
+        if (titleParts.length > 1) {
+          const emphasis = document.createElement('em');
+          emphasis.textContent = titleParts.slice(1).join('|');
+          heading.appendChild(emphasis);
+        }
+
+        const description = document.createElement('p');
+        description.textContent = amBannerText(banner.subtitle, 'Discover offers at Aaradhya Mart.');
+
+        const cta = document.createElement('a');
+        cta.className = 'am-home-banner-cta';
+        cta.href = amBannerSafeLink(banner.link);
+        cta.textContent = amBannerText(banner.buttonText, 'Shop Now') + ' →';
+
+        copy.append(kicker, badge, heading, description, cta);
+        slide.appendChild(copy);
+
+        if (!imageUrl) {
+          const art = document.createElement('div');
+          art.className = 'am-home-banner-empty-art';
+          art.setAttribute('aria-hidden', 'true');
+          art.textContent = '🛍️ 👕 🛒';
+          slide.appendChild(art);
+        }
+        track.appendChild(slide);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'am-home-banner-dot' + (index === 0 ? ' is-active' : '');
+        dot.setAttribute('aria-label', 'Go to banner ' + (index + 1));
+        dot.addEventListener('click', () => amShowBanner(index));
+        dots.appendChild(dot);
+      });
+
+      const multiple = items.length > 1;
+      const prev = document.getElementById('amHomeBannerPrev');
+      const next = document.getElementById('amHomeBannerNext');
+      prev.hidden = !multiple;
+      next.hidden = !multiple;
+      dots.hidden = !multiple;
+
+      if (amBannerTimer) clearInterval(amBannerTimer);
+      if (multiple) amBannerTimer = setInterval(() => amShowBanner(amBannerIndex + 1), 5000);
+    }
+
+    async function loadHomeBanners() {
+      try {
+        const snapshot = await getDocs(collection(db, 'homeBanners'));
+        const now = new Date();
+        const banners = [];
+        snapshot.forEach(item => {
+          const banner = item.data() || {};
+          if (banner.active !== true) return;
+          if (banner.startDate && new Date(banner.startDate + 'T00:00:00') > now) return;
+          if (banner.endDate && new Date(banner.endDate + 'T23:59:59') < now) return;
+          banners.push({ id: item.id, ...banner });
+        });
+        banners.sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+        if (banners.length) amRenderBanners(banners);
+      } catch (error) {
+        console.warn('Homepage banners could not be loaded; showing default banner.', error);
+      }
+    }
+
+    document.getElementById('amHomeBannerPrev')?.addEventListener('click', () => amShowBanner(amBannerIndex - 1));
+    document.getElementById('amHomeBannerNext')?.addEventListener('click', () => amShowBanner(amBannerIndex + 1));
+
+    loadDefaultHeroImageUrls();
+
+    /* ============ FESTIVE BANNER ============ */
+    async function loadFestiveBanner() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "banner"));
+        if (snap.exists()) {
+          const s = snap.data();
+          const bannerEl = document.getElementById("festiveBanner");
+          if (s.text) {
+            bannerEl.textContent = s.text;
+            bannerEl.href = s.link || "#shops";
+            bannerEl.style.display = "block";
+          }
+        }
+      } catch(e) { console.log("Banner error:", e); }
+    }
+
+    /* ============ OFFER SCROLLING BANNER ============ */
+    async function loadBannerCoupons() {
+      try {
+        const snap = await getDocs(collection(db, "coupons"));
+        if (!snap.empty) {
+          let allCoupons = [];
+          snap.forEach(d => allCoupons.push(d.data()));
+          let html = "";
+          for(let i=0; i<2; i++) {
+            allCoupons.forEach(c => {
+              html += `<div class="offer-banner-item">🎉 Get ${c.discount}% OFF! Use Code <span>${c.code}</span> at Checkout.</div>`;
+            });
+          }
+          document.getElementById("bannerTrack").innerHTML = html;
+          document.getElementById("offerBanner").style.display = "flex";
+        }
+      } catch(e) {}
+    }
+
+    /* ============ PRODUCT QUICK VIEW ============ */
+    window.aaradhyaQuickViewProducts=window.aaradhyaQuickViewProducts||[];
+    function quickViewRegister(product){window.aaradhyaQuickViewProducts.push(product);return window.aaradhyaQuickViewProducts.length-1;}
+    window.openProductQuickView=function(index){const p=window.aaradhyaQuickViewProducts[Number(index)];if(!p)return;const img=String(p.image||p.imageUrl||'').split(',')[0].trim()||'https://placehold.co/500?text=Product';const store=String(p.store||'Aaradhya Mart');const storeKey=store.toLowerCase();const storeFile=/fashion/.test(storeKey)?'fashion':(/kirana|grocery/.test(storeKey)?'kirana':(/print/.test(storeKey)?'print':storeKey.replace(/[^a-z0-9-]/g,'')||'fashion'));const price=Number(p.price||p.sellingPrice||p.selling_price||0);const original=Number(p.originalPrice||0);const priceEl=document.getElementById('quickViewPrice');priceEl.textContent=price>0?'₹'+price.toLocaleString('en-IN'):'Price on request';if(original>price&&price>0){const old=document.createElement('span');old.className='quickview-old-price';old.textContent='₹'+original.toLocaleString('en-IN');priceEl.appendChild(old);const badge=document.createElement('span');badge.className='quickview-discount';badge.textContent=Math.round((original-price)/original*100)+'% OFF';priceEl.appendChild(badge)}const imageEl=document.getElementById('quickViewImage');imageEl.src=img;imageEl.alt=String(p.name||'Product preview');imageEl.onerror=()=>{imageEl.src='https://placehold.co/500?text=Product'};document.getElementById('quickViewStore').textContent=store;document.getElementById('quickViewTitle').textContent=String(p.name||'Product');const stock=Number(p.stock);document.getElementById('quickViewStock').textContent=Number.isFinite(stock)?(stock>0?'In stock · '+stock+' available':'Currently out of stock'):'Availability may vary';document.getElementById('quickViewDescription').textContent=String(p.description||p.details||p.category||'View this product in its store for more details, options and availability.');const link=document.getElementById('quickViewShopLink');link.href=storeFile+'.html';link.textContent='View in '+store+' Store';const modal=document.getElementById('productQuickView');modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';};
+    window.closeProductQuickView=function(){const modal=document.getElementById('productQuickView');if(!modal)return;modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';};
+    document.addEventListener('click',e=>{const trigger=e.target.closest('[data-quickview-index]');if(trigger){e.preventDefault();e.stopPropagation();window.openProductQuickView(trigger.dataset.quickviewIndex);return;}if(e.target.id==='productQuickView')window.closeProductQuickView();});document.addEventListener('keydown',e=>{if(e.key==='Escape')window.closeProductQuickView();});
+
+    /* ============ FEATURED PRODUCTS ============ */
+    async function loadFeatured() {
+      try {
+        const snap = await getDocs(collection(db, "products"));
+        const all = [];
+        snap.forEach(d => all.push({ id: d.id, ...d.data() }));
+
+        const featured = all.filter(p => Number(p.stock) > 0).slice(0, 8);
+
+        const grid = document.getElementById("featuredGrid");
+        if (featured.length === 0) {
+          grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #999; padding: 30px;">No products available yet.</p>';
+          return;
+        }
+
+        grid.innerHTML = featured.map(p => {
+          const img = p.image ? p.image.split(',')[0].trim() : 'https://placehold.co/400';
+          const storeFile = p.store.toLowerCase();
+          
+          let discountHtml = '';
+          if (Number(p.originalPrice) > Number(p.price) && p.originalPrice > 0) {
+            const discountPercent = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+            discountHtml = `<span class="discount-badge">${discountPercent}% OFF</span>`;
+          }
+
+          const oldPrice = Number(p.originalPrice) > Number(p.price) && p.originalPrice > 0
+            ? `<span style="font-size: 11px; color: #999; text-decoration: line-through; margin-left: 5px; font-weight: normal;">₹${p.originalPrice}</span>`
+            : '';
+
+          const quickIndex=quickViewRegister(p);
+          return `
+            <article class="product-card">
+              <a href="${storeFile}.html" style="text-decoration: none; color: inherit; display: block;">
+                <div class="product-image-wrap">
+                  <img src="${img}" alt="${p.name}" loading="lazy" onerror="this.src='https://placehold.co/400'">
+                  <span class="product-tag" style="background: var(--navy); color: #fff; border: 1px solid var(--gold);">${p.store}</span>
+                </div>
+                <h3 style="font-size: 13px; margin: 8px 0 4px; height: 34px; overflow: hidden; line-height: 1.3; font-weight: bold; color: var(--navy);">${p.name}</h3>
+                <div style="font-size: 14px; font-weight: bold; color: var(--navy); display: flex; align-items: center; flex-wrap: wrap;">
+                  ₹${p.price}${oldPrice}${discountHtml}
+                </div>
+              </a>
+              <button class="quickview-trigger" type="button" data-quickview-index="${quickIndex}" aria-label="Quick view ${p.name}">Quick View · Preview</button>
+            </article>`;
+        }).join("");
+      } catch(e) {
+        console.log("Featured error:", e);
+      }
+    }
+
+    /* ============ RECENTLY VIEWED ============ */
+    async function loadRecentlyViewed() {
+      try {
+        const recentIds = JSON.parse(localStorage.getItem("aaradhyaRecent") || "[]");
+        if(recentIds.length === 0) return;
+
+        const snap = await getDocs(collection(db, "products"));
+        const allProducts = [];
+        snap.forEach(d => allProducts.push({ id: d.id, ...d.data() }));
+
+        const recentProducts = recentIds.map(id => allProducts.find(p => p.id === id)).filter(Boolean);
+
+        if(recentProducts.length !== recentIds.length) {
+          localStorage.setItem("aaradhyaRecent", JSON.stringify(recentProducts.map(p=>p.id)));
+        }
+
+        if(recentProducts.length > 0) {
+          document.getElementById("recentlyViewedSection").style.display = "block";
+          document.getElementById("recentGrid").innerHTML = recentProducts.map(p => {
+            const img = p.image ? p.image.split(',')[0].trim() : 'https://placehold.co/400';
+            const storeFile = p.store.toLowerCase();
+            
+            let discountHtml = '';
+            if (Number(p.originalPrice) > Number(p.price) && p.originalPrice > 0) {
+              const discountPercent = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+              discountHtml = `<span class="discount-badge">${discountPercent}% OFF</span>`;
+            }
+
+            const quickIndex=quickViewRegister(p);
+            return `
+              <article class="product-card">
+                <a href="${storeFile}.html" style="text-decoration: none; color: inherit; display: block;">
+                  <div class="product-image-wrap">
+                    <img src="${img}" alt="${p.name}" loading="lazy" onerror="this.src='https://placehold.co/400'">
+                  </div>
+                  <h3 style="font-size: 13px; margin: 8px 0 4px; height: 34px; overflow: hidden; line-height: 1.3; font-weight: bold; color: var(--navy);">${p.name}</h3>
+                  <div style="font-size: 14px; font-weight: bold; color: var(--navy); display: flex; align-items: center; flex-wrap: wrap;">₹${p.price}${discountHtml}</div>
+                </a>
+                <button class="quickview-trigger" type="button" data-quickview-index="${quickIndex}" aria-label="Quick view ${p.name}">Quick View · Preview</button>
+              </article>
+            `;
+          }).join("");
+        }
+      } catch(e) { console.log(e); }
+    }
+
+    /* ============ TESTIMONIALS ============ */
+    async function loadTestimonials() {
+      try {
+        const q = query(collection(db, "reviews"));
+        const snap = await getDocs(q);
+        if(snap.empty) return;
+
+        document.getElementById("testimonialsSection").style.display = "block";
+        let html = "";
+        let count = 0;
+        snap.forEach(doc => {
+          if(count >= 3) return;
+          const r = doc.data();
+          html += `
+            <div class="testimonial-card">
+              <div class="testimonial-stars">${'⭐'.repeat(r.rating)}</div>
+              <p class="testimonial-text">"${r.comment}"</p>
+              <div class="testimonial-author">— ${r.customerName}</div>
+            </div>
+          `;
+          count++;
+        });
+        document.getElementById("testimonialsGrid").innerHTML = html;
+      } catch(e) { console.log("Reviews error:", e); }
+    }
+
+    /* ============ WELCOME POPUP ============ */
+    async function loadWelcomePopup() {
+      if(sessionStorage.getItem("welcomeShown")) return;
+
+      try {
+        const snap = await getDocs(collection(db, "coupons"));
+        if(!snap.empty) {
+          const coupon = snap.docs[0].data();
+          document.getElementById("welcomeCouponCode").textContent = coupon.code;
+        } else {
+          document.getElementById("welcomeCouponBox").style.display = "none";
+        }
+        setTimeout(() => {
+          document.getElementById("welcomeModal").classList.add("active");
+        }, 1500);
+      } catch(e) { console.log("Welcome popup error:", e); }
+    }
+
+    window.closeWelcome = function() {
+      document.getElementById("welcomeModal").classList.remove("active");
+      sessionStorage.setItem("welcomeShown", "true");
+    }
+
+    window.copyCouponCode = function() {
+      const code = document.getElementById("welcomeCouponCode").textContent;
+      if (code && code !== "LOADING...") {
+        navigator.clipboard.writeText(code).then(() => {
+          const el = document.getElementById("welcomeCouponBox");
+          const small = el.querySelector("small");
+          const original = small.textContent;
+          small.textContent = "✓ Copied!";
+          small.style.color = "#16a34a";
+          setTimeout(() => { small.textContent = original; small.style.color = "#a16207"; }, 2000);
+        });
+      }
+    }
+
+    /* ============ DEALS MODAL ============ */
+    window.openDealsModal = async function() {
+      const modal = document.getElementById("dealsModal");
+      const grid = document.getElementById("dealGrid");
+      modal.classList.add("active");
+      grid.innerHTML = "<p style='text-align:center; width:100%;'>Loading deals...</p>";
+
+      try {
+        const q = query(collection(db, "products"), where("isDeal", "==", true));
+        const snap = await getDocs(q);
+
+        if(snap.empty) {
+          grid.innerHTML = "<p style='text-align:center; width:100%; color:var(--muted); padding:30px;'>No deals available right now. Please check back later!</p>";
+          return;
+        }
+
+        let html = "";
+        snap.forEach(doc => {
+          const p = doc.data();
+          const firstImg = p.image ? p.image.split(',')[0].trim() : 'https://placehold.co/400';
+          
+          let discountHtml = '';
+          if (Number(p.originalPrice) > Number(p.price) && p.originalPrice > 0) {
+            const discountPercent = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+            discountHtml = `<span class="discount-badge">${discountPercent}% OFF</span>`;
+          }
+
+          html += `
+            <article class="product-card" style="border: 1px solid #ef4444; box-shadow: 0 4px 15px rgba(239,68,68,0.2);">
+              <div class="product-image-wrap">
+                <img src="${firstImg}" alt="${p.name}">
+                <span style="position:absolute; top:5px; left:5px; background:#ef4444; color:#fff; padding:2px 6px; border-radius:4px; font-size:9px; font-weight:bold;">DEAL 🔥</span>
+              </div>
+              <div class="product-info">
+                <h3 style="font-size:13px; height:32px;">${p.name}</h3>
+                <div style="font-size:12px; font-weight:bold; color:#ef4444; display:flex; align-items:center; gap:5px;">
+                  ₹${p.price} <span style="font-size:10px; color:#aaa; text-decoration:line-through;">₹${p.originalPrice}</span>${discountHtml}
+                </div>
+                <a href="${p.store.toLowerCase()}.html" style="display:block; text-align:center; margin-top:8px; background:var(--navy); color:#fff; padding:8px; border-radius:4px; font-size:11px; font-weight:bold; text-decoration:none;">View Product ↗</a>
+              </div>
+            </article>
+          `;
+        });
+        grid.innerHTML = html;
+      } catch(e) {
+        grid.innerHTML = "<p style='color:red; text-align:center;'>Error loading deals.</p>";
+      }
+    }
+
+    window.closeDealsModal = function() {
+      document.getElementById("dealsModal").classList.remove("active");
+    }
+
+    document.getElementById("dealsModal").addEventListener("click", function(e) {
+      if(e.target === this) closeDealsModal();
+    });
+
+    /* ============ INIT ============ */
+    document.addEventListener("DOMContentLoaded", () => {
+      updateGlobalCart();
+      initHeaderSearch();
+      loadHomeBanners();
+      loadFestiveBanner();
+      loadBannerCoupons();
+      loadFeatured();
+      loadRecentlyViewed();
+      loadTestimonials();
+      loadWelcomePopup();
+    });
+  </script>
+
+  <!-- Aaradhya Assistant opens in a homepage side drawer -->
+  <div class="ai-launcher-dock" aria-label="Quick support actions">
+    <a class="ai-dock-link track" href="track.html" aria-label="Track Order" title="Track Order">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v11H3z"/><path d="M14 10h4l3 3v5h-7z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="17.5" cy="18.5" r="1.5"/></svg><span class="dock-tip">Track Order</span>
+    </a>
+    <a class="ai-dock-link call" href="tel:+918931911428" aria-label="Call Aaradhya Mart" title="Call Aaradhya Mart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="dock-tip">Call Aaradhya Mart</span>
+    </a>
+    <a class="ai-dock-link whatsapp" href="https://wa.me/918931911428?text=Namaste%2C%20Aaradhya%20Mart%20se%20support%20chahiye." target="_blank" rel="noopener" aria-label="WhatsApp Support" title="WhatsApp Support">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2.7A13.2 13.2 0 0 0 4.7 22.7L3 29l6.5-1.7A13.2 13.2 0 1 0 16 2.7zm0 2.4a10.8 10.8 0 0 1 0 21.6c-1.8 0-3.6-.5-5.1-1.3l-.4-.2-3.8 1 1-3.7-.3-.5A10.8 10.8 0 0 1 16 5.1zm-5.1 5.7c-.3 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.1 3.4 5.2 4.6 2.6 1 3.1.8 3.7.7.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.7-.4l-2.1-1c-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-.9-2.2c-.2-.5-.4-.5-.6-.5z"/></svg><span class="dock-tip">WhatsApp Support</span>
+    </a>
+    <button class="ai-fab" id="openAaradhyaAI" type="button" aria-haspopup="dialog" aria-controls="aaradhyaAiDrawer"><span class="ai-dot"></span> Ask Aaradhya</button>
+  </div>
+<style id="pwa-home-install-styles">
+  .pwa-home-install-wrap{display:flex;flex-direction:column;align-items:center;gap:7px;margin:22px auto 2px;padding:0 10px}
+  .pwa-home-install-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border:1px solid #c9a66b;border-radius:999px;background:linear-gradient(135deg,#102b4e,#173e68);color:#fff;font:800 14px/1.2 Arial,sans-serif;box-shadow:0 7px 20px rgba(16,43,78,.18);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+  .pwa-home-install-button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,43,78,.24)}
+  .pwa-home-install-button:focus-visible{outline:3px solid #c9a66b;outline-offset:3px}
+  .pwa-home-install-caption{margin:0;color:#64748b;font:11px/1.5 Arial,sans-serif;text-align:center}
+  @media(max-width:650px){.pwa-home-install-wrap{margin-top:18px}.pwa-home-install-button{width:min(100%,330px);min-height:46px;font-size:13px}}
+  @media(prefers-reduced-motion:reduce){.pwa-home-install-button{transition:none}}
+
+  /* Homepage spacing correction: keep Install App and category heading visually connected. */
+  .quick-shop-section{padding-bottom:12px!important}
+  .pwa-home-install-wrap{margin-top:14px!important;margin-bottom:0!important}
+  .home-category-section{padding-top:28px!important}
+  .home-section-head{margin-bottom:24px}
+  @media(max-width:650px){
+    .quick-shop-section{padding-top:22px!important;padding-bottom:12px!important}
+    .pwa-home-install-wrap{margin-top:12px!important}
+    .home-category-section{padding-top:24px!important}
+    .home-section-head{margin-bottom:20px}
+  }
+</style>
+
+<script>
+/* Aaradhya Mart PWA install controller */
+(function () {
+  'use strict';
+  let deferredInstallPrompt = null;
+  let installRequested = false;
+
+  const card = document.getElementById('pwaInstallCard');
+  const installBtn = document.getElementById('pwaInstallButton');
+  const homeInstallBtn = document.getElementById('pwaHomeInstallButton');
+  const closeBtn = document.getElementById('pwaInstallClose');
+  const laterBtn = document.getElementById('pwaInstallLater');
+  const help = document.getElementById('pwaInstallHelp');
+  if (!card || !installBtn || !closeBtn || !laterBtn) return;
+
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true;
+
+  const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+  function hideInstallPopup() {
+    card.hidden = true;
+    document.body.classList.remove('pwa-install-open');
+  }
+
+  function showInstallPopup() {
+    if (isStandalone() || localStorage.getItem('aaradhyaPwaInstalled') === 'yes') return;
+    if (sessionStorage.getItem('aaradhyaPwaDismissed') === 'yes') return;
+    card.hidden = false;
+    document.body.classList.add('pwa-install-open');
+  }
+
+  function showManualInstallHelp() {
+    if (isIOS) {
+      help.textContent = 'iPhone: Safari में Share बटन दबाएँ → Add to Home Screen चुनें → Add करें।';
+    } else {
+      help.textContent = 'Android: Chrome के ऊपर ⋮ मेन्यू खोलें → “Install app” या “Add to Home screen” चुनें। अगर विकल्प न दिखे, Chrome में वेबसाइट अपडेट करके दोबारा खोलें।';
+    }
+    card.hidden = false;
+    document.body.classList.add('pwa-install-open');
+  }
+
+  async function launchNativeInstall() {
+    if (!deferredInstallPrompt) {
+      if (isIOS) {
+        help.textContent = 'iPhone पर Share बटन दबाएँ, फिर “Add to Home Screen” चुनें।';
+      } else {
+        help.textContent = 'Install option अभी browser से उपलब्ध नहीं हुआ है। थोड़ी देर बाद फिर कोशिश करें।';
+      }
+      return;
+    }
+
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    installBtn.disabled = true;
+    installBtn.textContent = 'Opening…';
+
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        localStorage.setItem('aaradhyaPwaInstalled', 'yes');
+        hideInstallPopup();
+      } else {
+        help.textContent = 'कोई बात नहीं — आप बाद में भी App Install कर सकते हैं।';
+      }
+    } catch (error) {
+      console.warn('PWA install prompt failed:', error);
+      help.textContent = 'Install prompt नहीं खुला। कृपया थोड़ी देर बाद फिर कोशिश करें।';
+    } finally {
+      installBtn.disabled = false;
+      installBtn.textContent = 'Install App';
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (homeInstallBtn) homeInstallBtn.textContent = '📲 Install Aaradhya Mart App';
+    if (installRequested) {
+      installRequested = false;
+      launchNativeInstall();
+    }
+  });
+
+  if (homeInstallBtn) {
+    homeInstallBtn.addEventListener('click', function () {
+      if (isStandalone() || localStorage.getItem('aaradhyaPwaInstalled') === 'yes') {
+        help.textContent = 'Aaradhya Mart App पहले से आपके फोन में इंस्टॉल है।';
+        card.hidden = false;
+        document.body.classList.add('pwa-install-open');
+      } else if (deferredInstallPrompt) {
+        launchNativeInstall();
+      } else {
+        showManualInstallHelp();
+      }
+    });
+  }
+
+  installBtn.addEventListener('click', function () {
+    if (deferredInstallPrompt) {
+      launchNativeInstall();
+    } else {
+      showManualInstallHelp();
+    }
+  });
+
+  function dismissPopup() {
+    sessionStorage.setItem('aaradhyaPwaDismissed', 'yes');
+    hideInstallPopup();
+  }
+  closeBtn.addEventListener('click', dismissPopup);
+  laterBtn.addEventListener('click', dismissPopup);
+  card.addEventListener('click', function (event) {
+    if (event.target === card) dismissPopup();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    localStorage.setItem('aaradhyaPwaInstalled', 'yes');
+    deferredInstallPrompt = null;
+    hideInstallPopup();
+  });
+
+  // Show the custom popup immediately on first page visit, unless already installed/dismissed.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', showInstallPopup, { once: true });
+  } else {
+    showInstallPopup();
+  }
+
+  // Register the root-scoped service worker on the Netlify domain.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+        .catch(function (error) { console.warn('PWA service worker registration failed:', error); });
+    }, { once: true });
+  }
+})();
+</script>
+
+
+<div class="ai-drawer-backdrop" id="aaradhyaAiBackdrop"></div>
+<aside class="ai-drawer" id="aaradhyaAiDrawer" role="dialog" aria-modal="true" aria-label="Ask Aaradhya shopping assistant">
+  <div class="ai-drawer-bar"><span>✦ Aaradhya Shopping Assistant</span><button class="ai-drawer-close" id="closeAaradhyaAI" type="button" aria-label="Close assistant">×</button></div>
+  <iframe id="aaradhyaAiFrame" title="Aaradhya Shopping Assistant" loading="lazy"></iframe>
+</aside>
+<script id="aaradhyaAiDrawerScript">
+(function(){
+ const fab=document.getElementById('openAaradhyaAI'),drawer=document.getElementById('aaradhyaAiDrawer'),backdrop=document.getElementById('aaradhyaAiBackdrop'),close=document.getElementById('closeAaradhyaAI'),frame=document.getElementById('aaradhyaAiFrame');
+ if(!fab||!drawer||!backdrop||!close||!frame)return;
+ let loaded=false,pendingQuestion='';
+ function sendPendingQuestion(){if(!pendingQuestion)return;try{frame.contentWindow.postMessage({type:'AARADHYA_AI_QUESTION',question:pendingQuestion},location.origin);pendingQuestion='';}catch(e){}}
+ frame.addEventListener('load',sendPendingQuestion);
+ function openAI(url){if(!loaded){frame.src='ai.html?embed=1';loaded=true;}drawer.classList.add('open');backdrop.classList.add('open');document.body.style.overflow='hidden';if(url){const q=new URL(url,location.href).searchParams.get('q');if(q){pendingQuestion=q;if(frame.contentDocument&&frame.contentDocument.readyState==='complete')sendPendingQuestion();}}}
+ function closeAI(){drawer.classList.remove('open');backdrop.classList.remove('open');document.body.style.overflow='';fab.focus();}
+ fab.addEventListener('click',()=>openAI());close.addEventListener('click',closeAI);backdrop.addEventListener('click',closeAI);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.classList.contains('open'))closeAI();});
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="ai.html"]');if(!a)return;e.preventDefault();openAI(a.getAttribute('href'));});
+ window.addEventListener('message',e=>{
+   if(e.origin!==location.origin||!e.data)return;
+   if(e.data.type==='AARADHYA_AI_CLOSE'){closeAI();return;}
+   if(e.data.type==='AARADHYA_AI_NAVIGATE' && typeof e.data.href==='string'){
+     try{
+       const target=new URL(e.data.href,location.href);
+       if(target.origin!==location.origin)return;
+       closeAI();
+       window.location.assign(target.href);
+     }catch(err){console.warn('Blocked invalid assistant navigation',err);}
+   }
+ });
+})();
+</script>
+  <style id="homepage-section-spacing-qa-v1">
+    /* Homepage-only spacing QA: preserve the existing visual design and card styles. */
+    #shops {
+      padding-top: clamp(30px, 3.4vw, 44px) !important;
+      padding-bottom: clamp(30px, 3.4vw, 44px) !important;
+    }
+    #shops > div:first-child { margin-bottom: clamp(18px, 2vw, 26px) !important; }
+    #shops .store-directory-grid { margin-bottom: 0 !important; gap: clamp(12px, 1.5vw, 20px) !important; }
+    .how-it-works { padding: clamp(34px, 4vw, 48px) clamp(18px, 5vw, 72px) !important; }
+    .hiw-grid { margin-top: clamp(20px, 2.2vw, 28px) !important; gap: clamp(12px, 1.5vw, 18px) !important; }
+    .features-section { padding: clamp(34px, 4vw, 48px) clamp(18px, 5vw, 72px) !important; }
+    .features-grid { margin-top: clamp(20px, 2.2vw, 28px) !important; gap: clamp(12px, 1.5vw, 18px) !important; }
+    .testimonials-section { padding: clamp(32px, 3.8vw, 46px) clamp(18px, 5vw, 72px) !important; }
+    .testimonials-section h2 { margin-bottom: clamp(18px, 2vw, 26px) !important; }
+    .map-section { padding: clamp(32px, 3.8vw, 46px) clamp(18px, 5vw, 72px) !important; }
+    .map-container { gap: clamp(18px, 2vw, 26px) !important; }
+    .site-footer { margin-top: 0 !important; }
+    @media (max-width: 650px) {
+      #shops { padding-top: 26px !important; padding-bottom: 28px !important; }
+      #shops > div:first-child { margin-bottom: 18px !important; }
+      #shops .store-directory-grid { gap: 12px !important; }
+      .how-it-works, .features-section { padding: 30px 14px !important; }
+      .hiw-grid, .features-grid { margin-top: 18px !important; gap: 12px !important; }
+      .testimonials-section, .map-section { padding: 28px 14px !important; }
+      .testimonials-section h2 { margin-bottom: 18px !important; }
+    }
+  </style>
+  <script src="./bottom-nav.js?v=4" defer></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+AARADHYA MART — HOMEPAGE SPACING & STATIC QA
+
+Changes in this package:
+- Tightened excessive vertical gaps between the store directory, How It Works, Why Choose Us, Customer Reviews, map, and footer.
+- Added responsive compact spacing rules for mobile while preserving the existing colors, cards, typography, imagery, and section structure.
+- Bumped the service-worker cache from v11 to v12 so deployed users can receive the updated homepage assets.
+
+Static checks performed:
+- CSS parse check: style.css, redesign.css, bottom-nav.css and inline homepage styles — no top-level parse errors.
+- Inline JavaScript syntax check across HTML pages — 19 scripts checked, no syntax failures.
+- Local HTML asset/link check — no missing local references found.
+- Firebase/order/cart/checkout/payment/admin source files were not modified in this spacing pass.
+
+Not performed:
+- Live Netlify deployment test.
+- Live Firebase authentication, Firestore read/write, payment, WhatsApp, or admin workflow tests (these require the live site and its connected services).
+
+Deployment:
+Upload the contents of the Aaradhya_F-main folder to the existing Netlify publish root. Keep a backup of the current live files first. After deploy, hard refresh the browser or clear the site's cached data if the old spacing remains.

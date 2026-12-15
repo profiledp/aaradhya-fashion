@@ -1,0 +1,43 @@
+AARADHYA MART — FINAL QA FIX / HANDOFF
+=====================================
+
+Base package: Aaradhya_Mart_Final_Review_Launch_Ready.zip
+Updated package: Aaradhya_Mart_Final_QA_Navigation_CSS_Fix.zip
+
+Fixes applied:
+1. Removed orphaned SVG/favicon markup from fashion.html and kirana.html that rendered the visible `A">` text above the page header.
+2. Fixed the literal backslash-n before the payment page mobile media query in payment.html. This was the source of the browser warning: "Ruleset ignored due to bad selector" (payment.html, around line 84 in the previous package).
+3. Fixed Review Order navigation. Payment now uses its direct checkout.html link; checkout no longer auto-redirects straight back to payment when a pending payment payload exists.
+4. Added session-only checkout form draft restoration for customer name, phone, address, village, landmark, city/district, PIN, payment mode and coupon code.
+5. Fixed the Review Order return loop. When an existing pending order is being reviewed, the checkout form is shown read-only and the button returns to that same Payment page. It cannot create a duplicate order.
+6. Kept order updates restricted to admins, matching the current Firestore rules. Customer-side edits to an already-saved order are not submitted; the review notice directs customers to WhatsApp support for corrections. This avoids weakening Firebase security rules.
+7. Preserved the existing cart, Firestore order structure, order tracking structure, payment breakdown, QR, WhatsApp payment message, Save Slip and Print Slip controls.
+8. Bumped the service-worker cache from v9 to v10 so browsers can fetch the corrected files after deployment.
+
+Static QA performed:
+- Node syntax check passed for all inline scripts in the HTML pages.
+- CSS parser checks passed for style.css, redesign.css, bottom-nav.css and all inline style blocks.
+- Confirmed the broken favicon tail is removed from fashion.html and kirana.html.
+- Confirmed checkout no longer contains the payment auto-redirect loop and the pending-order review path cannot create duplicate orders.
+- Confirmed payment CSS no longer contains the invalid literal `\\n@media` selector.
+
+Not verified from this offline package review:
+- Live Netlify deployment, browser cache refresh and actual phone/desktop rendering.
+- Live Firebase Authentication/Firestore operations, permissions, existing production data, and whether the deployed Firestore rules match firestore.rules in this ZIP.
+- Real UPI payment credit, WhatsApp message delivery, or screenshot attachment (these require a real customer device and merchant account).
+
+Deployment:
+- Upload the contents of Aaradhya_F-main to the existing Netlify publish root, replacing the corresponding files.
+- Do not delete or recreate the Firebase project or collections.
+- Do not publish firestore.rules as part of this visual/navigation fix unless you separately review and approve the rules.
+- After deployment, test one order with a low-value test item: checkout -> payment -> Review Order -> edit/confirm -> payment. Confirm that the same Order ID remains in Firebase and no duplicate order is created.
+- Hard refresh the browser or clear the site's cached files if an older version is still displayed. The service worker cache is now v10.
+
+
+HOMEPAGE SPACING PATCH — V7
+===========================
+1. Reduced the vertical gap between the Install Aaradhya Mart App block and the Shop What You Need section on desktop and mobile.
+2. Kept the existing button, install prompt logic, category links, cards, and all shopping/order functionality unchanged.
+3. Updated the service-worker cache name from v10 to v11 so deployed browsers can fetch the updated homepage CSS.
+4. No Firebase configuration, Firestore rules, cart, checkout, payment, order, or admin logic was changed.
+5. This is a targeted CSS spacing patch; live Netlify rendering and device-specific QA still require deployment and browser testing.

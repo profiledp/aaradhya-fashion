@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=2">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=2">
+
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aaradhya Kirana | Grocery</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dialog-image-slider { position: relative; width: 100%; height: 100%; min-height: 400px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; }
+    .dialog-image-slider img { width: 100%; height: 100%; object-fit: contain; padding: 20px; transition: opacity 0.3s; }
+    .slider-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.9); border: 1px solid #ccc; width: 35px; height: 35px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .slider-btn:hover { background: #fff; color: var(--navy); }
+    .slider-prev { left: 10px; }
+    .slider-next { right: 10px; }
+    .slider-dots { position: absolute; bottom: 15px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; z-index: 10; }
+    .slider-dot { width: 10px; height: 10px; background: #ccc; border-radius: 50%; cursor: pointer; }
+    .slider-dot.active { background: var(--navy); width: 12px; height: 12px; }
+
+    .blinkit-deal-banner { background: linear-gradient(135deg, #fff3cd, #ffe69c); border: 2px solid #ffc107; border-radius: 12px; padding: 15px; margin-bottom: 25px; position: relative; overflow: hidden; box-shadow: 0 8px 25px rgba(255, 193, 7, 0.3); animation: pulseDeal 2s infinite alternate; }
+    @keyframes pulseDeal { 0% { box-shadow: 0 5px 15px rgba(255, 193, 7, 0.3); transform: scale(1); } 100% { box-shadow: 0 10px 30px rgba(255, 193, 7, 0.6); transform: scale(1.01); } }
+    .blinkit-deal-banner::before { content: "🔥"; position: absolute; right: -10px; top: -10px; font-size: 80px; opacity: 0.1; transform: rotate(15deg); }
+    .deal-banner-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .deal-banner-header h3 { margin: 0; font: normal 20px Georgia, serif; color: #d97706; display: flex; align-items: center; gap: 8px; }
+    .deal-banner-header span { font-size: 10px; background: #ef4444; color: #fff; padding: 2px 8px; border-radius: 10px; animation: blinkText 1s infinite alternate; }
+    @keyframes blinkText { 0% { opacity: 1; } 100% { opacity: 0.5; } }
+    
+    .deal-products-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; }
+    .deal-products-scroll::-webkit-scrollbar { display: none; }
+    
+    .deal-mini-card { background: #fff; border-radius: 8px; padding: 8px; min-width: 130px; max-width: 130px; border: 1px solid #ffeeba; cursor: pointer; transition: 0.2s; }
+    .deal-mini-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .deal-mini-card img { width: 100%; height: 100px; object-fit: contain; border-radius: 6px; }
+    .deal-mini-card h4 { margin: 5px 0 2px; font-size: 11px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .deal-mini-card .price { font-size: 13px; font-weight: bold; color: #ef4444; }
+    .deal-mini-card .price span { font-size: 10px; color: #aaa; text-decoration: line-through; margin-left: 3px; font-weight: normal; }
+    .deal-mini-card .offer-tag { font-size: 9px; color: #10b981; font-weight: bold; display: block; margin-top: 2px; }
+
+    .review-list { margin-top: 15px; border-top: 1px solid #ddd; padding-top: 15px; max-height: 150px; overflow-y: auto; }
+    .review-item { background: #f8f9fa; padding: 10px; border-radius: 6px; margin-bottom: 8px; }
+    .review-item .stars { color: #f59e0b; font-size: 12px; }
+    .review-item .name { font-weight: bold; font-size: 12px; color: var(--navy); }
+    .review-item .comment { font-size: 12px; color: #555; margin-top: 3px; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-support-btn { font-size: 11px; background: #25D366; color: #fff; padding: 13px 16px; border-radius: 4px; text-decoration: none; font-weight: bold; letter-spacing: 0.5px; transition: 0.3s; display: inline-flex; align-items: center; gap: 5px; }
+    .header-support-btn:hover { background: #128C7E; }
+
+    .shop-heading-row { display: flex; justify-content: space-between; align-items: end; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+
+    /* ✅ FLY TO CART ANIMATION CSS */
+    .fly-image-anim {
+      position: fixed;
+      z-index: 99999;
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+      pointer-events: none;
+    }
+    @keyframes cartBounce {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.5); background-color: #10b981; color: #fff; }
+      100% { transform: scale(1); }
+    }
+    .bounce-anim {
+      animation: cartBounce 0.5s ease;
+    }
+
+    @media (max-width: 650px) {
+      .header-actions { gap: 6px; }
+      .header-wa, .header-support-btn { padding: 9px 12px !important; font-size: 10px !important; }
+      .header-support-btn svg { display: none; }
+    }
+  
+
+    /* Compact unique category filters: icon + category + count */
+    .category-nav { display:flex; align-items:center; gap:8px; overflow-x:auto; scrollbar-width:none; padding:5px 2px 12px !important; border-bottom:1px solid #e8edf2; }
+    .category-nav::-webkit-scrollbar { display:none; }
+    .cat-nav-btn { display:inline-flex !important; align-items:center; gap:7px; white-space:nowrap; border:1px solid #dfe6ee !important; background:#fff !important; color:#142b43 !important; border-radius:999px !important; padding:9px 13px !important; font-size:12px !important; font-weight:600 !important; box-shadow:none !important; transition:all .18s ease; }
+    .cat-nav-btn .cat-icon { display:inline-grid; place-items:center; font-size:14px; width:18px; }
+    .cat-nav-btn small { font-size:10px; color:#718096; background:#f1f5f9; border-radius:999px; padding:2px 6px; }
+    .cat-nav-btn:hover { border-color:#b7c6d7 !important; background:#f7fafc !important; transform:translateY(-1px); }
+    .cat-nav-btn.active { background:#10243b !important; border-color:#10243b !important; color:#fff !important; box-shadow:0 3px 10px rgba(16,36,59,.16) !important; }
+    .cat-nav-btn.active small { color:#10243b; background:#fff; }
+    @media(max-width:640px){ .category-nav { gap:6px; } .cat-nav-btn { padding:8px 10px !important; font-size:11px !important; } }
+
+    /* Aaradhya Kirana compact responsive grid refresh */
+    .shop-section { width: 100%; max-width: 1440px; margin: 0 auto; padding-top: 26px !important; padding-bottom: 96px !important; }
+    .shop-heading-row { margin-bottom: 12px !important; }
+    .shop-controls { gap: 10px !important; margin-bottom: 13px !important; }
+    .shop-controls .search-field { min-width: 0; box-shadow: 0 1px 5px rgba(16,36,59,.035); }
+    .category-nav { gap: 7px !important; margin-bottom: 15px !important; padding-bottom: 12px !important; }
+    .cat-nav-btn { padding: 8px 15px !important; }
+    .shop-trust-row { margin-bottom: 16px !important; border-radius: 9px !important; }
+    .product-grid { width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 12px !important; align-items: stretch; }
+    .product-card { padding: 9px !important; border-radius: 12px !important; box-shadow: 0 1px 5px rgba(16,36,59,.045); min-width: 0; }
+    .product-card:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 18px rgba(16,36,59,.085) !important; }
+    .product-image-wrap { aspect-ratio: 1 / 1 !important; border-radius: 9px !important; margin-bottom: 9px !important; background: linear-gradient(180deg,#f8fafc,#f1f4f7) !important; }
+    .product-image-wrap img { padding: 8px !important; }
+    .product-card h3, .product-card .product-name { line-height: 1.28; font-size: 14px; }
+    .product-card .product-price, .product-card .price { font-size: 15px; }
+    .product-card button { min-height: 36px; border-radius: 7px; }
+    @media (min-width: 1500px) { .shop-section { max-width: 1500px; } .product-grid { grid-template-columns: repeat(6, minmax(0,1fr)) !important; gap: 12px !important; } }
+    @media (max-width: 1200px) { .shop-section { max-width: 100%; } .product-grid { grid-template-columns: repeat(4, minmax(0,1fr)) !important; gap: 11px !important; } }
+    @media (max-width: 900px) { .product-grid { grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 10px !important; } }
+    @media (max-width: 640px) { .shop-section { padding-left: 4% !important; padding-right: 4% !important; padding-top: 20px !important; } .shop-controls { flex-direction: column; gap: 8px !important; } .shop-controls select { width: 100%; } .product-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 9px !important; } .product-card { padding: 8px !important; border-radius: 10px !important; } .product-image-wrap { aspect-ratio: 1 / 1 !important; margin-bottom: 8px !important; } .cat-nav-btn { padding: 8px 12px !important; } .product-card button { min-height: 38px; } }
+    @media (max-width: 360px) { .product-grid { gap: 7px !important; } .product-card { padding: 6px !important; } .product-card h3, .product-card .product-name { font-size: 12px; } .product-card button { font-size: 11px; padding-left: 5px; padding-right: 5px; } }
+
+/* Product badge styling: labels are rendered only when product data contains badge/tag. */
+.product-image-wrap { position:relative !important; overflow:hidden !important; }
+.product-badge { position:absolute !important; top:7px !important; left:7px !important; z-index:3 !important; display:inline-flex !important; align-items:center !important; max-width:calc(100% - 14px) !important; padding:4px 7px !important; border-radius:5px !important; background:#10243b !important; color:#fff !important; font-size:9px !important; line-height:1.2 !important; font-weight:800 !important; letter-spacing:.3px !important; box-shadow:0 2px 5px rgba(16,36,59,.14) !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; }
+.product-badge.best-seller, .product-badge.best-selling { background:#d97706 !important; }
+.product-badge.new, .product-badge.new-arrival { background:#0f766e !important; }
+.product-badge.special-price, .product-badge.offer, .product-badge.discount { background:#b91c1c !important; }
+.product-badge.popular { background:#7c3aed !important; }
+@media(max-width:640px){ .product-badge { top:5px !important; left:5px !important; padding:3px 6px !important; font-size:8px !important; } }
+
+    /* Universal stock status badges */
+    .stock-status-badge{position:absolute;top:7px;right:7px;z-index:4;padding:4px 7px;border-radius:5px;font-size:9px;line-height:1.2;font-weight:800;letter-spacing:.2px;max-width:calc(100% - 14px);white-space:nowrap}
+    .stock-in{background:#e8f5e9;color:#247a3b}.stock-low{background:#fff3d6;color:#986900}.stock-out{background:#fde8e8;color:#b91c1c}
+    @media(max-width:640px){.stock-status-badge{top:5px;right:5px;padding:3px 5px;font-size:8px}}
+
+    /* Kirana floating actions: compact home-page style capsule */
+    .kirana-floating-actions { position:fixed !important; right:18px !important; bottom:18px !important; z-index:9999 !important; display:flex !important; align-items:center !important; gap:8px !important; padding:7px !important; background:#fff !important; border:1px solid #e6ebf1 !important; border-radius:999px !important; box-shadow:0 8px 28px rgba(16,36,59,.16) !important; }
+    .kirana-floating-actions .global-cart-btn { position:static !important; inset:auto !important; transform:none !important; display:inline-flex !important; align-items:center !important; gap:8px !important; height:44px !important; padding:0 16px !important; background:#10243b !important; color:#fff !important; border:1px solid #c5a36b !important; border-radius:999px !important; box-shadow:none !important; text-decoration:none !important; }
+    .kirana-floating-actions .global-cart-btn .cart-badge { min-width:22px !important; height:22px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; border-radius:50% !important; font-size:11px !important; }
+    .kirana-floating-actions .whatsapp-float-btn, .kirana-floating-actions .track-float-btn { position:static !important; inset:auto !important; transform:none !important; width:44px !important; height:44px !important; min-width:44px !important; padding:0 !important; display:flex !important; align-items:center !important; justify-content:center !important; border-radius:50% !important; box-shadow:none !important; text-decoration:none !important; }
+    .kirana-floating-actions .whatsapp-float-btn { background:#25D366 !important; }
+    .kirana-floating-actions .whatsapp-float-btn svg { width:23px !important; height:23px !important; display:block !important; }
+    .kirana-floating-actions .track-float-btn { background:#f1f5f9 !important; color:#10243b !important; border:1px solid #e5eaf0 !important; }
+    .kirana-floating-actions .track-float-btn svg { width:21px !important; height:21px !important; stroke:#10243b !important; stroke-width:2 !important; }
+    .kirana-floating-actions .track-float-btn span { position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:-1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important; white-space:nowrap !important; border:0 !important; }
+    @media(max-width:640px){ .kirana-floating-actions { right:10px !important; bottom:10px !important; gap:6px !important; padding:5px !important; } .kirana-floating-actions .global-cart-btn { height:40px !important; padding:0 12px !important; gap:6px !important; } .kirana-floating-actions .whatsapp-float-btn, .kirana-floating-actions .track-float-btn { width:40px !important; height:40px !important; min-width:40px !important; } }
+
+  
+    /* =========================================================
+       AARADHYA KIRANA — PREMIUM GROCERY STOREFRONT
+       Scoped overrides; product/Firebase/cart/order logic untouched.
+       ========================================================= */
+    body { background:#fbfaf7; }
+    .site-header {
+      position:sticky;top:0;z-index:1000;min-height:76px;
+      padding:0 clamp(18px,5.5vw,88px);
+      background:rgba(255,255,255,.97);
+      border-bottom:1px solid #e8e8df;
+      backdrop-filter:blur(14px);
+      box-shadow:0 3px 18px rgba(23,61,50,.035);
+    }
+    .site-header .brand-mark {
+      width:42px;height:42px;border-radius:3px;
+      background:#173d32;color:#e0c17b;border:1px solid #c7a85f;
+      display:grid;place-items:center;font:normal 18px Georgia,serif;
+    }
+    .site-header .brand strong { color:#173d32;letter-spacing:1.3px;font-size:15px; }
+    .site-header .brand small { letter-spacing:2px;font-size:8px; }
+    .header-support-btn { border-radius:3px; }
+    .header-wa { border-radius:3px!important; }
+
+    .shop-section {
+      width:min(1600px,100%);max-width:1600px;margin:0 auto;
+      padding:28px clamp(18px,5.5vw,88px) 105px!important;
+      box-sizing:border-box;
+    }
+    .kirana-premium-hero {
+      display:grid;grid-template-columns:1.2fr .8fr;
+      position:relative;isolation:isolate;overflow:hidden;
+      min-height:270px;margin:0 0 38px;padding:clamp(28px,4vw,52px);
+      color:#fff;background:linear-gradient(115deg,#173d32 0%,#205343 58%,#2c6551 100%);
+      border-radius:4px;
+    }
+    .kirana-premium-hero:before {
+      content:"";position:absolute;inset:0;z-index:-1;
+      background:radial-gradient(circle at 78% 42%,rgba(224,193,123,.2),transparent 34%),
+                 linear-gradient(90deg,rgba(8,28,22,.05),rgba(8,28,22,.2));
+    }
+    .kirana-hero-copy { align-self:center;max-width:650px;z-index:1; }
+    .kirana-hero-kicker { color:#e0c17b;font-size:9px;letter-spacing:3px;font-weight:800; }
+    .kirana-hero-copy h1 {
+      margin:14px 0 11px;color:#fff;
+      font:normal clamp(35px,4.5vw,58px)/1.05 Georgia,serif;letter-spacing:-1px;
+    }
+    .kirana-hero-copy h1 em { color:#e0c17b;font-weight:normal; }
+    .kirana-hero-copy p { max-width:490px;margin:0;color:#e3ece7;font-size:13px;line-height:1.8; }
+    .kirana-hero-cta {
+      display:inline-flex;align-items:center;gap:25px;margin-top:21px;
+      padding:13px 18px;background:#e0c17b;color:#173d32;
+      border:1px solid #e0c17b;text-decoration:none;
+      font-size:10px;font-weight:800;letter-spacing:1px;transition:.22s ease;
+    }
+    .kirana-hero-cta:hover { background:#fff;border-color:#fff;transform:translateY(-2px); }
+    .kirana-hero-cta span { font-size:17px;line-height:10px; }
+    .kirana-hero-note { margin-top:15px;color:#e4eee8;font-size:10px;line-height:1.6; }
+    .kirana-hero-note span { color:#e0c17b;margin-right:5px; }
+    .kirana-hero-art { position:relative;display:grid;place-items:center;min-height:180px;overflow:hidden; }
+    .kirana-hero-ring {
+      position:absolute;aspect-ratio:1;border:1px solid rgba(224,193,123,.55);border-radius:50%;
+    }
+    .kirana-ring-one { width:min(24vw,270px);box-shadow:0 0 0 20px rgba(224,193,123,.04),0 0 0 44px rgba(224,193,123,.025); }
+    .kirana-ring-two { width:min(17vw,190px);border-style:dashed;opacity:.65; }
+    .kirana-hero-bag { font-size:clamp(75px,9vw,112px);filter:drop-shadow(0 14px 20px rgba(0,0,0,.2)); }
+    .kirana-hero-art-label { position:absolute;bottom:7px;right:0;color:#e0c17b;font-size:8px;letter-spacing:3px; }
+
+    .shop-heading-row { align-items:end;gap:12px;margin:0 0 18px!important; }
+    .shop-heading-row .eyebrow { color:#9a8351;font-size:9px;letter-spacing:2.5px;font-weight:800; }
+    .shop-heading-row h2 { color:#173d32;font:normal clamp(27px,3vw,36px)/1.15 Georgia,serif!important; }
+    .product-count-label { color:#737b75;font-size:11px; }
+    .product-count-label strong { color:#173d32; }
+    .shop-controls { gap:10px!important;margin-bottom:17px!important; }
+    .search-field {
+      height:48px;border:1px solid #e5e2d9;border-radius:3px;
+      background:#fff;box-shadow:0 1px 5px rgba(23,61,50,.035);
+    }
+    .search-field:focus-within { border-color:#b9a16c;box-shadow:0 0 0 3px rgba(185,161,108,.12); }
+    .search-field input { color:#263b32;font-size:13px; }
+    .shop-controls select {
+      height:48px;min-width:170px;border:1px solid #e5e2d9;
+      border-radius:3px;background:#fff;color:#263b32;font-size:12px;
+    }
+    .category-nav {
+      gap:9px!important;margin-bottom:18px!important;padding-bottom:17px!important;
+      border-bottom:1px solid #e9e5dc;
+    }
+    .cat-nav-btn {
+      padding:10px 17px!important;border-radius:3px!important;
+      background:#fff!important;border:1px solid #e5e2d9!important;
+      color:#365247!important;font-size:10px!important;
+      letter-spacing:.4px;text-transform:uppercase;
+    }
+    .cat-nav-btn.active {
+      background:#173d32!important;border-color:#173d32!important;
+      color:#fff!important;box-shadow:0 4px 12px rgba(23,61,50,.15)!important;
+    }
+    .cat-nav-btn.active small { color:#173d32!important;background:#e0c17b!important; }
+    .shop-trust-row {
+      display:flex;justify-content:flex-start;gap:clamp(12px,2.5vw,32px);
+      flex-wrap:wrap;padding:14px 17px;margin:0 0 23px!important;
+      border:1px solid #e6e7d9;border-radius:3px;
+      background:#f1f4eb;color:#52645a;font-size:10px;
+    }
+    .shop-trust-row span { display:flex;align-items:center;gap:8px; }
+    .shop-trust-row b { color:#a78a4f;font:normal 11px Georgia,serif; }
+
+    .product-grid {
+      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+      gap:19px 15px!important;align-items:stretch;width:100%;
+    }
+    .product-card {
+      min-width:0;padding:10px!important;border:1px solid #e9e7df!important;
+      border-radius:4px!important;background:#fff!important;
+      box-shadow:0 2px 9px rgba(23,61,50,.035)!important;
+      transition:transform .23s ease,box-shadow .23s ease,border-color .23s ease!important;
+    }
+    .product-card:hover {
+      transform:translateY(-4px)!important;border-color:#bca56e!important;
+      box-shadow:0 13px 26px rgba(23,61,50,.09)!important;
+    }
+    .product-image-wrap {
+      aspect-ratio:1/1!important;margin-bottom:12px!important;border-radius:3px!important;
+      background:linear-gradient(180deg,#f7f7f2,#f0f1eb)!important;
+    }
+    .product-image-wrap img { object-fit:contain!important;padding:9px!important;transition:transform .4s ease!important; }
+    .product-card:hover .product-image-wrap img { transform:scale(1.045); }
+    .quick-view-overlay { background:rgba(23,61,50,.75)!important;font-size:10px!important;letter-spacing:1px; }
+    .product-tag { border-radius:2px!important;letter-spacing:.4px;font-size:8px!important; }
+    .product-info { padding:0 2px 2px!important; }
+    .product-category { color:#9b875d!important;font-size:9px!important;letter-spacing:1px!important;font-weight:800; }
+    .product-info h3,.product-card h3 {
+      color:#203b30!important;font-size:13px!important;line-height:1.45!important;
+      min-height:37px;margin:6px 0 10px!important;
+    }
+    .price-row { gap:6px;margin:0 0 10px; }
+    .price-display { color:#173d32!important;font-size:17px!important;font-weight:800; }
+    .unit-pill {
+      max-width:100%;border:1px solid #e5e4dc!important;border-radius:2px!important;
+      background:#fff!important;color:#365247!important;font-size:10px!important;padding:6px!important;
+    }
+    .product-actions-modern { gap:7px!important;margin-top:11px!important; }
+    .btn-add-cart,.btn-buy-now {
+      min-height:37px;padding:8px 5px!important;border-radius:2px!important;
+      font-size:9px!important;letter-spacing:.2px!important;
+    }
+    .btn-add-cart { background:#fff!important;color:#173d32!important;border:1px solid #cfd9d1!important; }
+    .btn-add-cart:hover { background:#f1f4eb!important;border-color:#9eb6a7!important; }
+    .btn-buy-now { background:#173d32!important;color:#fff!important;border:1px solid #173d32!important; }
+    .btn-buy-now:hover { background:#285a49!important; }
+    .coming-soon-card {
+      border:1px dashed #c5b88e!important;border-radius:4px!important;
+      background:#f7f6ef!important;min-height:100%!important;
+    }
+    .coming-soon-card a { background:#173d32!important;border-radius:2px!important; }
+
+    @media(min-width:1500px) {
+      .shop-section { max-width:1600px; }
+      .product-grid { grid-template-columns:repeat(5,minmax(0,1fr))!important; }
+    }
+    @media(max-width:1200px) {
+      .shop-section { max-width:100%; }
+      .product-grid { grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important; }
+      .shop-section { padding-left:4%!important;padding-right:4%!important; }
+    }
+    @media(max-width:900px) {
+      .product-grid { grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important; }
+      .kirana-premium-hero { min-height:240px; }
+    }
+    @media(max-width:640px) {
+      .site-header { min-height:65px;height:auto!important;padding:10px 4%!important; }
+      .site-header .brand-mark { width:36px;height:36px; }
+      .site-header .brand strong { font-size:12px; }
+      .header-support-btn,.header-wa { padding:9px 10px!important;font-size:9px!important; }
+      .shop-section { padding:16px 4% 100px!important; }
+      .kirana-premium-hero { grid-template-columns:1fr;min-height:0;margin-bottom:27px;padding:28px 21px 22px; }
+      .kirana-hero-copy h1 { font-size:40px; }
+      .kirana-hero-copy p { max-width:330px;font-size:12px; }
+      .kirana-hero-art { position:absolute;right:-24px;bottom:-15px;width:135px;height:135px;min-height:0;opacity:.23;pointer-events:none; }
+      .kirana-ring-one { width:120px; }.kirana-ring-two { width:85px; }
+      .kirana-hero-bag { font-size:78px; }.kirana-hero-art-label { display:none; }
+      .shop-heading-row { align-items:flex-end;margin-bottom:13px!important; }
+      .shop-heading-row h2 { font-size:28px!important; }
+      .shop-controls { flex-direction:column;gap:8px!important; }
+      .shop-controls select { width:100%; }
+      .category-nav { flex-wrap:nowrap;overflow-x:auto;gap:7px!important;padding-bottom:13px!important; }
+      .cat-nav-btn { flex:0 0 auto;padding:9px 13px!important;font-size:9px!important; }
+      .shop-trust-row { gap:10px 14px;padding:12px;font-size:9px; }
+      .product-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px 9px!important; }
+      .product-card { padding:7px!important; }
+      .product-image-wrap { aspect-ratio:1/1!important;margin-bottom:9px!important; }
+      .product-info h3,.product-card h3 { font-size:11px!important;min-height:33px;margin:5px 0 7px!important; }
+      .price-display { font-size:15px!important; }
+      .unit-pill { max-width:65px;font-size:9px!important;padding:4px!important; }
+      .btn-add-cart,.btn-buy-now { min-height:35px;font-size:9px!important;padding:7px 2px!important; }
+      .coming-soon-card { grid-column:1/-1!important;min-height:180px!important; }
+    }
+    @media(max-width:370px) {
+      .kirana-hero-copy h1 { font-size:35px; }
+      .shop-heading-row { align-items:flex-start;flex-direction:column;gap:4px; }
+      .product-actions-modern { gap:5px!important; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .product-card,.product-image-wrap img,.kirana-hero-cta { transition:none!important; }
+      .product-card:hover,.kirana-hero-cta:hover { transform:none!important; }
+      .blinkit-deal-banner { animation:none!important; }
+    }
+
+  </style>
+  <link rel="stylesheet" href="./bottom-nav.css">
+  <link rel="stylesheet" href="redesign.css?v=2">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>AARADHYA KIRANA</strong><small>DAILY ESSENTIALS</small></span></a>
+    <div class="header-actions">
+      <a href="support.html" class="header-support-btn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        Support
+      </a>
+      <a href="index.html" class="header-wa" style="background:#fff; color:var(--navy); border:1px solid var(--navy);">← Home</a>
+    </div>
+  </header>
+
+  <main class="section-wrap shop-section" style="padding-top: 40px;">
+    
+    <section id="blinkitDealSection" class="blinkit-deal-banner" style="display:none;">
+      <div class="deal-banner-header">
+        <h3>⚡ Deal of the Day <span>ENDS SOON</span></h3>
+      </div>
+      <div class="deal-products-scroll" id="dealProductsScroll"></div>
+    </section>
+
+
+    <section class="kirana-premium-hero" aria-label="Aaradhya Kirana welcome">
+      <div class="kirana-hero-copy">
+        <span class="kirana-hero-kicker">AARADHYA KIRANA · DAILY ESSENTIALS</span>
+        <h1>Everyday needs.<br><em>Made easier.</em></h1>
+        <p>Your daily grocery essentials, selected with care and delivered to nearby villages. Browse, choose your quantity and place your order.</p>
+        <a class="kirana-hero-cta" href="#kiranaCollection">SHOP GROCERIES <span>→</span></a>
+        <div class="kirana-hero-note"><span>●</span> Nearby village delivery usually takes 1–2 hours, subject to availability and order confirmation.</div>
+      </div>
+      <div class="kirana-hero-art" aria-hidden="true">
+        <div class="kirana-hero-ring kirana-ring-one"></div>
+        <div class="kirana-hero-ring kirana-ring-two"></div>
+        <div class="kirana-hero-bag">🛍️</div>
+        <span class="kirana-hero-art-label">FRESH · DAILY · LOCAL</span>
+      </div>
+    </section>
+
+    <div class="shop-heading-row" id="kiranaCollection">
+      <div>
+        <span class="eyebrow">GROCERY & ESSENTIALS</span>
+        <h2 style="margin: 6px 0 0;">Kirana Store</h2>
+      </div>
+      <span class="product-count-label">Showing <strong id="productCount">0</strong> products</span>
+    </div>
+
+    <div class="shop-controls">
+      <label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Search grocery..." autocomplete="off"></label>
+      <select id="sortFilter"><option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select>
+    </div>
+
+    <div class="category-nav" id="categoryNav"></div>
+    <select id="categoryFilter" style="display:none;"><option value="All">All Categories</option></select>
+
+    <div class="shop-trust-row">
+      <span><b>01</b> Daily Grocery Essentials</span>
+      <span><b>02</b> Nearby Village Delivery</span>
+      <span><b>03</b> Quantity & Price Selection</span>
+      <span><b>04</b> WhatsApp Shop Support</span>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+    <div class="empty-state hidden" id="emptyState"><span>✧</span><h3>No products found</h3></div>
+  </main>
+
+  <dialog class="product-dialog" id="productDialog">
+    <button class="dialog-close" id="dialogClose">×</button>
+    <div id="dialogContent"></div>
+  </dialog>
+
+  <div class="kirana-floating-actions" aria-label="Shopping shortcuts">
+    <a href="cart.html" id="globalCartBtn" class="global-cart-btn"><span class="cart-icon-svg">🛒</span><span class="cart-text">Cart</span><span class="cart-badge" id="globalCartCount">0</span></a>
+    <a href="https://wa.me/918931911428?text=Hello%20Aaradhya%20Mart" target="_blank" rel="noopener" class="whatsapp-float-btn" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M16.004 2C8.28 2 2 8.28 2 16c0 2.47.64 4.79 1.76 6.81L2 30l7.39-1.71A13.93 13.93 0 0 0 16.004 30C23.72 30 30 23.72 30 16S23.72 2 16.004 2zm0 2.31c6.76 0 12.23 5.47 12.23 12.23 0 6.76-5.47 12.23-12.23 12.23-2.13 0-4.13-.55-5.86-1.51l-.42-.23-4.32 1 1-4.21-.24-.4A12.17 12.17 0 0 1 3.77 16c0-6.76 5.47-12.23 12.23-12.23z" fill="#fff"/><path d="M21.66 18.14c-.23-.12-1.38-.68-1.6-.76-.21-.08-.37-.12-.53.12-.16.24-.61.76-.75.92-.14.16-.28.18-.51.06-.23-.12-1-.37-1.91-1.18-.71-.63-1.18-1.41-1.32-1.65-.14-.24-.02-.37.1-.49.11-.11.23-.28.35-.42.12-.14.16-.24.24-.4.08-.16.04-.30-.02-.42-.06-.12-.53-1.27-.72-1.74-.19-.46-.38-.40-.53-.40h-.45c-.16 0-.42.06-.64.30-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.57.18 1.09.15 1.5.09.46-.07 1.38-.56 1.58-1.11.20-.55.20-1.02.14-1.11-.06-.09-.22-.15-.45-.27z" fill="#fff"/></svg></a>
+    <a href="track.html" class="track-float-btn" aria-label="Track Order"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>Track Order</span></a>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
+    const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+    const PAGE_STORE = "Kirana"; let products = [];
+    let currentImages = []; let currentImgIndex = 0;
+
+    const PLACEHOLDER = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23f8f9fa'/><text x='200' y='200' font-size='52' font-family='Georgia' fill='%23c5a36b' text-anchor='middle' dominant-baseline='middle' opacity='0.5'>AM</text></svg>";
+
+    async function loadFirebaseProducts() {
+      const querySnapshot = await getDocs(collection(db, "products"));
+      products = []; querySnapshot.forEach((doc) => products.push({ id: doc.id, ...doc.data() }));
+      
+      const catSelect = document.getElementById("categoryFilter");
+      const storeProducts = products.filter(p => String(p.store || "").trim().toLowerCase() === PAGE_STORE.toLowerCase());
+      const uniqueCats = [...new Set(storeProducts.map(p => String(p.category || "").trim()).filter(Boolean))];
+      // Keep hidden select options synchronized with visible category chips.
+      catSelect.innerHTML = `<option value="All">All Categories</option>` +
+        uniqueCats.map(c => `<option value="${c.replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}">${c}</option>`).join("");
+      const catNav = document.getElementById("categoryNav");
+      const catCounts = Object.fromEntries(uniqueCats.map(c => [c, storeProducts.filter(p => String(p.category || "").trim().toLowerCase() === c.toLowerCase()).length]));
+      const categoryIcon = c => ({ "oil":"🫗", "poha":"🌾", "atta":"🫓", "suji":"🥣", "maida":"🍞" }[String(c || "").toLowerCase()] || "🛍️");
+      catNav.innerHTML = `<button class="cat-nav-btn active" data-cat="All"><span class="cat-icon">▦</span><span>All</span><small>${storeProducts.length}</small></button>` +
+        uniqueCats.map(c => `<button class="cat-nav-btn" data-cat="${c.replace(/\"/g, "&quot;")}"><span class="cat-icon">${categoryIcon(c)}</span><span>${c}</span><small>${catCounts[c]}</small></button>`).join("");
+      
+      catNav.querySelectorAll(".cat-nav-btn").forEach(btn => {
+        btn.onclick = () => {
+          catNav.querySelectorAll(".cat-nav-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          catSelect.value = btn.dataset.cat;
+          render();
+        };
+      });
+      
+      render();
+    }
+
+    function money(v) { return "₹" + Number(v||0).toLocaleString("en-IN"); }
+/* Universal Stock Status: 0 = Out, 1–9 = Low, 10+ = In. */
+function getStockStatus(p) {
+  const raw = p?.stock;
+  if (raw === undefined || raw === null || raw === '' || !Number.isFinite(Number(raw))) return null;
+  const qty = Number(raw);
+  if (qty <= 0) return { key: 'out', label: 'Out of Stock', short: 'OUT OF STOCK', qty };
+  if (qty < 10) return { key: 'low', label: 'Low Stock', short: `LOW STOCK · ${qty} LEFT`, qty };
+  return { key: 'in', label: 'In Stock', short: 'IN STOCK', qty };
+}
+function stockStatusTextHtml(p) {
+  const s = getStockStatus(p);
+  if (!s) return "<p style='margin-top:10px;'>Status: Availability on request</p>";
+  if (s.key === 'out') return "<p style='margin-top:10px;color:#b91c1c;font-weight:bold;'>Status: Out of Stock</p>";
+  if (s.key === 'low') return `<p style='margin-top:10px;color:#d97706;font-weight:bold;'>Status: Low Stock · ${s.qty} left</p>`;
+  return `<p style='margin-top:10px;color:#247a3b;font-weight:bold;'>Status: In Stock · ${s.qty} available</p>`;
+}
+function stockBadgeHtml(p) {
+  const status = getStockStatus(p);
+  return status ? `<span class="stock-status-badge stock-${status.key}">${status.short}</span>` : '';
+}
+
+    
+    function calculateDisplayPrice(basePrice, unitStr, isPerKg) {
+      if(!isPerKg) return basePrice;
+      let multiplier = 1;
+      const u = unitStr.toLowerCase();
+      if(u.includes("250g") || u.includes("250 g") || u.includes("0.25")) multiplier = 0.25;
+      else if(u.includes("500g") || u.includes("500 g") || u.includes("0.5")) multiplier = 0.5;
+      else if(u.includes("100g") || u.includes("100 g") || u.includes("0.1")) multiplier = 0.1;
+      else if(u.includes("2kg") || u.includes("2 kg")) multiplier = 2;
+      return Math.round(basePrice * multiplier);
+    }
+
+    function render() {
+      const queryStr = document.getElementById("searchInput").value.toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      const sort = document.getElementById("sortFilter").value;
+      
+      let list = products.filter(p => String(p.store || "").trim().toLowerCase() === PAGE_STORE.toLowerCase());
+      if (cat && cat.toLowerCase() !== "all") list = list.filter(p => String(p.category || "").trim().toLowerCase() === cat.trim().toLowerCase());
+      list = list.filter(p => [p.name, p.category].join(" ").toLowerCase().includes(queryStr));
+      if (sort === "low") list.sort((a,b)=>a.price-b.price);
+      if (sort === "high") list.sort((a,b)=>b.price-a.price);
+
+      document.getElementById("productCount").textContent = list.length;
+
+      const grid = document.getElementById("productGrid");
+      const emptyState = document.getElementById("emptyState");
+      
+      if (list.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      let html = list.map(p => {
+        const isOut = p.stock <= 0;
+        let optionsHtml = p.sizes?.length > 0 ? p.sizes.map(s => `<option value="${s}">${s}</option>`).join("") : `<option value="${p.unit || '1 Unit'}">${p.unit || '1 Unit'}</option>`;
+        const firstImg = p.image ? p.image.split(',')[0].trim() : PLACEHOLDER;
+        
+        const firstSize = p.sizes?.length > 0 ? p.sizes[0] : (p.unit || '1 Unit');
+        const displayPrice = calculateDisplayPrice(p.price, firstSize, p.isPerKg);
+
+        return `
+        <article class="product-card">
+          <div class="product-image-wrap" data-open="${p.id}">
+            <img src="${firstImg}" alt="${p.name}" loading="lazy" onerror="this.src='${PLACEHOLDER}'">
+            <div class="quick-view-overlay">Quick View</div>
+            ${(p.badge || p.tag) ? `<span class="product-tag product-badge ${String(p.badge || p.tag).toLowerCase().replace(/[^a-z0-9]+/g,'-')}">${p.badge || p.tag}</span>` : ''}
+            ${stockBadgeHtml(p)}
+            ${isOut ? `<span class="out-of-stock-tag">OUT OF STOCK</span>` : ''}
+          </div>
+          <div class="product-info">
+            <span class="product-category" data-open="${p.id}">${p.category || 'Grocery'}</span>
+            <h3 data-open="${p.id}" style="cursor:pointer;">${p.name}</h3>
+            
+            <div class="price-row">
+              <span class="price-display" id="price-display-${p.id}">${money(displayPrice)}</span>
+              ${!isOut ? `<select id="unit-${p.id}" class="unit-pill" onchange="updatePriceDisplay('${p.id}', ${p.price}, ${p.isPerKg})">${optionsHtml}</select>` : ''}
+            </div>
+            
+            <div class="product-actions-modern">
+              <button class="btn-add-cart" data-cart="${p.id}" ${isOut?'disabled':''}>🛒 Add</button>
+              <button class="btn-buy-now" data-order="${p.id}" ${isOut?'disabled':''}>Buy Now</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+
+      if (list.length < 4) {
+        html += `
+        <div class="coming-soon-card">
+          <div class="coming-soon-icon">📦</div>
+          <h3>More products coming soon</h3>
+          <p>We're adding new items daily!</p>
+          <a href="https://wa.me/918931911428?text=Hi%2C%20I%20want%20to%20request%20a%20product%20from%20Kirana" target="_blank" rel="noopener">Request a Product</a>
+        </div>`;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    window.updatePriceDisplay = function(productId, basePrice, isPerKg) {
+      const selectedUnit = document.getElementById(`unit-${productId}`).value;
+      const newPrice = calculateDisplayPrice(basePrice, selectedUnit, isPerKg);
+      document.getElementById(`price-display-${productId}`).textContent = money(newPrice);
+    }
+
+    async function openProduct(id) {
+      const p = products.find(x => x.id === id); 
+      if(!p) return;
+      let imgArray = p.image ? p.image.split(",").map(img => img.trim()) : [PLACEHOLDER];
+      currentImages = imgArray; currentImgIndex = 0;
+      const d = document.getElementById("productDialog");
+      
+      let sliderHtml = `
+        <div class="dialog-image-slider">
+          <img id="mainProductImage" src="${currentImages[0]}" alt="${p.name}">
+          ${currentImages.length > 1 ? `
+            <button class="slider-btn slider-prev" onclick="changeImage(-1)">❮</button>
+            <button class="slider-btn slider-next" onclick="changeImage(1)">❯</button>
+            <div class="slider-dots" id="sliderDots">
+              ${currentImages.map((_, i) => `<div class="slider-dot ${i===0?'active':''}" onclick="setImage(${i})"></div>`).join("")}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      const rq = query(collection(db, "reviews"), where("productId", "==", p.id));
+      const rSnap = await getDocs(rq);
+      let reviewsHtml = "";
+      if(rSnap.empty) {
+        reviewsHtml = `<p style="font-size:11px; color:#777; font-style:italic;">No reviews yet. Be the first to review!</p>`;
+      } else {
+        rSnap.forEach(rd => {
+          const r = rd.data();
+          reviewsHtml += `
+            <div class="review-item">
+              <div class="stars">${'⭐'.repeat(r.rating)}</div>
+              <div class="name">${r.customerName}</div>
+              <div class="comment">${r.comment}</div>
+            </div>
+          `;
+        });
+      }
+
+      const firstSize = p.sizes?.length > 0 ? p.sizes[0] : (p.unit || 'Standard');
+      const initialPrice = calculateDisplayPrice(p.price, firstSize, p.isPerKg);
+
+      document.getElementById("dialogContent").innerHTML = `
+        <div class="dialog-layout">
+          ${sliderHtml}
+          <div class="dialog-details">
+            <h2>${p.name}</h2>
+            <div class="product-price" id="dialog-price-display">${money(initialPrice)}</div>
+            <p>${p.description || 'Fresh and high quality grocery item.'}</p>
+            ${stockStatusTextHtml(p)}
+            <label>Size:</label>
+            <select id="sizeChoice" onchange="updateDialogPriceDisplay(${p.price}, ${p.isPerKg})">${(p.sizes||[p.unit||'Standard']).map(s=>`<option value="${s}">${s}</option>`).join("")}</select>
+            <button class="button-navy" id="dialogCart" style="margin-top:10px;" ${Number(p.stock) <= 0 ? 'disabled' : ''}>${Number(p.stock) <= 0 ? 'OUT OF STOCK' : 'ADD TO CART 🛒'}</button>
+            <button class="button-navy" id="dialogOrder" style="background:#102b4e; color:#ffffff; margin-top:5px;" ${Number(p.stock) <= 0 ? 'disabled' : ''}>${Number(p.stock) <= 0 ? 'OUT OF STOCK' : 'BUY NOW ↗'}</button>
+            
+            <div class="review-list">
+              <h4 style="font-size:13px; margin:0 0 5px; color:var(--navy);">Customer Reviews</h4>
+              ${reviewsHtml}
+            </div>
+          </div>
+        </div>`;
+      
+      d.showModal();
+      
+      window.updateDialogPriceDisplay = function(basePrice, isPerKg) {
+        const selectedUnit = document.getElementById("sizeChoice").value;
+        const newPrice = calculateDisplayPrice(basePrice, selectedUnit, isPerKg);
+        document.getElementById("dialog-price-display").textContent = money(newPrice);
+      }
+      window.currentDialogPrice = function() {
+        const selectedUnit = document.getElementById("sizeChoice").value;
+        return calculateDisplayPrice(p.price, selectedUnit, p.isPerKg);
+      }
+
+      document.getElementById("dialogOrder").onclick = () => { 
+        const size = document.getElementById("sizeChoice").value; 
+        const finalPrice = window.currentDialogPrice();
+        window.location.href = `checkout.html?id=${p.id}&size=${encodeURIComponent(size)}&price=${finalPrice}&store=Aaradhya Kirana`; 
+      };
+      document.getElementById("dialogCart").onclick = () => { 
+        const size = document.getElementById("sizeChoice").value; 
+        const finalPrice = window.currentDialogPrice();
+        addToCart(p.id, size, finalPrice); 
+        d.close(); 
+      };
+    }
+
+    window.changeImage = function(step) {
+      currentImgIndex += step;
+      if(currentImgIndex >= currentImages.length) currentImgIndex = 0;
+      if(currentImgIndex < 0) currentImgIndex = currentImages.length - 1;
+      updateSliderUI();
+    }
+    window.setImage = function(index) { currentImgIndex = index; updateSliderUI(); }
+    function updateSliderUI() {
+      document.getElementById("mainProductImage").src = currentImages[currentImgIndex];
+      const dots = document.querySelectorAll(".slider-dot");
+      dots.forEach((dot, i) => { if(i === currentImgIndex) dot.classList.add("active"); else dot.classList.remove("active"); });
+    }
+
+    // ✅ FLY TO CART ANIMATION
+    function flyToCart(imgSrc, btnElement) {
+      const cartBtn = document.getElementById("globalCartBtn");
+      const cartBadge = document.getElementById("globalCartCount");
+      if(!cartBtn) return;
+
+      const img = document.createElement('img');
+      img.src = imgSrc;
+      img.className = 'fly-image-anim';
+
+      const startRect = btnElement.getBoundingClientRect();
+      const endRect = cartBtn.getBoundingClientRect();
+
+      img.style.left = startRect.left + 'px';
+      img.style.top = startRect.top + 'px';
+      img.style.width = startRect.width + 'px';
+      img.style.height = startRect.height + 'px';
+      document.body.appendChild(img);
+
+      requestAnimationFrame(() => {
+        img.style.left = (endRect.left + endRect.width/2 - 15) + 'px';
+        img.style.top = (endRect.top + endRect.height/2 - 15) + 'px';
+        img.style.width = '30px';
+        img.style.height = '30px';
+        img.style.opacity = '0.5';
+      });
+
+      setTimeout(() => {
+        img.remove();
+        cartBadge.classList.add('bounce-anim');
+        setTimeout(() => cartBadge.classList.remove('bounce-anim'), 500);
+      }, 800);
+    }
+
+    function addToCart(id, unit, customPrice) {
+      let cart = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]"); 
+      cart.push({ id: id, size: unit, qty: 1, price: customPrice });
+      localStorage.setItem("aaradhyaMartCart", JSON.stringify(cart)); showToast(); updateGlobalCart();
+    }
+
+    function showToast() {
+      let t = document.querySelector('.toast-notification'); if (t) t.remove();
+      const toast = document.createElement('div'); toast.className = 'toast-notification'; toast.innerHTML = `<span class="toast-icon">✅</span> Item added!`;
+      document.body.appendChild(toast); setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+    }
+
+    function updateGlobalCart() {
+      try {
+        const cart = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]"); const count = cart.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+        const badge = document.getElementById("globalCartCount"); if (badge) { badge.textContent = count; badge.style.background = count === 0 ? "#ccc" : "var(--gold)"; badge.style.color = count === 0 ? "#fff" : "var(--navy)"; }
+      } catch(e) {}
+    }
+
+    async function loadDeals() {
+      try {
+        const q = query(collection(db, "products"), where("isDeal", "==", true), where("store", "==", "Kirana")); 
+        const querySnapshot = await getDocs(q);
+        const scrollBox = document.getElementById("dealProductsScroll"); 
+        const dealSection = document.getElementById("blinkitDealSection");
+        
+        if(querySnapshot.empty) { dealSection.style.display = "none"; return; } 
+        dealSection.style.display = "block";
+        
+        let html = "";
+        querySnapshot.forEach((doc) => {
+          const p = doc.data();
+          const firstImg = p.image ? p.image.split(',')[0].trim() : PLACEHOLDER;
+          const discount = p.originalPrice > p.price ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
+          html += `
+            <div class="deal-mini-card" onclick="openProduct('${doc.id}')">
+              <img src="${firstImg}" alt="${p.name}">
+              <h4>${p.name}</h4>
+              <div class="price">₹${p.price} <span>₹${p.originalPrice}</span></div>
+              ${discount > 0 ? `<span class="offer-tag">${discount}% OFF</span>` : ''}
+            </div>
+          `;
+        });
+        scrollBox.innerHTML = html;
+      } catch(e) {}
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadFirebaseProducts(); updateGlobalCart(); loadDeals();
+      document.getElementById("searchInput").addEventListener("input", render);
+      document.getElementById("sortFilter").addEventListener("change", render);
+      
+      document.addEventListener("click", e => {
+        const open = e.target.closest("[data-open]"); 
+        const order = e.target.closest("[data-order]"); 
+        const cartBtn = e.target.closest("[data-cart]");
+        if(open) openProduct(open.dataset.open);
+        
+        if(order && !order.disabled) { 
+          const p = products.find(x=>x.id===order.dataset.order); 
+          const selectedUnit = document.getElementById(`unit-${p.id}`)?.value || p.unit || "Standard"; 
+          const finalPrice = calculateDisplayPrice(p.price, selectedUnit, p.isPerKg);
+          window.location.href = `checkout.html?id=${p.id}&size=${encodeURIComponent(selectedUnit)}&price=${finalPrice}&store=Aaradhya Kirana`; 
+        }
+        if(cartBtn && !cartBtn.disabled) { 
+          const pId = cartBtn.dataset.cart; 
+          const p = products.find(x=>x.id===pId);
+          const selectedUnit = document.getElementById(`unit-${pId}`)?.value || "Standard"; 
+          const finalPrice = calculateDisplayPrice(p.price, selectedUnit, p.isPerKg);
+          
+          // ✅ TRIGGER FLY ANIMATION
+          const cardImg = cartBtn.closest('.product-card').querySelector('.product-image-wrap img');
+          if(cardImg) flyToCart(cardImg.src, cartBtn);
+
+          addToCart(pId, selectedUnit, finalPrice); 
+        }
+      });
+      document.getElementById("dialogClose").onclick = () => document.getElementById("productDialog").close();
+    });
+  </script>
+  <script src="./bottom-nav.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=2">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=2">
+
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Orders | Aaradhya Mart</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .my-orders-wrap { max-width: 800px; margin: 50px auto; padding: 20px; }
+    .page-title { font: normal 32px Georgia, serif; color: var(--navy); margin-bottom: 25px; text-align: center; }
+    .order-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: 0.2s;
+    }
+    .order-card:hover {
+      box-shadow: 0 8px 25px rgba(16,36,59,0.08);
+      border-color: var(--gold);
+    }
+    .order-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 15px;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .order-id { font-size: 16px; font-weight: bold; color: var(--navy); margin: 0; overflow-wrap:anywhere; }
+    .order-date { font-size: 12px; color: #777; margin-top: 4px; }
+    .status-badge {
+      font-size: 11px; font-weight: bold; padding: 6px 12px;
+      border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-confirmed { background: #e0f2fe; color: #0369a1; }
+    .status-packed { background: #ffedd5; color: #9a3412; }
+    .status-out-for-delivery { background: #f3e8ff; color: #6b21a8; }
+    .status-delivered { background: #dcfce7; color: #166534; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .order-items-list { font-size: 13px; color: #4b5563; margin-bottom: 15px; line-height: 1.6; overflow-wrap:anywhere; }
+    .order-items-list strong { color: var(--navy); }
+    .order-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px dashed #eee; padding-top: 15px; flex-wrap: wrap; gap: 12px;
+    }
+    .order-total { font-size: 18px; font-weight: bold; color: var(--navy); }
+    .order-total span { font-size: 12px; font-weight: normal; color: #777; }
+    .order-footer-note { font-size: 12px; color: #777; }
+    .btn-track-now {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(135deg, var(--navy), #1e3a5f); color: #fff;
+      padding: 11px 18px; border-radius: 7px; font-size: 12px; font-weight: bold;
+      text-decoration: none; transition: transform .2s, box-shadow .2s, background .2s;
+      border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(16,36,59,.16);
+      white-space: nowrap;
+    }
+    .btn-track-now:hover { transform: translateY(-2px); box-shadow: 0 7px 17px rgba(16,36,59,.23); }
+    .btn-track-now:active { transform: translateY(0); }
+    .btn-track-now .track-icon { display: inline-block; animation: track-bounce 1.8s ease-in-out infinite; }
+    .empty-orders {
+      text-align: center; padding: 60px 20px; background: #f8f9fa;
+      border: 2px dashed #ccc; border-radius: 12px; margin-top: 30px;
+    }
+    .empty-orders h3 { font: normal 22px Georgia, serif; color: var(--navy); margin-bottom: 10px; }
+    .empty-orders p { font-size: 14px; color: #777; margin-bottom: 20px; }
+    .btn-shop {
+      background: var(--gold); color: var(--navy); padding: 12px 25px;
+      border-radius: 6px; font-weight: bold; text-decoration: none;
+      display: inline-block; transition: 0.2s;
+    }
+    .btn-shop:hover { background: #d4b47a; }
+    @media (max-width: 600px) {
+      .my-orders-wrap { margin: 25px auto; padding: 14px; }
+      .order-card { padding: 16px; }
+      .order-footer { align-items: stretch; }
+      .btn-track-now { width: 100%; box-sizing: border-box; }
+    }
+    @media (prefers-reduced-motion: reduce) { .btn-track-now .track-icon { animation: none; } }
+  </style>
+  <link rel="stylesheet" href="./bottom-nav.css">
+  <link rel="stylesheet" href="redesign.css?v=2">
+<style>*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>AARADHYA MART</strong><small>MY ORDERS</small></span></a>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <a href="support.html" style="font-size: 11px; background: #25D366; color: #fff; padding: 11px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; letter-spacing: 0.5px;">💬 Support</a>
+      <a href="index.html" class="header-wa" style="background:#fff; color:var(--navy); border:1px solid var(--navy);">← Home</a>
+    </div>
+  </header>
+
+  <main class="my-orders-wrap">
+    <h1 class="page-title">📦 My Orders</h1>
+    <div style="background:#fff7e6;border:1px solid #f1d28a;border-radius:10px;padding:14px;margin:0 0 20px;color:#735b23;font-size:13px;line-height:1.6;">
+      <strong>📌 Order History Notice</strong><br>
+      Your order history is saved only in this browser on this device to help reduce online data storage. If you clear browser data, use Incognito/Private mode, switch browser, or change your device, your saved order history may not be available. Please keep your WhatsApp order confirmation for reference.
+    </div>
+    <div id="ordersContainer"></div>
+  </main>
+
+  <script type="module">
+    import { getDb, MY_ORDERS_KEY, normalizePhone, normalizeOrderId } from "./shared.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const db = getDb();
+    const STATUS_MAP = { pending: "Pending", confirmed: "Confirmed", packed: "Packed", "out for delivery": "Out for Delivery", delivered: "Delivered", cancelled: "Cancelled" };
+    function canonicalStatus(value) { const key = String(value || "Pending").trim().toLowerCase(); return STATUS_MAP[key] || (value || "Pending"); }
+    function statusClass(status) {
+      const map = { "Confirmed":"status-confirmed", "Packed":"status-packed", "Out for Delivery":"status-out-for-delivery", "Delivered":"status-delivered", "Cancelled":"status-cancelled" };
+      return map[canonicalStatus(status)] || "status-pending";
+    }
+    function getLocalOrders() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(MY_ORDERS_KEY) || "[]");
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(o => o && typeof o === "object" && o.orderId);
+      } catch (e) { return []; }
+    }
+    function escapeHTML(value) { return String(value ?? "").replace(/[&<>\"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch])); }
+    async function syncOrderStatuses(orders) {
+      // Status is authoritative in orderTracking; local order data remains on this device.
+      await Promise.all(orders.map(async order => {
+        try {
+          const id = normalizeOrderId(order.orderId);
+          if (!id) return;
+          const snap = await getDoc(doc(db, "orderTracking", id));
+          if (!snap.exists()) return;
+          const tracking = snap.data();
+          if (tracking.status) order.status = canonicalStatus(tracking.status);
+          if (tracking.paymentStatus) order.paymentStatus = tracking.paymentStatus;
+          if (tracking.statusHistory && typeof tracking.statusHistory === "object") order.statusHistory = tracking.statusHistory;
+          if (tracking.statusUpdatedAt) order.statusUpdatedAt = tracking.statusUpdatedAt;
+        } catch (err) { console.warn("Could not sync status for order", order.orderId, err); }
+      }));
+      try { localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(orders)); } catch (err) { console.warn("Could not save synced statuses", err); }
+    }
+    async function renderMyOrders() {
+      const container = document.getElementById("ordersContainer");
+      const orders = getLocalOrders();
+      if (!orders.length) {
+        container.innerHTML = `<div class="empty-orders"><h3>No orders saved on this device</h3><p>Orders placed after this update will appear here, if this browser keeps its local data.</p><a href="index.html" class="btn-shop">Start Shopping 🛍️</a></div>`;
+        return;
+      }
+      container.innerHTML = `<p style="text-align:center;color:#777;font-size:13px;padding:10px;">Refreshing order statuses…</p>`;
+      await syncOrderStatuses(orders);
+      orders.sort((a,b) => new Date(b.localSavedAt || b.orderDate || 0) - new Date(a.localSavedAt || a.orderDate || 0));
+      container.innerHTML = orders.map(o => {
+        const itemsStr = (o.items || []).map(i => `${escapeHTML(i.name || "Product")} (x${escapeHTML(i.qty || 1)})`).join(", ");
+        const status = canonicalStatus(o.status);
+        const orderId = String(o.orderId || "");
+        const trackUrl = `track.html?order=${encodeURIComponent(orderId)}`;
+        return `<div class="order-card"><div class="order-header"><div><h3 class="order-id">Order #${escapeHTML(orderId)}</h3><p class="order-date">Placed on: ${escapeHTML(o.orderDate || o.dateStr || "—")}</p></div><span class="status-badge ${statusClass(status)}">${escapeHTML(status)}</span></div><p style="font-size:12px;margin:6px 0;color:#64748b;"><strong>Payment:</strong> ${escapeHTML(o.paymentStatus || "Awaiting UPI verification")}</p><div class="order-items-list"><strong>Items:</strong> ${itemsStr || "Order details unavailable"}</div><div class="order-footer"><div class="order-total">₹${Number(o.totalAmount ?? o.total ?? 0).toLocaleString("en-IN")} <span>total</span></div><a class="btn-track-now" href="${trackUrl}" aria-label="Track order ${escapeHTML(orderId)}"><span class="track-icon" aria-hidden="true">🚚</span> Track Your Order <span aria-hidden="true">→</span></a><span class="order-footer-note">Live status synced with tracking</span></div></div>`;
+      }).join("");
+    }
+    document.addEventListener("DOMContentLoaded", renderMyOrders);
+  </script>
+  <script src="./bottom-nav.js" defer></script>
+</body>
+</html>

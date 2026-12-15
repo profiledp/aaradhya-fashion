@@ -1,0 +1,336 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // 1. ADMIN AUTHENTICATION
+    // ==========================================
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ==========================================
+    // 2. ADMINS
+    // ==========================================
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // ==========================================
+    // 3. PRODUCTS
+    // ==========================================
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ==========================================
+    // 4. COUPONS
+    // ==========================================
+
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ==========================================
+    // 5. REVIEWS
+    // ==========================================
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'productId', 'productName', 'customerName',
+          'rating', 'comment', 'date'
+        ])
+        && request.resource.data.keys().hasAll([
+          'productId', 'productName', 'customerName',
+          'rating', 'comment', 'date'
+        ])
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5;
+
+      allow update, delete: if isAdmin();
+    }
+
+    // ==========================================
+    // 6. STORE SETTINGS
+    // ==========================================
+
+    match /settings/banner {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ==========================================
+    // 7. HOMEPAGE BANNERS
+    // ==========================================
+
+    match /homeBanners/{bannerId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ==========================================
+    // 8. CUSTOMER ORDERS
+    // ==========================================
+
+    match /orders/{orderId} {
+
+      // Customer can create a validated order.
+      // New optional UPI fields are allowed for the WhatsApp screenshot workflow.
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'orderId',
+          'customerName',
+          'customerPhone',
+          'address',
+          'addressDetails',
+          'deliveryLocation',
+          'items',
+          'subtotal',
+          'discountApplied',
+          'couponUsed',
+          'totalAmount',
+          'paymentMode',
+          'orderDate',
+          'status',
+          'statusHistory',
+          'createdAt',
+          'orderSource',
+
+          // UPI payment fields added for Aaradhya Mart
+          'paymentMethod',
+          'paymentStatus',
+          'paymentAmount',
+          'remainingAmount'
+        ])
+
+        && request.resource.data.keys().hasAll([
+          'orderId',
+          'customerName',
+          'customerPhone',
+          'address',
+          'addressDetails',
+          'deliveryLocation',
+          'items',
+          'subtotal',
+          'discountApplied',
+          'couponUsed',
+          'totalAmount',
+          'paymentMode',
+          'orderDate',
+          'status',
+          'statusHistory',
+          'createdAt',
+          'orderSource'
+        ])
+
+        // ORDER ID
+        && request.resource.data.orderId is string
+        && request.resource.data.orderId.size() > 0
+        && request.resource.data.orderId.size() <= 40
+
+        // CUSTOMER DETAILS
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() > 0
+        && request.resource.data.customerName.size() <= 100
+
+        && request.resource.data.customerPhone is string
+        && request.resource.data.customerPhone.matches('^[0-9]{10}$')
+
+        // FULL ADDRESS
+        && request.resource.data.address is string
+        && request.resource.data.address.size() > 0
+        && request.resource.data.address.size() <= 500
+
+        // ADDRESS DETAILS
+        && request.resource.data.addressDetails is map
+        && request.resource.data.addressDetails.keys().hasOnly([
+          'address',
+          'village',
+          'landmark',
+          'cityDistrict',
+          'pincode'
+        ])
+        && request.resource.data.addressDetails.keys().hasAll([
+          'address',
+          'village',
+          'landmark',
+          'cityDistrict',
+          'pincode'
+        ])
+        && request.resource.data.addressDetails.address is string
+        && request.resource.data.addressDetails.village is string
+        && request.resource.data.addressDetails.landmark is string
+        && request.resource.data.addressDetails.cityDistrict is string
+        && request.resource.data.addressDetails.pincode is string
+        && request.resource.data.addressDetails.pincode.matches('^[0-9]{6}$')
+
+        // OPTIONAL GPS LOCATION
+        && (
+          request.resource.data.deliveryLocation == null
+          ||
+          (
+            request.resource.data.deliveryLocation is map
+            && request.resource.data.deliveryLocation.keys().hasOnly([
+              'latitude',
+              'longitude',
+              'accuracyMeters',
+              'mapsUrl'
+            ])
+            && request.resource.data.deliveryLocation.keys().hasAll([
+              'latitude',
+              'longitude',
+              'accuracyMeters',
+              'mapsUrl'
+            ])
+            && request.resource.data.deliveryLocation.latitude is number
+            && request.resource.data.deliveryLocation.longitude is number
+            && request.resource.data.deliveryLocation.accuracyMeters is number
+            && request.resource.data.deliveryLocation.mapsUrl is string
+          )
+        )
+
+        // ORDER ITEMS
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 20
+
+        // AMOUNTS
+        && request.resource.data.subtotal is number
+        && request.resource.data.subtotal >= 0
+        && request.resource.data.discountApplied is number
+        && request.resource.data.discountApplied >= 0
+        && request.resource.data.totalAmount is number
+        && request.resource.data.totalAmount >= 0
+        && request.resource.data.totalAmount <= 1000000
+
+        // PAYMENT MODE
+        && request.resource.data.couponUsed is string
+        && request.resource.data.paymentMode in ['COD', 'Online']
+
+        // OPTIONAL UPI FIELDS
+        && (
+          !('paymentMethod' in request.resource.data)
+          || request.resource.data.paymentMethod == 'UPI'
+        )
+        && (
+          !('paymentStatus' in request.resource.data)
+          || request.resource.data.paymentStatus in [
+            'Awaiting UPI',
+            'Pending',
+            'Verified',
+            'Rejected'
+          ]
+        )
+        && (
+          !('paymentAmount' in request.resource.data)
+          || (
+            request.resource.data.paymentAmount is number
+            && request.resource.data.paymentAmount >= 0
+            && request.resource.data.paymentAmount <= request.resource.data.totalAmount
+          )
+        )
+        && (
+          !('remainingAmount' in request.resource.data)
+          || (
+            request.resource.data.remainingAmount is number
+            && request.resource.data.remainingAmount >= 0
+            && request.resource.data.remainingAmount <= request.resource.data.totalAmount
+          )
+        )
+        // INITIAL ORDER STATUS
+        && request.resource.data.orderDate is string
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.statusHistory is map
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.orderSource == 'website';
+
+      // Only an authenticated, active admin can read or change orders.
+      // This includes admin payment verification / rejection.
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ==========================================
+    // 9. ORDER TRACKING
+    // ==========================================
+
+    match /orderTracking/{orderId} {
+
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'orderId',
+          'status',
+          'orderDate',
+          'statusHistory',
+          'reviewProducts',
+          'updatedAt',
+          'paymentStatus'
+        ])
+        && request.resource.data.keys().hasAll([
+          'orderId',
+          'status',
+          'orderDate',
+          'statusHistory',
+          'updatedAt'
+        ])
+        && request.resource.data.orderId is string
+        && request.resource.data.orderId == orderId
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.orderDate is string
+        && request.resource.data.statusHistory is map
+        && request.resource.data.statusHistory.keys().hasOnly(['Pending'])
+        && (
+          !('reviewProducts' in request.resource.data)
+          ||
+          (
+            request.resource.data.reviewProducts is list
+            && request.resource.data.reviewProducts.size() <= 20
+          )
+        )
+        && request.resource.data.updatedAt is timestamp
+        && (
+          !('paymentStatus' in request.resource.data)
+          || request.resource.data.paymentStatus in ['Awaiting UPI', 'Pending', 'Verified', 'Rejected']
+        );
+
+      allow update, delete: if isAdmin();
+    }
+
+    // ==========================================
+    // 10. BUSINESS EXPENSES
+    // ==========================================
+
+    match /expenses/{expenseId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // ==========================================
+    // 11. DEFAULT DENY
+    // ==========================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

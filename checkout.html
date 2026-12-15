@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=2">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=2">
+
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Aaradhya Mart</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .checkout-container { max-width: 600px; margin: 40px auto; padding: 30px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(16,36,59,0.05); }
+    .checkout-container h2 { font: normal 28px Georgia, serif; color: var(--navy); margin-top: 0; margin-bottom: 20px; text-align: center; }
+    .checkout-review-notice { margin: 0 0 16px; padding: 11px 13px; border: 1px solid #cfe5d6; border-radius: 9px; background: #f0faf3; color: #17633b; font-size: 13px; line-height: 1.5; }
+    
+    .product-summary { background: var(--cream); padding: 15px; border-radius: 8px; margin-bottom: 25px; border: 1px solid var(--line); }
+    .product-item-row { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #e5e5e5; }
+    .product-item-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .product-item-row img { width: 60px; height: 60px; object-fit: contain; border-radius: 6px; background: #fff; border: 1px solid #ddd; padding: 3px; }
+    .product-item-info { flex: 1; }
+    .product-item-info h4 { margin: 0 0 3px; font-size: 14px; color: var(--navy); }
+    .product-item-info p { margin: 0; font-size: 12px; color: var(--muted); }
+    .product-item-price { font-weight: bold; font-size: 14px; color: var(--navy); }
+
+    .form-group { margin-bottom: 15px; } .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 6px; }
+    .form-group input, textarea { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 6px; outline: none; box-sizing: border-box; }
+    .payment-options { display: flex; gap: 15px; }
+    .payment-option { flex: 1; border: 1px solid var(--line); padding: 15px; border-radius: 8px; text-align: center; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .payment-option input { display: none; }
+    .payment-option:has(input:checked) { border-color: var(--navy); background: var(--cream); }
+    
+    .coupon-section { margin-bottom:15px; }
+    .coupon-box { display: flex; gap: 10px; margin-bottom: 15px; }
+    .coupon-box input { flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: 6px; text-transform: uppercase; }
+    .coupon-box button { padding: 10px 20px; background: var(--navy); color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .coupon-msg { font-size: 12px; font-weight: bold; margin-top: 5px; display: none; }
+    .coupon-applied-panel { display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:8px 0 12px; padding:11px 12px; border:1px solid #a7e5c5; background:#f0fdf4; border-radius:8px; }
+    .coupon-applied-copy { min-width:0; color:#166534; font-size:13px; font-weight:700; }
+    .coupon-applied-copy small { display:block; margin-top:3px; color:#15803d; font-size:11px; font-weight:500; }
+    .coupon-remove-btn { flex:0 0 auto; border:1px solid #dc2626; background:#fff; color:#b91c1c; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+    .coupon-remove-btn:hover { background:#fef2f2; }
+    @media(max-width:480px) { .coupon-box { gap:7px; } .coupon-box button { padding:10px 14px; } .coupon-applied-panel { align-items:flex-start; } }
+    
+    .available-coupons { margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 15px; }
+    .available-coupons h5 { font-size: 11px; color: #856404; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .coupon-cards-wrapper { display: flex; flex-direction: column; gap: 10px; }
+    .coupon-card { display: flex; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+    .coupon-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-color: var(--navy); }
+    .coupon-left { background: var(--navy); color: var(--gold); padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 90px; border-right: 2px dashed #fff; }
+    .coupon-left h3 { margin: 0; font-size: 24px; font-family: Georgia, serif; font-weight: bold; }
+    .coupon-left p { margin: 0; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+    .coupon-right { padding: 12px 15px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .coupon-right h4 { margin: 0 0 5px; font-size: 14px; color: var(--navy); }
+    .coupon-right p { margin: 0 0 8px; font-size: 11px; color: var(--muted); }
+    .coupon-code-box { display: inline-flex; align-items: center; gap: 8px; }
+    .coupon-code-box span { background: #f8f9fa; border: 1px dashed #999; padding: 4px 10px; border-radius: 4px; font-family: monospace; font-weight: bold; color: var(--navy); font-size: 13px; }
+    .copy-btn { background: none; border: none; color: #10b981; font-size: 11px; font-weight: bold; cursor: pointer; text-decoration: underline; }
+    .coupon-card::before, .coupon-card::after { content: ''; position: absolute; width: 16px; height: 16px; background-color: #f4f6f8; border-radius: 50%; left: 82px; border: 1px solid #e0e0e0; }
+    .coupon-card::before { top: -8px; border-bottom-color: transparent; border-right-color: transparent; transform: rotate(-45deg); }
+    .coupon-card::after { bottom: -8px; border-top-color: transparent; border-right-color: transparent; transform: rotate(45deg); }
+
+    .place-order-btn { width: 100%; padding: 16px; background: var(--navy); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+    .advance-notice { background: #e0f2fe; border: 1px dashed #7dd3fc; color: #0369a1; padding: 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+    
+
+    /* Complete delivery address + optional GPS location */
+    .address-section { border:1px solid var(--line); border-radius:10px; padding:15px; margin:18px 0; background:#fff; }
+    .address-section h3 { margin:0 0 5px; color:var(--navy); font-size:16px; }
+    .address-help { color:var(--muted); font-size:11px; margin:0 0 14px; line-height:1.5; }
+    .address-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
+    .address-grid .form-group { min-width:0; }
+    .address-section input { width:100%; box-sizing:border-box; }
+    .location-box { border:1px dashed #9bb4ca; border-radius:8px; padding:12px; background:#f5f9fc; margin-top:8px; }
+    .location-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .location-btn { border:0; border-radius:7px; padding:11px 13px; font-weight:700; cursor:pointer; font-size:12px; }
+    .location-btn-primary { background:var(--navy); color:#fff; }
+    .location-btn-secondary { background:#e8eef4; color:var(--navy); }
+    .location-status { font-size:11px; color:var(--muted); margin:8px 0 0; line-height:1.5; overflow-wrap:anywhere; }
+    .location-status.success { color:#087443; }
+    .location-status.error { color:#b42318; }
+    @media(max-width:520px) {
+      .checkout-container { margin:18px 12px; padding:18px 14px; }
+      .address-grid { grid-template-columns:1fr; gap:0; }
+      .location-actions .location-btn { flex:1 1 100%; }
+    }
+
+    /* ORDER SLIP POPUP */
+    .slip-modal-overlay { position: fixed; inset: 0; background: rgba(16,36,59,0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; visibility: hidden; transition: 0.3s; padding: 15px; }
+    .slip-modal-overlay.active { opacity: 1; visibility: visible; }
+    .slip-box { background: #fff; width: 100%; max-width: 400px; border-radius: 8px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.3); transform: scale(0.8); transition: 0.3s; max-height: 90vh; overflow-y: auto; font-family: 'Courier New', Courier, monospace; }
+    .slip-modal-overlay.active .slip-box { transform: scale(1); }
+    .slip-header { text-align: center; padding: 25px 20px 15px; border-bottom: 1px dashed #ccc; }
+    .slip-header h2 { margin: 0; font-family: Georgia, serif; color: var(--navy); font-size: 24px; }
+    .slip-header p { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+    .slip-body { padding: 20px; font-size: 13px; color: #333; }
+    .slip-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .slip-divider { border-top: 1px dashed #ccc; margin: 15px 0; }
+    .slip-items-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+    .slip-items-table th { text-align: left; border-bottom: 1px solid #ddd; padding-bottom: 5px; font-size: 11px; text-transform: uppercase; }
+    .slip-items-table td { padding: 8px 0; border-bottom: 1px dashed #eee; }
+    .slip-total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 16px; margin-top: 10px; color: var(--navy); }
+    .slip-footer { text-align: center; padding: 15px 20px 25px; background: #f9f9f9; border-top: 1px dashed #ccc; border-radius: 0 0 8px 8px; }
+    .slip-footer p { margin: 0 0 15px; font-size: 11px; color: var(--muted); }
+    .slip-actions { display: flex; gap: 10px; }
+    .slip-btn { flex: 1; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; border: none; text-align: center; text-decoration: none; display: inline-block;}
+    .slip-btn-print { background: var(--navy); color: #fff; }
+    .slip-btn-close { background: #eee; color: #333; }
+    @media print { body * { visibility: hidden; } .slip-modal-overlay { position: absolute; left: 0; top: 0; background: transparent; backdrop-filter: none; visibility: visible; padding: 0; } .slip-box { box-shadow: none; transform: none; max-height: none; overflow: visible; visibility: visible; margin: 0 auto; border: 1px solid #ccc; } .slip-box * { visibility: visible; } .slip-actions { display: none; } .slip-footer { background: #fff; } }
+
+    /* ✅ NAYA: Premium Toast */
+    .custom-premium-toast {
+      position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-100px);
+      background: var(--navy); color: #fff; padding: 15px 25px; border-radius: 50px;
+      font-weight: bold; font-size: 14px; box-shadow: 0 10px 30px rgba(16,36,59,0.4);
+      display: flex; align-items: center; gap: 10px; z-index: 99999;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 2px solid var(--gold);
+    }
+    .custom-premium-toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+  <link rel="stylesheet" href="./bottom-nav.css">
+  <link rel="stylesheet" href="redesign.css?v=2">
+<style>*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style>
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>AARADHYA MART</strong><small>CHECKOUT</small></span></a></header>
+
+  <main>
+    <div class="checkout-container">
+      <h2>Complete Your Order</h2>
+      <div class="product-summary" id="productSummary">Loading...</div>
+
+      <div style="background: #e0f2fe; color: #0369a1; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: bold; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; border: 1px solid #bae6fd;">
+        <span style="font-size: 18px;">🚚</span> 
+        <span>Estimated Delivery by: <span id="estDeliveryDate" style="color: #0c4a6e;"></span></span>
+      </div>
+
+      <div class="advance-notice">⚠️ Note: Order Confirm karne ke liye <strong>20% Advance</strong> dena hoga.</div>
+
+      <form id="checkoutForm">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="custName" required></div>
+        <div class="form-group"><label>Mobile Number *</label><input type="tel" id="custPhone" required pattern="[0-9]{10}"></div>
+        <section class="address-section" aria-labelledby="deliveryAddressTitle">
+          <h3 id="deliveryAddressTitle">Delivery Address</h3>
+          <p class="address-help">Village delivery ke liye ghar number zaroori nahi hai. Apna tola/mohalla aur pehchaan wali jagah clearly likhein, taaki delivery aasani se pahunch sake.</p>
+          <div class="form-group"><label for="custAddress">Address *</label><textarea id="custAddress" required rows="3" maxlength="300" placeholder="Tola / Mohalla / Gali, house details (if available), ward or any other address detail"></textarea></div>
+          <div class="form-group"><label for="custVillage">Village *</label><input type="text" id="custVillage" required maxlength="100" placeholder="Enter your village name"></div>
+          <div class="form-group"><label for="custLandmark">Landmark *</label><input type="text" id="custLandmark" required maxlength="150" placeholder="e.g. Near primary school, temple, panchayat bhawan or shop"></div>
+          <div class="address-grid">
+            <div class="form-group"><label for="custCity">City / District *</label><input type="text" id="custCity" required maxlength="100" placeholder="Enter city / district"></div>
+            <div class="form-group"><label for="custPincode">PIN Code *</label><input type="text" id="custPincode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN code"></div>
+          </div>
+          <div class="location-box">
+            <strong style="color:var(--navy);font-size:13px;">📍 Delivery Location</strong>
+            <p class="address-help" style="margin:5px 0 0;">Share your current location so our delivery team can find your home or village area more easily. GPS sharing is optional; complete written address is required.</p>
+            <div class="location-actions">
+              <button type="button" class="location-btn location-btn-primary" id="shareLocationBtn">📍 Use My Current Location</button>
+              <button type="button" class="location-btn location-btn-secondary" id="clearLocationBtn" style="display:none;">Remove Location</button>
+            </div>
+            <p id="locationStatus" class="location-status" aria-live="polite">Location not shared yet. Address details are required.</p>
+            <a id="locationMapLink" href="#" target="_blank" rel="noopener" style="display:none;font-size:12px;font-weight:bold;color:#075985;">Open selected location in Google Maps ↗</a>
+          </div>
+        </section>
+        
+        <div class="form-group"><label>Payment Mode *</label>
+          <div class="payment-options">
+            <label class="payment-option"><input type="radio" name="payment" value="COD" checked><span>💵 COD</span></label>
+            <label class="payment-option"><input type="radio" name="payment" value="Online"><span>💳 Online</span></label>
+          </div>
+        </div>
+
+        <div class="coupon-section">
+          <div class="coupon-box">
+            <input type="text" id="couponCodeInput" placeholder="Enter Coupon Code">
+            <button type="button" id="applyCouponBtn">APPLY</button>
+          </div>
+          <div id="couponMsg" class="coupon-msg" aria-live="polite"></div>
+          <div id="couponAppliedPanel" class="coupon-applied-panel" role="status" aria-live="polite">
+            <div class="coupon-applied-copy">✓ Coupon <span id="appliedCouponCode"></span> applied
+              <small>You saved ₹<span id="appliedCouponSaving">0</span></small>
+            </div>
+            <button type="button" id="removeCouponBtn" class="coupon-remove-btn">✕ Remove</button>
+          </div>
+          
+          <div class="available-coupons" id="couponsListBox" style="display:none;">
+            <h5>Available Offers</h5>
+            <div class="coupon-cards-wrapper" id="couponsList"></div>
+          </div>
+        </div>
+
+        <div style="background:var(--cream); padding:15px; border-radius:8px; text-align:right;">
+          <p style="margin:0; font-size:14px;">Subtotal: ₹<span id="subTotalTxt">0</span></p>
+          <p style="margin:5px 0 0; font-size:14px; color:#10b981; display:none;" id="discountTxtRow">Discount: -₹<span id="discountTxt">0</span></p>
+          <h3 style="margin:10px 0 0; color:var(--navy);">Total Payable: ₹<span id="finalTotalTxt">0</span></h3>
+        </div>
+
+        <button type="submit" class="place-order-btn">CONFIRM ON WHATSAPP ↗</button>
+      </form>
+    </div>
+  </main>
+
+  <div class="slip-modal-overlay" id="orderSlipModal">
+    <div class="slip-box" id="printableSlip">
+      <div class="slip-header">
+        <h2>AARADHYA MART</h2>
+        <p>Bongariya Bazar, Azamgarh</p>
+        <p>Ph: +91 8931911428</p>
+      </div>
+      <div class="slip-body">
+        <div class="slip-row"><span>Order ID:</span> <strong id="slipOrderId"></strong></div>
+        <div class="slip-row"><span>Date:</span> <span id="slipDate"></span></div>
+        <div class="slip-row"><span>Name:</span> <span id="slipName"></span></div>
+        <div class="slip-row"><span>Phone:</span> <span id="slipPhone"></span></div>
+        <div class="slip-row"><span>Address:</span> <span id="slipAddress" style="text-align:right; max-width:200px;"></span></div>
+        <div class="slip-divider"></div>
+        <table class="slip-items-table">
+          <thead><tr><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Price</th></tr></thead>
+          <tbody id="slipItemsBody"></tbody>
+        </table>
+        <div class="slip-divider"></div>
+        <div class="slip-row"><span>Subtotal:</span> <span>₹<span id="slipSubtotal"></span></span></div>
+        <div class="slip-row" id="slipDiscountRow" style="display:none; color:#10b981;"><span>Discount:</span> <span>-₹<span id="slipDiscount"></span></span></div>
+        <div class="slip-total-row"><span>TOTAL:</span> <span>₹<span id="slipTotal"></span></span></div>
+        <div style="margin-top:10px; font-size:11px; text-align:center;">
+          Payment Mode: <strong id="slipPayment"></strong><br>
+          <span style="color:#d97706; font-weight:bold;">20% Advance Required</span>
+        </div>
+      </div>
+      <div class="slip-footer">
+        <p>Thank you for shopping with us!<br>Please keep this receipt for tracking.</p>
+        <div class="slip-actions">
+          <button class="slip-btn slip-btn-print" onclick="window.print()">🖨️ Print</button>
+          <button class="slip-btn slip-btn-close" onclick="closeSlipAndRedirect()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, addDoc, setDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
+    const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+    const WHATSAPP_NUMBER = "918931911428";
+    let orderProducts = [], selectedStore = "Aaradhya Mart", isCartOrder = false;
+    let currentSubtotal = 0, currentDiscount = 0, finalTotal = 0, appliedCoupon = "";
+    let availableCouponsList = [];
+    let appliedCouponDocId = "";
+
+    // Calculate the displayed unit price from trusted product data and selected unit.
+    // Never treat URL or localStorage price as authoritative.
+    function calculateUnitPrice(product, unit) {
+      const basePrice = Number(product?.price);
+      if (!Number.isFinite(basePrice) || basePrice < 0) return 0;
+      if (!product?.isPerKg) return Math.round(basePrice);
+      const u = String(unit || '').toLowerCase();
+      let multiplier = 1;
+      if (u.includes('250g') || u.includes('250 g') || u.includes('0.25')) multiplier = 0.25;
+      else if (u.includes('500g') || u.includes('500 g') || u.includes('0.5')) multiplier = 0.5;
+      else if (u.includes('100g') || u.includes('100 g') || u.includes('0.1')) multiplier = 0.1;
+      else if (u.includes('2kg') || u.includes('2 kg')) multiplier = 2;
+      return Math.round(basePrice * multiplier);
+    }
+
+    // ✅ NAYA: Premium Toast Function
+    function showToast(msg, type = "success") {
+      let t = document.querySelector('.custom-premium-toast'); if(t) t.remove();
+      const toast = document.createElement('div');
+      toast.className = 'custom-premium-toast';
+      toast.innerHTML = `<span>${type === 'success' ? '✅' : '⚠️'}</span> ${msg}`;
+      
+      if(type === 'error') {
+        toast.style.background = '#ef4444';
+        toast.style.borderColor = '#fca5a5';
+      }
+      
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => {
+        toast.classList.remove('show'); 
+        setTimeout(() => toast.remove(), 400);
+      }, 3500);
+    }
+
+    // My Orders history is stored locally in this browser to reduce Firestore usage.
+    function saveOrderToLocal(orderDoc) {
+      const key = "aaradhyaMyOrders";
+      let myOrders = [];
+      try { myOrders = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { myOrders = []; }
+      if (!Array.isArray(myOrders)) myOrders = [];
+      const orderId = orderDoc.orderId;
+      const existingIndex = myOrders.findIndex(o => (typeof o === "string" ? o : o?.orderId) === orderId);
+      const localOrder = { ...orderDoc, localSavedAt: new Date().toISOString(), localOnlyHistory: true };
+      if (existingIndex >= 0) myOrders[existingIndex] = localOrder;
+      else myOrders.unshift(localOrder);
+      localStorage.setItem(key, JSON.stringify(myOrders));
+    }
+
+    let pendingPaymentOrder = null;
+    try { pendingPaymentOrder = JSON.parse(sessionStorage.getItem("am_payment_order") || "null"); } catch (_) {}
+
+    // Preserve checkout form values when the customer returns from Payment to review details.
+    const checkoutDraftKey = "am_checkout_draft";
+    const checkoutDraftFields = ["custName", "custPhone", "custAddress", "custVillage", "custLandmark", "custCity", "custPincode", "couponCodeInput"];
+    let restoredCheckoutDraft = null;
+    function saveCheckoutDraft() {
+      const draft = {};
+      checkoutDraftFields.forEach(id => { const el = document.getElementById(id); if (el) draft[id] = el.value; });
+      const payment = document.querySelector('input[name="payment"]:checked');
+      if (payment) draft.payment = payment.value;
+      if (appliedCoupon) draft.appliedCoupon = appliedCoupon;
+      try { sessionStorage.setItem(checkoutDraftKey, JSON.stringify(draft)); } catch (_) {}
+    }
+    function restoreCheckoutDraft() {
+      let draft = null;
+      try { draft = JSON.parse(sessionStorage.getItem(checkoutDraftKey) || "null"); } catch (_) {}
+      if (!draft || typeof draft !== "object") return;
+      restoredCheckoutDraft = draft;
+      checkoutDraftFields.forEach(id => { const el = document.getElementById(id); if (el && typeof draft[id] === "string") el.value = draft[id]; });
+      if (draft.payment) {
+        const radio = document.querySelector(`input[name="payment"][value="${draft.payment === "Online" ? "Online" : "COD"}"]`);
+        if (radio) radio.checked = true;
+      }
+    }
+    const checkoutForm = document.getElementById("checkoutForm");
+    function applyPendingOrderReviewMode() {
+      if (!pendingPaymentOrder?.orderId || !checkoutForm) return;
+      checkoutForm.querySelectorAll('input, select, textarea, button').forEach(el => {
+        if (el.type === "submit") return;
+        if (el.matches('input[type="text"], input[type="tel"]')) el.readOnly = true;
+        else el.disabled = true;
+      });
+      const submit = checkoutForm.querySelector('button[type="submit"]');
+      if (submit) submit.textContent = "CONTINUE TO PAYMENT";
+    }
+    checkoutForm?.addEventListener("input", saveCheckoutDraft);
+    checkoutForm?.addEventListener("change", saveCheckoutDraft);
+    window.addEventListener("pageshow", applyPendingOrderReviewMode);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      restoreCheckoutDraft();
+      if (pendingPaymentOrder?.orderId) {
+        const notice = document.createElement("p");
+        notice.className = "checkout-review-notice";
+        notice.textContent = "This order is already saved. Review the details below. To correct customer or delivery details, contact Aaradhya Mart on WhatsApp. Continue to Payment will reopen this same order without creating a duplicate.";
+        checkoutForm?.parentNode?.insertBefore(notice, checkoutForm);
+        applyPendingOrderReviewMode();
+      }
+      const estDate = new Date();
+      estDate.setDate(estDate.getDate() + 2);
+      const options = { weekday: 'long', day: 'numeric', month: 'short' };
+      document.getElementById("estDeliveryDate").textContent = estDate.toLocaleDateString("en-IN", options);
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const productId = urlParams.get('id'); 
+      const size = urlParams.get('size') || "N/A";
+      const color = urlParams.get('color') || "Standard";
+      // URL price is intentionally ignored; Firestore product price is the source.
+      selectedStore = urlParams.get('store') || "Aaradhya Mart";
+
+      const snap = await getDocs(collection(db, "products"));
+      const allProducts = []; snap.forEach(d => allProducts.push({ id: d.id, ...d.data() }));
+
+      const cSnap = await getDocs(collection(db, "coupons"));
+      if(!cSnap.empty) {
+        availableCouponsList = [];
+        document.getElementById("couponsListBox").style.display = "block";
+        let couponsHtml = "";
+        cSnap.forEach(d => {
+          const c = d.data(); availableCouponsList.push({ ...c, _docId: d.id });
+          couponsHtml += `<div class="coupon-card" onclick="selectCoupon('${c.code}')"><div class="coupon-left"><h3>${c.discount}%</h3><p>OFF</p></div><div class="coupon-right"><h4>Get ${c.discount}% Discount</h4><p>Applicable on all products.</p><div class="coupon-code-box"><span>${c.code}</span><button type="button" class="copy-btn">TAP TO APPLY</button></div></div></div>`;
+        });
+        document.getElementById("couponsList").innerHTML = couponsHtml;
+      }
+
+      if (!productId) {
+        isCartOrder = true; const cart = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]");
+        if (cart.length === 0) { showToast("Cart empty!", "error"); setTimeout(() => window.location.href = "index.html", 1500); return; }
+        document.getElementById("productSummary").innerHTML = cart.map(item => {
+          const p = allProducts.find(x => x.id === item.id); if(!p) return "";
+          const itemPrice = calculateUnitPrice(p, item.size);
+          orderProducts.push({ ...p, selectedSize: item.size, selectedColor: item.color || 'Standard', selectedQty: item.qty, finalItemPrice: itemPrice }); 
+          currentSubtotal += (itemPrice * item.qty);
+          return `<div class="product-item-row"><img src="${p.image.split(',')[0]}" alt="${p.name}"><div class="product-item-info"><h4>${p.name}</h4><p>Size: ${item.size} | Colour: ${item.color || 'Standard'} | Qty: ${item.qty}</p></div><div class="product-item-price">₹${itemPrice * item.qty}</div></div>`;
+        }).join("");
+      } else {
+        const p = allProducts.find(x => x.id === productId);
+        if (!p) { showToast('Product not found. Please return to the shop.', 'error'); return; }
+        const finalPrice = calculateUnitPrice(p, size);
+        orderProducts.push({ ...p, selectedSize: size, selectedColor: color, selectedQty: 1, finalItemPrice: finalPrice }); 
+        currentSubtotal = finalPrice;
+        document.getElementById("productSummary").innerHTML = `<div class="product-item-row"><img src="${p.image.split(',')[0]}" alt="${p.name}"><div class="product-item-info"><h4>${p.name}</h4><p>Size: ${size} | Colour: ${color} | Qty: 1</p></div><div class="product-item-price">₹${finalPrice}</div></div>`;
+      }
+      updateTotals();
+      if (restoredCheckoutDraft?.appliedCoupon) {
+        document.getElementById("couponCodeInput").value = restoredCheckoutDraft.appliedCoupon;
+        document.getElementById("applyCouponBtn").click();
+      }
+    });
+
+    window.selectCoupon = function(code) { document.getElementById("couponCodeInput").value = code; document.getElementById("applyCouponBtn").click(); }
+
+    function updateTotals() {
+      finalTotal = Math.max(0, currentSubtotal - currentDiscount);
+      document.getElementById("subTotalTxt").textContent = currentSubtotal;
+      document.getElementById("finalTotalTxt").textContent = finalTotal;
+      if(currentDiscount > 0 && appliedCoupon) {
+        document.getElementById("discountTxtRow").style.display = "block";
+        document.getElementById("discountTxt").textContent = currentDiscount;
+        document.getElementById("couponAppliedPanel").style.display = "flex";
+        document.getElementById("appliedCouponCode").textContent = appliedCoupon;
+        document.getElementById("appliedCouponSaving").textContent = currentDiscount;
+        document.getElementById("couponCodeInput").value = appliedCoupon;
+        document.getElementById("couponCodeInput").disabled = true;
+        document.getElementById("applyCouponBtn").style.display = "none";
+      } else {
+        document.getElementById("discountTxtRow").style.display = "none";
+        document.getElementById("couponAppliedPanel").style.display = "none";
+        document.getElementById("couponCodeInput").disabled = false;
+        document.getElementById("applyCouponBtn").style.display = "";
+      }
+    }
+
+    document.getElementById("removeCouponBtn").addEventListener("click", () => {
+      currentDiscount = 0;
+      appliedCoupon = "";
+      appliedCouponDocId = "";
+      const input = document.getElementById("couponCodeInput");
+      input.disabled = false;
+      input.value = "";
+      const msg = document.getElementById("couponMsg");
+      msg.style.display = "block";
+      msg.style.color = "#64748b";
+      msg.textContent = "Coupon removed. You can apply another code.";
+      updateTotals();
+      input.focus();
+    });
+
+    document.getElementById("applyCouponBtn").onclick = async () => {
+      const code = document.getElementById("couponCodeInput").value.trim().toUpperCase(); const msg = document.getElementById("couponMsg");
+      if(!code) return;
+      try {
+        // 4.1D: verify coupon from Firestore at apply time, not only cached page data.
+        const couponSnap = await getDocs(collection(db, "coupons"));
+        let freshCoupon = null, freshCouponDocId = "";
+        couponSnap.forEach(d => { const c = d.data(); if (String(c.code || d.id).trim().toUpperCase() === code) { freshCoupon = c; freshCouponDocId = d.id; } });
+        const percent = Number(freshCoupon?.discount);
+        if (freshCoupon && Number.isFinite(percent) && percent > 0 && percent <= 100) {
+          currentDiscount = Math.round((currentSubtotal * percent) / 100); appliedCoupon = code; appliedCouponDocId = freshCouponDocId;
+          msg.style.display = "block"; msg.style.color = "#10b981"; msg.textContent = `✅ Coupon Applied! You saved ₹${currentDiscount}`; updateTotals();
+        } else {
+          msg.style.display = "block"; msg.style.color = "#ef4444"; msg.textContent = "❌ Invalid or Expired Coupon."; currentDiscount = 0; appliedCoupon = ""; appliedCouponDocId = ""; updateTotals();
+        }
+      } catch (couponErr) {
+        msg.style.display = "block"; msg.style.color = "#ef4444"; msg.textContent = "❌ Coupon check failed. Please try again."; currentDiscount = 0; appliedCoupon = ""; appliedCouponDocId = ""; updateTotals();
+      }
+    }
+
+    // Customer-controlled GPS sharing. GPS is optional; detailed manual address remains required.
+    let deliveryLocation = null;
+    const locationStatusEl = document.getElementById("locationStatus");
+    const locationMapLinkEl = document.getElementById("locationMapLink");
+    document.getElementById("shareLocationBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        locationStatusEl.textContent = "This browser does not support location sharing. Please enter your complete address manually.";
+        locationStatusEl.className = "location-status error";
+        return;
+      }
+      const locationBtn = document.getElementById("shareLocationBtn");
+      locationBtn.disabled = true;
+      locationBtn.textContent = "Getting location...";
+      locationStatusEl.textContent = "Please allow location access in your browser.";
+      locationStatusEl.className = "location-status";
+      navigator.geolocation.getCurrentPosition(position => {
+        const lat = Number(position.coords.latitude.toFixed(6));
+        const lng = Number(position.coords.longitude.toFixed(6));
+        deliveryLocation = { latitude: lat, longitude: lng, accuracyMeters: Math.round(position.coords.accuracy), mapsUrl: `https://www.google.com/maps?q=${lat},${lng}` };
+        locationStatusEl.textContent = `Location shared successfully. GPS accuracy: approximately ${deliveryLocation.accuracyMeters} metres.`;
+        locationStatusEl.className = "location-status success";
+        locationMapLinkEl.href = deliveryLocation.mapsUrl;
+        locationMapLinkEl.style.display = "inline-block";
+        document.getElementById("clearLocationBtn").style.display = "inline-block";
+        locationBtn.disabled = false;
+        locationBtn.textContent = "📍 Update My Location";
+      }, error => {
+        const message = error.code === 1 ? "Location permission was denied. You can enable it in browser settings or enter your address manually." :
+          error.code === 2 ? "Your location could not be detected. Please try again or enter your address manually." :
+          "Location request timed out. Please try again or enter your address manually.";
+        locationStatusEl.textContent = message;
+        locationStatusEl.className = "location-status error";
+        locationBtn.disabled = false;
+        locationBtn.textContent = "📍 Try Again";
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    });
+    document.getElementById("clearLocationBtn").addEventListener("click", () => {
+      deliveryLocation = null;
+      locationStatusEl.textContent = "Location removed. Your complete written address will be used.";
+      locationStatusEl.className = "location-status";
+      locationMapLinkEl.style.display = "none";
+      document.getElementById("clearLocationBtn").style.display = "none";
+      const locationBtn = document.getElementById("shareLocationBtn");
+      locationBtn.textContent = "📍 Use My Current Location";
+    });
+
+    // Secure WhatsApp checkout: read-only Firestore validation; no public order or stock writes.
+    let submitInProgress = false;
+    document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (pendingPaymentOrder?.orderId) {
+        window.location.href = "payment.html";
+        return;
+      }
+      if (submitInProgress) return;
+      submitInProgress = true;
+      const btn = e.target.querySelector('button[type="submit"]');
+      const originalButtonText = btn.textContent;
+      btn.textContent = "Checking...";
+      btn.disabled = true;
+
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const addressDetails = {
+        address: document.getElementById("custAddress").value.trim(),
+        village: document.getElementById("custVillage").value.trim(),
+        landmark: document.getElementById("custLandmark").value.trim(),
+        cityDistrict: document.getElementById("custCity").value.trim(),
+        pincode: document.getElementById("custPincode").value.trim()
+      };
+      const addr = `${addressDetails.address}, Village: ${addressDetails.village}, Landmark: ${addressDetails.landmark}, ${addressDetails.cityDistrict} - ${addressDetails.pincode}`;
+      const paymentMode = document.querySelector('input[name="payment"]:checked')?.value || "COD";
+      const code = appliedCoupon.trim().toUpperCase();
+
+      try {
+        if (!orderProducts.length) throw new Error("Cart is empty.");
+        if (!name || !/^[0-9]{10}$/.test(phone) ||
+            !addressDetails.address || !addressDetails.village || !addressDetails.landmark ||
+            !addressDetails.cityDistrict || !/^[0-9]{6}$/.test(addressDetails.pincode)) {
+          throw new Error("Please enter your complete address, village, landmark, city/district and valid 6-digit PIN code.");
+        }
+        for (const item of orderProducts) {
+          const qty = Number(item.selectedQty);
+          if (!item.id || !Number.isInteger(qty) || qty < 1) throw new Error("Invalid item or quantity in cart.");
+        }
+
+        // Re-read product data to check price and stock. This checkout intentionally does not
+        // write orders or decrement stock, avoiding public Firestore write permissions.
+        const latestProductsSnap = await getDocs(collection(db, "products"));
+        const latestProducts = new Map();
+        latestProductsSnap.forEach(d => latestProducts.set(d.id, d.data()));
+        const totalQtyById = new Map();
+        for (const item of orderProducts) totalQtyById.set(item.id, (totalQtyById.get(item.id) || 0) + Number(item.selectedQty));
+        for (const [productId, qty] of totalQtyById) {
+          const live = latestProducts.get(productId);
+          if (!live) throw new Error("A product in your cart is no longer available. Please refresh your cart.");
+          const stock = Number(live.stock);
+          if (!Number.isFinite(stock) || stock < 0 || qty > stock) throw new Error(`${live.name || productId}: only ${Math.max(0, Number.isFinite(stock) ? stock : 0)} item(s) currently in stock.`);
+        }
+
+        let liveSubtotal = 0;
+        const liveItems = orderProducts.map(item => {
+          const live = latestProducts.get(item.id);
+          const price = calculateUnitPrice(live, item.selectedSize);
+          if (!Number.isFinite(price) || price < 0) throw new Error(`Invalid price for ${live?.name || item.name}.`);
+          const qty = Number(item.selectedQty);
+          liveSubtotal += price * qty;
+          return { id: item.id, productId: item.id, name: live.name || item.name, qty, size: item.selectedSize, color: item.selectedColor, price };
+        });
+
+        let liveDiscount = 0, liveCoupon = "";
+        if (code) {
+          const freshCouponsSnap = await getDocs(collection(db, "coupons"));
+          let freshCoupon = null;
+          freshCouponsSnap.forEach(d => { const c = d.data(); if (String(c.code || d.id).trim().toUpperCase() === code) freshCoupon = c; });
+          const percent = Number(freshCoupon?.discount);
+          if (!freshCoupon || !Number.isFinite(percent) || percent <= 0 || percent > 100) throw new Error("Coupon is invalid or no longer available. Please remove it and try again.");
+          liveDiscount = Math.round(liveSubtotal * percent / 100);
+          liveCoupon = code;
+        }
+        const liveTotal = Math.max(0, liveSubtotal - liveDiscount);
+        const trackingRandom = new Uint32Array(3); crypto.getRandomValues(trackingRandom);
+        const generatedOrderId = "AM-" + new Date().getFullYear() + "-" + Array.from(trackingRandom, n => n.toString(16).padStart(8, "0")).join("").slice(0, 20).toUpperCase();
+        const orderId = pendingPaymentOrder?.orderId || generatedOrderId;
+        const dateStr = new Date().toLocaleString("en-IN");
+        const orderResult = { orderId, dateStr, items: liveItems, subtotal: liveSubtotal, discount: liveDiscount, total: liveTotal, coupon: liveCoupon };
+
+        // Dual order mode: save the order to Firestore first, then open WhatsApp.
+        // Admin Orders expects these field names.
+        const orderDoc = {
+          orderId,
+          customerName: name,
+          customerPhone: phone,
+          address: addr,
+          addressDetails,
+          deliveryLocation: deliveryLocation ? { ...deliveryLocation } : null,
+          items: liveItems.map(item => ({ id: item.id, productId: item.productId || item.id, name: item.name, qty: item.qty, size: item.size || "N/A", color: item.color || "Standard", price: item.price })),
+          subtotal: liveSubtotal,
+          discountApplied: liveDiscount,
+          couponUsed: liveCoupon,
+          totalAmount: liveTotal,
+          paymentMode,
+          orderDate: dateStr,
+          status: "Pending",
+          statusHistory: { Pending: dateStr },
+          createdAt: serverTimestamp(),
+          orderSource: "website"
+        };
+        const advanceAmount = Math.round(liveTotal * (paymentMode === "Online" ? 1 : 0.20));
+        const remainingAmount = liveTotal - advanceAmount;
+        orderDoc.paymentMethod = "UPI";
+        orderDoc.paymentStatus = "Awaiting UPI";
+        orderDoc.paymentAmount = advanceAmount;
+        orderDoc.remainingAmount = remainingAmount;
+        // This path runs only for a new checkout. A saved pending order is routed back to payment below,
+        // because the current production Firestore rules correctly reserve order updates for admins.
+        const savedOrderRef = await addDoc(collection(db, "orders"), orderDoc);
+        // Public tracking record contains no customer PII or item/amount/address details.
+        await setDoc(doc(db, "orderTracking", orderId), {
+          orderId,
+          status: "Pending",
+          orderDate: dateStr,
+          statusHistory: { Pending: dateStr },
+          paymentStatus: "Awaiting UPI",
+          // Keep only the product identifiers/names needed for the delivered-order review prompt.
+          reviewProducts: orderDoc.items.map(item => ({
+            productId: String(item.productId || item.id || ""),
+            productName: String(item.name || "Product")
+          })).filter(item => item.productId),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        // Store full customer-facing order details locally for the My Orders page.
+        // Use a plain string timestamp in localStorage; Firestore serverTimestamp() is not a browser-storage value.
+        saveOrderToLocal({ ...orderDoc, createdAt: dateStr, orderId, orderDate: dateStr, totalAmount: liveTotal, items: orderDoc.items });
+
+        // Keep the existing Firestore order. Payment details are sent by the customer through WhatsApp;
+        // no Firebase Storage upload is used. COD pays 20% advance; Online pays 100%.
+        const paymentPayload = {
+          firestoreOrderId: savedOrderRef.id,
+          orderId,
+          customerName: name,
+          customerPhone: phone,
+          address: addr,
+          paymentMode,
+          subtotal: liveSubtotal,
+          discount: liveDiscount,
+          total: liveTotal,
+          paymentAmount: advanceAmount,
+          remainingAmount,
+          products: orderDoc.items,
+          orderDate: dateStr
+        };
+        sessionStorage.setItem("am_payment_order", JSON.stringify(paymentPayload));
+        // Keep cart until the customer confirms the WhatsApp hand-off on payment.html.
+        window.location.href = "payment.html";
+        return;
+      } catch (err) {
+        showToast(err?.message || "Order request failed. Please try again.", "error");
+        submitInProgress = false;
+        btn.textContent = originalButtonText;
+        btn.disabled = false;
+      }
+    });
+
+    window.closeSlipAndRedirect = function() {
+      document.getElementById("orderSlipModal").classList.remove("active");
+      setTimeout(() => window.location.href = "index.html", 300);
+    }
+  </script>
+  <script src="./bottom-nav.js" defer></script>
+</body>
+</html>

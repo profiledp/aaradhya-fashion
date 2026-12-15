@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=2">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=2">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Portal | Aaradhya Mart</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: #f4f6f8; margin: 0; font-family: Arial, sans-serif; }
+    .login-split-wrapper { display: flex; min-height: 100vh; width: 100%; }
+    .login-left { flex: 1; background: linear-gradient(135deg, #10243b, #1e3a5f); color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px; position: relative; overflow: hidden; }
+    .login-left::before { content: "AM"; position: absolute; font-size: 300px; font-family: Georgia, serif; opacity: 0.03; font-weight: bold; }
+    .login-left .brand-logo { width: 80px; height: 80px; background: #10243b; border: 2px solid var(--gold); display: grid; place-items: center; border-radius: 12px; font-size: 30px; font-family: Georgia, serif; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 1; }
+    .login-left h1 { font: normal 36px Georgia, serif; margin: 0 0 10px; color: #fff; z-index: 1; }
+    .login-left p { color: var(--gold); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; margin: 0; z-index: 1; }
+    .login-right { flex: 1; display: flex; justify-content: center; align-items: center; background: #f4f6f8; padding: 20px; }
+    .login-card { background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 15px 40px rgba(0,0,0,0.08); width: 100%; max-width: 400px; }
+    .login-card h2 { font: normal 24px Georgia, serif; color: var(--navy); margin-top: 0; margin-bottom: 10px; text-align: center; }
+    .login-card > p { color: var(--muted); font-size: 13px; text-align: center; margin-bottom: 25px; }
+    .input-group { margin-bottom: 15px; }
+    .input-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 6px; color: var(--ink); }
+    .input-group input { width: 100%; padding: 14px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 14px; outline: none; transition: 0.3s; }
+    .input-group input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(16,36,59,0.1); }
+    .btn-login { width: 100%; padding: 15px; background: var(--navy); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+    .btn-login:hover { background: #1e3a5f; }
+    .error-msg { color: #ef4444; font-size: 12px; text-align: center; margin-top: 15px; font-weight: bold; display: none; }
+    @media (max-width: 768px) { .login-split-wrapper { flex-direction: column; } .login-left { padding: 30px 20px; flex: none; } .login-left h1 { font-size: 28px; } .login-right { padding: 20px; flex: none; } }
+
+    .admin-shell { max-width: 1200px; margin: 40px auto; padding: 20px; display: none; }
+    .admin-panel { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
+    /* Dashboard v2 additions */
+    .dashboard-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:18px; }
+    .dash-card { border:1px solid #e7edf3; border-radius:12px; padding:18px; background:#fff; box-shadow:0 3px 12px rgba(16,36,59,.04); }
+    .dash-card .dash-label { color:#64748b; font-size:12px; font-weight:700; margin-bottom:8px; }
+    .dash-card .dash-value { color:#10243b; font-size:26px; font-weight:800; line-height:1.2; }
+    .dash-card .dash-note { color:#94a3b8; font-size:11px; margin-top:6px; }
+    .dashboard-two-col { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .dash-list-row { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid #eef2f6; font-size:13px; }
+    .dash-list-row:last-child { border-bottom:0; }
+    .dash-pill { display:inline-block; border-radius:20px; padding:3px 9px; font-size:11px; font-weight:700; background:#eaf2ff; color:#1d4ed8; }
+    @media(max-width:600px){ .dash-card .dash-value{font-size:22px;} }
+    /* Dashboard v3 premium styling: scoped only to Dashboard tab; existing admin sections untouched */
+    #tab-dashboard { --dash-navy:#111827; --dash-slate:#1e293b; --dash-gold:#d4af37; --dash-bg:#f7f8fb; }
+    #tab-dashboard .admin-panel { background:linear-gradient(180deg,#fff 0%,#fcfdff 100%); border:1px solid #e8edf4; border-radius:18px; box-shadow:0 10px 30px rgba(17,24,39,.055); padding:22px; }
+    #tab-dashboard .admin-panel h2 { color:#172337; font-weight:800; letter-spacing:-.25px; }
+    #tab-dashboard .admin-panel:first-child { border-top:3px solid var(--dash-gold); }
+    #tab-dashboard .dashboard-grid { gap:16px; }
+    #tab-dashboard .dash-card { position:relative; overflow:hidden; min-height:108px; border:1px solid #e7ebf1; border-radius:16px; padding:18px 18px 16px; background:#fff; box-shadow:0 6px 18px rgba(15,23,42,.045); transition:transform .18s ease, box-shadow .18s ease; }
+    #tab-dashboard .dash-card:hover { transform:translateY(-2px); box-shadow:0 12px 24px rgba(15,23,42,.09); }
+    #tab-dashboard .dash-card:before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--dash-gold); }
+    #tab-dashboard .dash-card:nth-child(2):before { background:#3b82f6; }
+    #tab-dashboard .dash-card:nth-child(3):before { background:#f59e0b; }
+    #tab-dashboard .dash-card:nth-child(4):before { background:#10b981; }
+    #tab-dashboard .dash-card:nth-child(5):before { background:#8b5cf6; }
+    #tab-dashboard .dash-card:nth-child(6):before { background:#f97316; }
+    #tab-dashboard .dash-card:nth-child(7):before { background:#ef4444; }
+    #tab-dashboard .dash-label { text-transform:uppercase; letter-spacing:.65px; font-size:11px; }
+    #tab-dashboard .dash-value { font-size:28px; letter-spacing:-.6px; }
+    #tab-dashboard .dash-note { line-height:1.45; }
+    #tab-dashboard .dashboard-two-col { gap:18px; }
+    #tab-dashboard .dash-list-row { padding:12px 2px; border-bottom-color:#edf1f5; }
+    #tab-dashboard .dash-pill { background:#f1f5f9; color:#334155; border:1px solid #e2e8f0; }
+    #tab-dashboard button.btn-primary { background:linear-gradient(135deg,#172337,#243b58); border:1px solid #d4af37; box-shadow:0 4px 12px rgba(17,24,39,.13); }
+    #tab-dashboard button.btn-primary:hover { filter:brightness(1.08); }
+    @media(max-width:600px){ #tab-dashboard .admin-panel{padding:16px;border-radius:14px;} #tab-dashboard .dash-card{padding:15px;min-height:95px;} #tab-dashboard .dash-value{font-size:22px;} }
+    .grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .form-field label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; }
+    .form-field input, .form-field select, .form-field textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+    .form-field.full { grid-column: 1 / -1; }
+    .admin-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    .admin-table th, .admin-table td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; font-size: 13px; }
+    .stock-input { width: 70px; padding: 5px; text-align: center; border: 1px solid #ccc; border-radius: 4px;}
+    .stock-low { border: 2px solid #ef4444 !important; background: #fee2e2 !important; color: #b91c1c; font-weight: bold; }
+    .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-primary { background: #10243b; color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #ccc; color: #333; padding: 6px 12px; font-size: 11px; cursor: pointer; border-radius: 4px; }
+    .btn-outline:hover { background: #f4f6f8; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .main-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ccc; padding-bottom: 10px; flex-wrap: wrap;}
+    .main-tab-btn { background: none; border: none; font-size: 16px; font-weight: bold; color: #777; cursor: pointer; padding: 10px;}
+    .main-tab-btn.active { color: #10243b; border-bottom: 3px solid #10243b;}
+    .filter-bar { display: flex; gap: 15px; margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #eee; align-items: center; flex-wrap: wrap; }
+    .filter-bar label { font-size: 13px; font-weight: bold; color: var(--navy); }
+    .filter-bar input, .filter-bar select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; outline: none; }
+    .filter-bar button { padding: 8px 15px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .order-card { border: 1px solid #eee; padding: 15px; border-radius: 8px; margin-bottom: 15px; background: #fafafa; }
+    .order-card h4 { margin: 0 0 10px; color: #10243b; display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 10px;}
+    .order-card p { margin: 5px 0; font-size: 13px; }
+    .status-select { padding: 6px 10px; border-radius: 20px; font-weight: bold; border: 1px solid #ccc; cursor: pointer; outline: none; font-size: 12px; }
+    .status-Pending { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .status-Confirmed { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .status-Packed { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+    .status-OutforDelivery { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+    .status-Delivered { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .status-Cancelled { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .custom-modal-overlay { position: fixed; inset: 0; background: rgba(16, 36, 59, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; visibility: hidden; transition: 0.3s; padding: 15px;}
+    .custom-modal-overlay.active { opacity: 1; visibility: visible; }
+    .custom-modal { background: #fff; padding: 30px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.2); transform: scale(0.8); transition: 0.3s; max-height: 90vh; overflow-y:auto;}
+    .custom-modal-overlay.active .custom-modal { transform: scale(1); }
+    .custom-modal h3 { font-family: Georgia, serif; color: #10243b; margin-top: 0; font-size: 22px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+    .modal-btn { padding: 12px 25px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; border: none; transition: 0.2s; flex: 1; }
+    .receipt-box { font-family: 'Courier New', Courier, monospace; background: #fff; width: 100%; max-width: 400px; border-radius: 8px; position: relative; max-height: 90vh; overflow-y: auto; text-align: left; padding: 20px;}
+    .receipt-header { text-align: center; padding-bottom: 15px; border-bottom: 1px dashed #ccc; margin-bottom: 15px;}
+    .receipt-header h2 { margin: 0; font-family: Georgia, serif; color: var(--navy); font-size: 24px; }
+    .receipt-header p { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+    .receipt-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px;}
+    .receipt-divider { border-top: 1px dashed #ccc; margin: 15px 0; }
+    .receipt-items-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 13px;}
+    .receipt-items-table th { text-align: left; border-bottom: 1px solid #ddd; padding-bottom: 5px; font-size: 11px; text-transform: uppercase; }
+    .receipt-items-table td { padding: 8px 0; border-bottom: 1px dashed #eee; }
+    .receipt-total-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 16px; margin-top: 10px; color: var(--navy); }
+    .receipt-footer { text-align: center; padding: 15px 0 0; border-top: 1px dashed #ccc; margin-top: 15px; font-size: 11px; color: var(--muted); }
+    @media print { body * { visibility: hidden; } .custom-modal-overlay { position: absolute; left: 0; top: 0; background: transparent; backdrop-filter: none; visibility: visible; padding: 0; } .receipt-box { box-shadow: none; transform: none; max-height: none; overflow: visible; visibility: visible; margin: 0 auto; border: 1px solid #ccc; } .receipt-box * { visibility: visible; } .modal-actions { display: none; } }
+
+    /* Image preview grid */
+    .image-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; margin-top: 10px; }
+    .image-preview-item { position: relative; aspect-ratio: 1; border: 1px solid #ddd; border-radius: 6px; overflow: hidden; background: #f4f6f8; }
+    .image-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .image-preview-item .remove-img { position: absolute; top: 4px; right: 4px; background: rgba(239,68,68,0.9); color: #fff; border: none; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 12px; line-height: 1; display: grid; place-items: center; }
+    .image-preview-item .cover-badge { position: absolute; bottom: 4px; left: 4px; background: rgba(16,36,59,0.85); color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 3px; }
+
+    /* Admin Store Tabs */
+    .admin-store-tabs {
+      display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; overflow-x: auto;
+    }
+    .admin-tab {
+      background: #fff; border: 1px solid #ddd; padding: 8px 16px; border-radius: 20px;
+      font-size: 13px; font-weight: bold; color: #555; cursor: pointer; transition: 0.2s; white-space: nowrap;
+    }
+    .admin-tab:hover { background: #f0f4f8; color: var(--navy); }
+    .admin-tab.active {
+      background: var(--navy); color: #fff; border-color: var(--navy);
+      box-shadow: 0 4px 10px rgba(16,36,59,0.2);
+    }
+
+    /* Premium Toast */
+    .custom-premium-toast {
+      position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-100px);
+      background: var(--navy); color: #fff; padding: 15px 25px; border-radius: 50px;
+      font-weight: bold; font-size: 14px; box-shadow: 0 10px 30px rgba(16,36,59,0.4);
+      display: flex; align-items: center; gap: 10px; z-index: 99999;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 2px solid var(--gold);
+    }
+    .custom-premium-toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Professional store-aware cancellation modal */
+    .cancel-modal-overlay{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,35,.62);backdrop-filter:blur(5px)}
+    .cancel-modal-overlay.active{display:flex}
+    .cancel-modal{width:min(100%,520px);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.28);border:1px solid #e7edf4}
+    .cancel-modal-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}
+    .cancel-modal-icon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:#fff1f2;color:#be123c;display:grid;place-items:center;font-size:22px}
+    .cancel-modal h3{margin:0 0 5px;color:#10243b;font-size:21px}
+    .cancel-modal .sub{margin:0;color:#64748b;font-size:13px;line-height:1.5}
+    .cancel-field{margin:14px 0}
+    .cancel-field label{display:block;font-size:12px;font-weight:700;color:#334155;margin:0 0 7px}
+    .cancel-field select,.cancel-field textarea{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #d7dee8;border-radius:10px;background:#fff;color:#172337;font:14px Arial,sans-serif;outline:none}
+    .cancel-field select:focus,.cancel-field textarea:focus{border-color:#31577e;box-shadow:0 0 0 3px rgba(49,87,126,.12)}
+    .cancel-size-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .cancel-size-options button{padding:10px 6px;border:1px solid #d7dee8;border-radius:9px;background:#fff;color:#334155;font-weight:700;cursor:pointer}
+    .cancel-size-options button.selected{background:#10243b;color:#fff;border-color:#10243b}
+    .cancel-modal-actions{display:flex;gap:10px;margin-top:20px}
+    .cancel-modal-actions button{flex:1;min-height:44px;border-radius:10px;font-weight:700;cursor:pointer}
+    .cancel-confirm{border:0;background:#a61b2b;color:#fff}
+    .cancel-dismiss{border:1px solid #cbd5e1;background:#fff;color:#334155}
+    .cancel-hint{font-size:11px;color:#64748b;margin-top:6px}
+    @media(max-width:520px){.cancel-modal{padding:19px;border-radius:16px}.cancel-size-options{grid-template-columns:repeat(3,minmax(0,1fr))}.cancel-modal-actions{flex-direction:column-reverse}}
+
+    /* Mobile product manager: card layout instead of squeezed desktop table */
+    .mobile-product-cards { display:none; }
+    .admin-products-table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .admin-products-table-wrap .admin-table { min-width:760px; }
+    @media (max-width:680px) {
+      #tab-products .admin-panel { padding:16px; overflow:hidden; }
+      #tab-products .admin-panel > div:first-child { align-items:stretch !important; }
+      #tab-products #adminSearchInput { width:100% !important; max-width:none; min-height:44px; box-sizing:border-box; }
+      #tab-products .admin-store-tabs { gap:8px; padding:0 0 10px; }
+      #tab-products .admin-tab { flex:0 0 auto; padding:9px 14px; }
+      .admin-products-table-wrap { display:none; }
+      .mobile-product-cards { display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px; }
+      .mobile-product-card { background:#fff; border:1px solid #e5eaf0; border-radius:14px; padding:13px; box-shadow:0 3px 12px rgba(16,36,59,.05); min-width:0; }
+      .mobile-product-card-head { display:flex; align-items:center; gap:12px; min-width:0; }
+      .mobile-product-card-head img { width:68px; height:68px; flex:0 0 68px; object-fit:cover; border-radius:10px; background:#f1f5f9; }
+      .mobile-product-card-title { min-width:0; flex:1; }
+      .mobile-product-card-title strong { display:block; color:#10243b; font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
+      .mobile-product-card-title small { display:inline-block; margin-top:5px; color:#64748b; font-size:11px; overflow-wrap:anywhere; }
+      .mobile-product-store { display:inline-block; margin-top:6px; padding:3px 8px; border-radius:20px; background:#eef2f7; color:#334155; font-size:10px; font-weight:800; }
+      .mobile-product-meta { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:13px; padding-top:11px; border-top:1px solid #edf1f5; }
+      .mobile-product-meta label { display:block; color:#64748b; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; margin-bottom:5px; }
+      .mobile-product-meta strong { color:#10243b; font-size:14px; }
+      .mobile-stock-input { width:100%; max-width:110px; min-height:38px; box-sizing:border-box; padding:7px 9px; text-align:center; border:1px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:14px; }
+      .mobile-product-actions { display:flex; gap:9px; margin-top:12px; }
+      .mobile-product-actions button { flex:1; min-height:40px; border-radius:8px; font-size:12px; }
+      .mobile-product-empty { padding:24px 12px; text-align:center; color:#64748b; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; }
+    }
+
+    #homeBannerManager .banner-admin-card{display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:center;padding:12px;border:1px solid #e5e7eb;border-radius:12px;margin:10px 0;background:#fff}#homeBannerManager .banner-admin-card img{width:150px;height:82px;object-fit:cover;border-radius:8px;background:#f1f5f9}#homeBannerManager .banner-admin-card h4{margin:0 0 5px;color:#172337}#homeBannerManager .banner-admin-card p{margin:0 0 5px;font-size:12px;color:#64748b}#homeBannerManager .banner-admin-actions{display:flex;gap:7px;flex-wrap:wrap}#homeBannerManager .banner-admin-actions button{padding:7px 10px;border:0;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer}#homeBannerManager .banner-edit{background:#eaf2ff;color:#1d4ed8}#homeBannerManager .banner-delete{background:#fee2e2;color:#b91c1c}#homeBannerManager .banner-state{display:inline-block;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:800}#homeBannerManager .banner-state.active{background:#dcfce7;color:#166534}#homeBannerManager .banner-state.inactive{background:#f1f5f9;color:#475569}@media(max-width:650px){#homeBannerManager .banner-admin-card{grid-template-columns:88px 1fr}#homeBannerManager .banner-admin-card img{width:88px;height:70px}#homeBannerManager .banner-admin-actions{grid-column:1/-1}}
+
+
+    /* Professional confirmation dialog for homepage banner actions */
+    #amConfirmOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(9,20,36,.58);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+    #amConfirmOverlay.is-open{display:flex}
+    #amConfirmDialog{width:min(100%,420px);background:#fff;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.28);padding:25px;color:#172337}
+    #amConfirmDialog .am-confirm-icon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#fff1f2;color:#dc2626;font-size:25px;margin-bottom:16px}
+    #amConfirmDialog h3{font-size:20px;line-height:1.25;margin:0 0 8px;font-weight:800;color:#10243d}
+    #amConfirmDialog p{font-size:14px;line-height:1.6;color:#64748b;margin:0}
+    #amConfirmDialog .am-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+    #amConfirmDialog button{border:0;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:800;cursor:pointer;transition:transform .15s,background .15s}
+    #amConfirmCancel{background:#eef2f7;color:#334155}#amConfirmCancel:hover{background:#e2e8f0}
+    #amConfirmOk{background:#dc2626;color:#fff;box-shadow:0 5px 14px rgba(220,38,38,.2)}#amConfirmOk:hover{background:#b91c1c;transform:translateY(-1px)}
+    @media(max-width:480px){#amConfirmDialog{padding:21px;border-radius:17px}#amConfirmDialog .am-confirm-actions button{flex:1}}
+
+    /* Shared admin confirmation variants: neutral, success and destructive */
+    #amConfirmDialog[data-variant="success"] .am-confirm-icon{background:#dcfce7;color:#15803d}
+    #amConfirmDialog[data-variant="success"] #amConfirmOk{background:#15803d;box-shadow:0 5px 14px rgba(21,128,61,.2)}
+    #amConfirmDialog[data-variant="success"] #amConfirmOk:hover{background:#166534}
+    #amConfirmDialog[data-variant="danger"] .am-confirm-icon{background:#fee2e2;color:#b91c1c}
+    #amConfirmDialog[data-variant="danger"] #amConfirmOk{background:#dc2626;box-shadow:0 5px 14px rgba(220,38,38,.2)}
+    #amConfirmDialog[data-variant="danger"] #amConfirmOk:hover{background:#b91c1c}
+    body.am-modal-open{overflow:hidden}
+    #amConfirmDialog{max-height:calc(100vh - 36px);overflow-y:auto}
+    #amConfirmDialog button:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px}
+
+
+    @media(max-width:650px){#defaultHeroSettingsForm{grid-template-columns:1fr!important;}#defaultHeroSettingsForm .form-field{grid-column:1/-1!important;}}
+
+    /* Added only for Store-wise Sales & Profit and Business Expenses */
+    #storeProfitTableWrap { width:100%; overflow-x:auto; }
+    #storeProfitTable { width:100%; border-collapse:collapse; min-width:650px; }
+    #storeProfitTable th,#storeProfitTable td { padding:11px 10px; border-bottom:1px solid #e8edf3; text-align:right; font-size:13px; }
+    #storeProfitTable th:first-child,#storeProfitTable td:first-child { text-align:left; }
+    #storeProfitTable th { color:#64748b; background:#f8fafc; }
+    .expense-row { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:11px 0; border-bottom:1px solid #edf1f5; font-size:13px; }
+    .expense-row:last-child { border-bottom:0; }
+    .expense-delete { border:0; border-radius:6px; padding:6px 9px; background:#fee2e2; color:#b91c1c; font-weight:700; cursor:pointer; }
+    @media(max-width:600px){ #tab-dashboard #expenseForm { grid-template-columns:1fr; } #tab-dashboard #expenseForm .form-field.full { grid-column:auto; } }
+
+
+    /* Aaradhya Mart classic premium admin finish */
+    #tab-dashboard { color:#172337; }
+    #tab-dashboard .admin-panel { position:relative; }
+    #tab-dashboard .admin-panel h2 { font-family:Georgia,serif; font-size:21px; }
+    #tab-dashboard .admin-panel p { line-height:1.55; }
+    #tab-dashboard #dashboardCards { grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); }
+    #tab-dashboard .dash-card { display:flex; flex-direction:column; justify-content:center; }
+    #tab-dashboard .dash-label { color:#64748b; font-size:10px; font-weight:800; letter-spacing:1px; }
+    #tab-dashboard .dash-value { font-family:Georgia,serif; color:#14243a; font-size:30px; }
+    #tab-dashboard #storeProfitTable { border-collapse:separate; border-spacing:0; }
+    #tab-dashboard #storeProfitTable th { background:#f4f6fa; color:#334155; font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
+    #tab-dashboard #storeProfitTable th:first-child { border-radius:10px 0 0 0; }
+    #tab-dashboard #storeProfitTable th:last-child { border-radius:0 10px 0 0; }
+    #tab-dashboard #storeProfitTable td { background:#fff; }
+    #tab-dashboard #expenseForm input,#tab-dashboard #expenseForm select { min-height:43px; border:1px solid #d8e0ea; border-radius:9px; background:#fff; }
+    #tab-dashboard #expenseForm input:focus,#tab-dashboard #expenseForm select:focus { outline:none; border-color:#243b58; box-shadow:0 0 0 3px rgba(36,59,88,.10); }
+    #tab-dashboard #expenseForm button { min-height:42px; border-radius:9px; letter-spacing:.4px; }
+    .custom-premium-toast { z-index:100001!important; border-radius:12px!important; box-shadow:0 14px 40px rgba(15,23,42,.22)!important; font-weight:700!important; }
+    #amConfirmDialog { border:1px solid rgba(212,175,55,.38); }
+    #amConfirmDialog .am-confirm-icon { background:#fff7e6; color:#a87913; }
+    #amConfirmDialog #amConfirmOk { background:linear-gradient(135deg,#172337,#294766); box-shadow:0 5px 14px rgba(23,35,55,.2); }
+    #amConfirmDialog #amConfirmOk:hover { background:#10243b; }
+    @media(max-width:600px){ #tab-dashboard #dashboardCards{grid-template-columns:repeat(2,minmax(0,1fr));} #tab-dashboard .admin-panel h2{font-size:18px;} }
+
+  </style>
+  <link rel="stylesheet" href="redesign.css?v=2">
+<style>*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style>
+</head>
+<body>
+
+  <div id="loginScreenView" class="login-split-wrapper">
+    <div class="login-left">
+      <div class="brand-logo">AM</div>
+      <h1>Aaradhya Mart</h1>
+      <p>Admin Portal</p>
+    </div>
+    <div class="login-right">
+      <div class="login-card">
+        <h2>Welcome Back</h2>
+        <p>Please enter your credentials to access the dashboard.</p>
+        <div class="input-group">
+          <label>Email Address</label>
+          <input id="adminEmail" type="email" placeholder="admin@example.com" required>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input id="adminPass" type="password" placeholder="Enter password" required>
+        </div>
+        <button class="btn-login" id="loginButton">LOGIN TO DASHBOARD</button>
+        <p id="loginError" class="error-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminView" class="admin-shell">
+    <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+      <h1>Stock Manager</h1>
+      <button class="btn btn-danger" id="logoutButton">LOG OUT</button>
+    </div>
+
+    <div class="main-tabs">
+      <button class="main-tab-btn" onclick="switchMainTab('dashboard', this)">📊 Dashboard</button>
+      <button class="main-tab-btn active" onclick="switchMainTab('products', this)">🛍️ Products</button>
+      <button class="main-tab-btn" onclick="switchMainTab('orders', this)">📦 Orders</button>
+      <button class="main-tab-btn" onclick="switchMainTab('coupons', this)">🎟️ Coupons</button>
+      <button class="main-tab-btn" onclick="switchMainTab('reviews', this)">⭐ Reviews</button>
+      <button class="main-tab-btn" onclick="switchMainTab('settings', this)">⚙️ Settings</button>
+    </div>
+
+    <!-- Dashboard v2 additions; existing sections retained -->
+    <div id="tab-dashboard" class="tab-content">
+      <div class="admin-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div><h2 style="margin:0 0 6px;">Business Dashboard</h2><small style="color:#64748b;">All Stores · Live Firebase data</small></div>
+          <button class="btn btn-primary" onclick="loadDashboard()">↻ Refresh Dashboard</button>
+        </div>
+        <div id="dashboardMessage" style="margin-top:15px;color:#64748b;font-size:13px;">Loading dashboard...</div>
+        <div id="dashboardCards" class="dashboard-grid" style="margin-top:15px;"></div>
+      </div>
+      <div class="dashboard-two-col">
+        <div class="admin-panel"><h2>🚨 Stock Alerts</h2><div id="dashboardStockAlerts">Loading...</div></div>
+        <div class="admin-panel"><h2>🏆 Top Selling Products</h2><div id="dashboardTopProducts">Loading...</div></div>
+      </div>
+      <div class="admin-panel"><h2>🧾 Recent Orders</h2><div id="dashboardRecentOrders">Loading...</div></div>
+
+      <!-- Added feature 1: Store-wise Sales & Profit -->
+      <div class="admin-panel">
+        <h2>🏬 Store-wise Sales &amp; Profit</h2>
+        <p style="font-size:12px;color:#64748b;margin-top:-5px;">Confirmed, packed, out-for-delivery and delivered orders. Profit uses saved product cost fields when available.</p>
+        <div id="storeProfitMessage" style="font-size:12px;color:#64748b;margin:8px 0;">Loading store performance...</div>
+        <div id="storeProfitTableWrap">
+          <table id="storeProfitTable">
+            <thead><tr><th>Store</th><th>Sales</th><th>Product Cost</th><th>Expenses</th><th>Net Profit</th></tr></thead>
+            <tbody id="storeProfitRows"><tr><td colspan="5">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Added feature 2: Record Business Expense -->
+      <div class="admin-panel">
+        <h2>➕ Record Business Expense</h2>
+        <form id="expenseForm" class="grid-form">
+          <div class="form-field"><label>Store</label><select id="expenseStore" required><option value="Fashion">Fashion</option><option value="Print">Print</option><option value="Kirana">Kirana</option><option value="All">Common / All Stores</option></select></div>
+          <div class="form-field"><label>Expense Category</label><select id="expenseCategory" required><option value="Rent">Rent</option><option value="Transport">Transport</option><option value="Electricity">Electricity</option><option value="Packaging">Packaging</option><option value="Salary">Salary</option><option value="Marketing">Marketing</option><option value="Other">Other</option></select></div>
+          <div class="form-field"><label>Amount (₹)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="Enter amount"></div>
+          <div class="form-field"><label>Date</label><input id="expenseDate" type="date" required></div>
+          <div class="form-field full"><label>Note (optional)</label><input id="expenseNote" maxlength="250" placeholder="Expense details"></div>
+          <div class="form-field full"><button type="submit" class="btn btn-primary" id="saveExpenseBtn">SAVE EXPENSE</button></div>
+        </form>
+        <h3 style="margin:22px 0 8px;">Recent Business Expenses</h3>
+        <div id="expenseList">Loading expenses...</div>
+      </div>
+    </div>
+
+
+    <!-- 1. PRODUCTS -->
+    <div id="tab-products" class="tab-content active">
+      <div class="admin-panel">
+        <h2 id="formTitle">Add New Product</h2>
+        <form id="productForm">
+          <input type="hidden" id="editId">
+          <div class="grid-form">
+            <div class="form-field"><label>Store</label><select id="pStore"><option value="Fashion">Fashion</option><option value="Print">Print</option><option value="Kirana">Kirana</option></select></div>
+            <div class="form-field"><label>Product Name</label><input id="pName" required></div>
+            <div class="form-field"><label>Category</label><input id="pCategory" required></div>
+            <div class="form-field"><label>Price (₹)</label><input id="pPrice" type="number" required></div>
+            <div class="form-field"><label>Original Price (₹)</label><input id="pOriginal" type="number"></div>
+            <div class="form-field"><label>Unit (e.g. 1kg, 500g)</label><input id="pUnit" placeholder="Mention Base Unit"></div>
+            <div class="form-field"><label>Stock</label><input id="pStock" type="number" required value="10"></div>
+
+            <div class="form-field full">
+              <label>Product Image URLs (Paste links separated by Space or Comma) *</label>
+              <!-- ✅ FIX: Changed placeholder and added comma support in JS -->
+              <input id="pImageUrlInput" placeholder="https://link1.jpg https://link2.jpg" onkeydown="handleImageUrlEnter(event)">
+              <small style="color:#777; font-size:11px; display:block; margin-top:5px;">Add multiple images one by one. First image will be the cover.</small>
+              <div id="imagePreviewGrid" class="image-preview-grid"></div>
+            </div>
+
+            <div class="form-field"><label>Sizes (Comma Separated)</label><input id="pSizes" placeholder="M, L, XL (OR 250G, 500G)"></div>
+            <div class="form-field"><label>Colours (Comma Separated)</label><input id="pColors" placeholder="Black, Blue, Red"></div>
+            <div class="form-field"><label>Tag</label><input id="pTag" placeholder="NEW"></div>
+
+            <div class="form-field full">
+              <label style="display:flex; align-items:center; gap:10px; cursor:pointer; background:#e0f2fe; padding:10px; border-radius:6px; color:#0369a1;">
+                <input type="checkbox" id="pIsPerKg" style="width:18px; height:18px; margin:0;">
+                <span>Price is per KG (Auto-calculate price for 250G, 500G)</span>
+              </label>
+            </div>
+            <div class="form-field full"><label style="display:flex; align-items:center; gap:10px; cursor:pointer; background:#fff3cd; padding:10px; border-radius:6px;"><input type="checkbox" id="pIsDeal" style="width:18px; height:18px; margin:0;"><span style="color:#856404;">🔥 Deal of the Day</span></label></div>
+            <div class="form-field full"><label>Description</label><textarea id="pDescription"></textarea></div>
+          </div>
+          <div style="margin-top: 15px;">
+            <button type="submit" class="btn btn-primary" id="saveBtn">SAVE PRODUCT</button>
+            <button type="button" class="btn" id="clearBtn" style="background:#eee;">CLEAR FORM</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="admin-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+          <h2 style="margin: 0;">All Products</h2>
+          <input type="text" id="adminSearchInput" placeholder="Search product by name..." style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; width: 250px;">
+        </div>
+
+        <div class="admin-store-tabs" id="adminStoreTabs">
+          <button class="admin-tab active" data-store="All" onclick="filterAdminTable('All', this)">All Products</button>
+          <button class="admin-tab" data-store="Fashion" onclick="filterAdminTable('Fashion', this)">👗 Fashion</button>
+          <button class="admin-tab" data-store="Print" onclick="filterAdminTable('Print', this)">🖨️ Print</button>
+          <button class="admin-tab" data-store="Kirana" onclick="filterAdminTable('Kirana', this)">🛒 Kirana</button>
+        </div>
+
+        <div class="admin-products-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Image</th><th>Store</th><th>Product ID</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+            <tbody id="productRows"></tbody>
+          </table>
+        </div>
+        <div id="mobileProductCards" class="mobile-product-cards" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- 2. ORDERS -->
+    <div id="tab-orders" class="tab-content">
+      <div class="filter-bar">
+        <label>Date:</label>
+        <input type="date" id="orderDateFilter">
+        <label>Status:</label>
+        <select id="orderStatusFilter">
+          <option value="All">All Status</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Packed">Packed</option>
+          <option value="Out for Delivery">Out for Delivery</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <button class="btn btn-primary" onclick="filterOrders()">Search</button>
+        <button class="btn" style="background:#eee;" onclick="resetOrderFilter()">Show All</button>
+      </div>
+      <div class="admin-panel"><h2>All Orders (Live)</h2><div id="ordersList"></div></div>
+    </div>
+
+    <!-- 3. COUPONS -->
+    <div id="tab-coupons" class="tab-content">
+      <div class="admin-panel">
+        <h2>Create New Coupon</h2>
+        <form id="couponForm" class="grid-form">
+          <div class="form-field"><label>Coupon Code (e.g. FIRST10)</label><input id="cCode" required style="text-transform:uppercase;"></div>
+          <div class="form-field"><label>Discount % (e.g. 10)</label><input id="cDiscount" type="number" required min="1" max="100"></div>
+          <div class="form-field full"><button type="submit" class="btn btn-primary">CREATE COUPON</button></div>
+        </form>
+      </div>
+      <div class="admin-panel">
+        <h2>Active Coupons</h2>
+        <table class="admin-table">
+          <thead><tr><th>Code</th><th>Discount</th><th>Action</th></tr></thead>
+          <tbody id="couponRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. REVIEWS -->
+    <div id="tab-reviews" class="tab-content">
+      <div class="admin-panel"><h2>Customer Reviews</h2><div id="reviewsList"></div></div>
+    </div>
+
+    <!-- 5. SETTINGS -->
+    <div id="tab-settings" class="tab-content">
+      <div class="admin-panel">
+        <h2>Festive Offer Banner Settings</h2>
+        <p style="font-size:13px; color:#666; margin-bottom:20px;">Yahan se aap homepage ke banner ko control kar sakte hain.</p>
+        <form id="settingsForm" class="grid-form">
+          <div class="form-field full">
+            <label>Banner Text</label>
+            <input id="sBannerText" placeholder="Enter festive text here">
+          </div>
+          <div class="form-field full">
+            <label>Banner Link</label>
+            <input id="sBannerLink" placeholder="URL where customer should go">
+          </div>
+          <div class="form-field full"><button type="submit" class="btn btn-primary">SAVE SETTINGS</button></div>
+        </form>
+      </div>
+      <div class="admin-panel" id="defaultHeroSettings" style="border:1px solid #e5eaf0;">
+        <h2 style="margin-bottom:6px;">🏬 Default Homepage Hero Image</h2>
+        <p style="font-size:13px;color:#64748b;margin:0 0 16px;">Jab koi active promotional banner nahi hoga, tab ye images homepage par dikhenगी. Direct public HTTPS image URL paste karein. Firebase Storage ki zaroorat nahi.</p>
+        <form id="defaultHeroSettingsForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;">
+          <div class="form-field"><label for="defaultHeroDesktopUrl">Desktop Image URL</label><input id="defaultHeroDesktopUrl" type="url" inputmode="url" placeholder="https://.../desktop-banner.jpg"><small style="color:#64748b;display:block;margin-top:5px;">Recommended 1600 × 600 px</small><div id="defaultHeroDesktopPreview" style="margin-top:8px;"></div></div>
+          <div class="form-field"><label for="defaultHeroMobileUrl">Mobile Image URL</label><input id="defaultHeroMobileUrl" type="url" inputmode="url" placeholder="https://.../mobile-banner.jpg"><small style="color:#64748b;display:block;margin-top:5px;">Recommended 900 × 1200 px</small><div id="defaultHeroMobilePreview" style="margin-top:8px;"></div></div>
+          <div class="form-field" style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button class="btn btn-primary" id="saveDefaultHeroSettings" type="submit">SAVE DEFAULT IMAGES</button><span id="defaultHeroSettingsMessage" role="status" style="font-size:12px;color:#64748b;">Local default images are used until you add URLs.</span></div>
+        </form>
+      </div>
+      <div class="admin-panel" id="homeBannerManager"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><div><h2 style="margin-bottom:5px;">🖼️ Homepage Promotional Banners</h2><p style="font-size:13px;color:#64748b;margin:0;">Flipkart-style homepage slider ko yahin se manage karein.</p></div><button type="button" class="btn btn-primary" id="bannerNewBtn">＋ Add New Banner</button></div>
+      <form id="homeBannerForm" class="grid-form" style="margin-top:20px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;background:#fbfcfe;"><input type="hidden" id="homeBannerEditId"><input type="hidden" id="homeBannerExistingImage">
+      <div class="form-field"><label>Banner Title *</label><input id="homeBannerTitle" maxlength="90" required placeholder="Winter Collection Sale"></div><div class="form-field"><label>Offer Badge</label><input id="homeBannerBadge" maxlength="35" placeholder="UP TO 40% OFF"></div>
+      <div class="form-field full"><label>Description</label><input id="homeBannerSubtitle" maxlength="180" placeholder="Short offer details"></div><div class="form-field"><label>Button Text</label><input id="homeBannerButton" maxlength="25" value="Shop Now"></div><div class="form-field"><label>Button Link *</label><input id="homeBannerLink" required placeholder="fashion.html or #shops"></div>
+      <div class="form-field full"><label>Desktop Banner Image URL *</label><input id="homeBannerImage" type="url" inputmode="url" required placeholder="https://example.com/desktop-banner.jpg"><small style="display:block;color:#64748b;margin-top:5px;">Direct public HTTPS image URL. Recommended 1600 × 600 px. Firebase Storage is not used.</small><div id="homeBannerImagePreview" style="margin-top:10px;"></div></div>
+      <div class="form-field full"><label>Mobile Banner Image URL (optional)</label><input id="homeBannerMobileImage" type="url" inputmode="url" placeholder="https://example.com/mobile-banner.jpg"><small style="display:block;color:#64748b;margin-top:5px;">Use a separate portrait image for phones. Recommended 900 × 1200 px. If blank, the desktop image is used with mobile-friendly cropping.</small><div id="homeBannerMobileImagePreview" style="margin-top:10px;"></div></div>
+      <div class="form-field"><label>Start Date (optional)</label><input id="homeBannerStart" type="date"></div><div class="form-field"><label>End Date (optional)</label><input id="homeBannerEnd" type="date"></div><div class="form-field"><label>Display Order</label><input id="homeBannerOrder" type="number" min="0" value="1"></div><div class="form-field"><label>Visibility</label><select id="homeBannerActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+      <div class="form-field full" style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-primary" type="submit" id="homeBannerSaveBtn">SAVE BANNER</button><button class="btn" type="button" id="homeBannerCancelBtn" style="background:#e5e7eb;color:#172337;">CANCEL</button></div><p class="form-field full" id="homeBannerFormMessage" role="status" aria-live="polite" style="font-size:12px;color:#64748b;margin:0;overflow-wrap:anywhere;">Active banners inside their date range rotate automatically.</p></form>
+      <div style="margin-top:20px;"><h3>Saved Banners</h3><div id="homeBannerList">Open Settings to load banners.</div></div></div>
+    </div>
+  </div>
+
+
+  <div class="cancel-modal-overlay" id="cancelOrderModal" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+    <div class="cancel-modal">
+      <div class="cancel-modal-head">
+        <div class="cancel-modal-icon">!</div>
+        <div><h3 id="cancelModalTitle">Cancel Order</h3><p class="sub" id="cancelModalSubtitle">Select a store-specific reason. The customer will see this reason on Track Your Order.</p></div>
+      </div>
+      <div class="cancel-field"><label for="cancelStoreDisplay">STORE</label><select id="cancelStoreDisplay"><option value="">Detecting store…</option></select><div class="cancel-hint" id="cancelStoreHint">Store is detected from the order details. If the order contains products from multiple stores, select the store for this cancellation.</div></div>
+      <div class="cancel-field"><label for="cancelReasonSelect">CANCELLATION REASON <span style="color:#dc2626">*</span></label><select id="cancelReasonSelect" required><option value="">Select a reason</option></select></div>
+      <div class="cancel-field" id="cancelSizeField" hidden><label>PRODUCT SIZE (IF APPLICABLE)</label><div class="cancel-size-options" id="cancelSizeOptions"></div><div class="cancel-hint">Select the size related to this cancellation, if known.</div></div>
+      <div class="cancel-field" id="cancelOtherField" hidden><label for="cancelOtherDetails">PLEASE SPECIFY <span style="color:#dc2626">*</span></label><textarea id="cancelOtherDetails" rows="3" maxlength="300" placeholder="Write the specific cancellation reason…"></textarea></div>
+      <div class="cancel-field"><label for="cancelExtraDetails">ADDITIONAL DETAILS (OPTIONAL)</label><textarea id="cancelExtraDetails" rows="2" maxlength="300" placeholder="Any helpful detail for the customer…"></textarea></div>
+      <div class="cancel-modal-actions"><button type="button" class="cancel-dismiss" id="cancelModalClose">Go Back</button><button type="button" class="cancel-confirm" id="confirmCancelOrder">Confirm Cancellation</button></div>
+    </div>
+  </div>
+
+  <div class="custom-modal-overlay" id="deleteModal">
+    <div class="custom-modal">
+      <div style="font-size: 40px; margin-bottom: 15px; color: #ef4444;">⚠️</div>
+      <h3 id="deleteTitle">Delete Item?</h3>
+      <p style="color:#777; font-size:14px;">Are you sure you want to delete this? This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="modal-btn btn-cancel" onclick="closeDeleteModal()" style="background:#fff; border:1px solid #ccc;">Cancel</button>
+        <button class="modal-btn btn-danger" id="confirmDeleteBtn">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="custom-modal-overlay" id="receiptModal">
+    <div class="receipt-box" id="receiptContent">
+      <div class="receipt-header">
+        <h2>AARADHYA MART</h2>
+        <p>Bongariya Bazar, Azamgarh</p>
+        <p>Ph: +91 8931911428</p>
+      </div>
+      <div class="receipt-body" style="padding: 15px 0;">
+        <div class="receipt-row"><span>Order ID:</span> <strong id="rOrderId"></strong></div>
+        <div class="receipt-row"><span>Date:</span> <span id="rDate"></span></div>
+        <div class="receipt-row"><span>Name:</span> <span id="rName"></span></div>
+        <div class="receipt-row"><span>Phone:</span> <span id="rPhone"></span></div>
+        <div class="receipt-row"><span>Address:</span> <span id="rAddress" style="text-align:right; max-width:200px;"></span></div>
+        <div class="receipt-divider"></div>
+        <table class="receipt-items-table">
+          <thead><tr><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Price</th></tr></thead>
+          <tbody id="rItemsBody"></tbody>
+        </table>
+        <div class="receipt-divider"></div>
+        <div class="receipt-row"><span>Subtotal:</span> <span>₹<span id="rSubtotal"></span></span></div>
+        <div class="receipt-row" id="rDiscountRow" style="display:none; color:#10b981;"><span>Discount:</span> <span>-₹<span id="rDiscount"></span></span></div>
+        <div class="receipt-total-row"><span>TOTAL:</span> <span>₹<span id="rTotal"></span></span></div>
+        <div style="margin-top:10px; font-size:11px; text-align:center;">
+          Payment Mode: <strong id="rPayment"></strong><br>
+          <span style="color:#d97706; font-weight:bold;">20% Advance Required</span>
+        </div>
+      </div>
+      <div class="receipt-footer">
+        <p>Thank you for shopping with us!<br>Please keep this receipt for tracking.</p>
+        <div class="modal-actions">
+          <button class="modal-btn btn-cancel" onclick="window.print()" style="background:#10243b; color:#fff;">🖨️ Print</button>
+          <button class="modal-btn btn-cancel" onclick="closeReceiptModal()" style="background:#eee; color:#333;">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, doc, getDoc, setDoc, addDoc, deleteDoc, updateDoc, increment, query, orderBy, runTransaction, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let allProducts = [];
+    let currentImagesArray = [];
+    let currentAdminStoreFilter = "All";
+    let currentAdminSearchQuery = "";
+
+    function showToast(msg, type = "success") {
+      let t = document.querySelector('.custom-premium-toast'); if(t) t.remove();
+      const toast = document.createElement('div');
+      toast.className = 'custom-premium-toast';
+      toast.innerHTML = `<span>${type === 'success' ? '✅' : '⚠️'}</span> ${msg}`;
+      
+      if(type === 'error') {
+        toast.style.background = '#ef4444';
+        toast.style.borderColor = '#fca5a5';
+      }
+      
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => {
+        toast.classList.remove('show'); 
+        setTimeout(() => toast.remove(), 400);
+      }, 3500);
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if(user) {
+        document.getElementById("loginScreenView").style.display = "none";
+        document.getElementById("adminView").style.display = "block";
+        loadProducts();
+      } else {
+        document.getElementById("loginScreenView").style.display = "flex";
+        document.getElementById("adminView").style.display = "none";
+      }
+    });
+
+    document.getElementById("loginButton").onclick = async () => {
+      const email = document.getElementById("adminEmail").value;
+      const pass = document.getElementById("adminPass").value;
+      const err = document.getElementById("loginError");
+      err.style.display = "none";
+      try { await signInWithEmailAndPassword(auth, email, pass); }
+      catch (e) { err.textContent = "Login failed: " + e.message; err.style.display = "block"; }
+    };
+    document.getElementById("logoutButton").onclick = () => { signOut(auth); };
+
+    window.switchMainTab = function(tabName, btnElement) {
+      document.querySelectorAll('.main-tab-btn').forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      if(tabName === 'dashboard') loadDashboard();
+      else if(tabName === 'products') loadProducts();
+      else if(tabName === 'orders') loadOrders();
+      else if(tabName === 'coupons') loadCoupons();
+      else if(tabName === 'reviews') loadReviews();
+      else if(tabName === 'settings') { loadSettings(); loadHomeBannerList(); }
+    };
+
+    // ✅ FIX: Handles both Enter key AND commas/spaces
+    window.handleImageUrlEnter = function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        processImageInput();
+      }
+    };
+
+    function processImageInput() {
+      const input = document.getElementById("pImageUrlInput");
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      // Split by space or comma
+      const urls = raw.split(/[\s,]+/).filter(u => u.trim() !== "");
+
+      let addedCount = 0;
+      urls.forEach(url => {
+        if (/^https?:\/\//i.test(url) && !currentImagesArray.includes(url)) {
+          currentImagesArray.push(url);
+          addedCount++;
+        }
+      });
+
+      input.value = "";
+      if (addedCount > 0) renderImagePreview();
+      else showToast("Invalid or duplicate URL(s). Make sure they start with http.", "error");
+    }
+
+    function renderImagePreview() {
+      const grid = document.getElementById("imagePreviewGrid");
+      let html = "";
+
+      currentImagesArray.forEach((url, i) => {
+        html += `
+          <div class="image-preview-item">
+            <img src="${url}" alt="Image ${i+1}" onerror="this.src='https://placehold.co/100x100?text=Error'">
+            ${i === 0 ? '<span class="cover-badge">COVER</span>' : ''}
+            <button type="button" class="remove-img" onclick="removeImage(${i})">✕</button>
+          </div>`;
+      });
+
+      grid.innerHTML = html || '<p style="color:#999;font-size:12px;grid-column:1/-1;">No images added yet. Paste URLs above.</p>';
+    }
+
+    window.removeImage = function(index) {
+      currentImagesArray.splice(index, 1);
+      renderImagePreview();
+    };
+
+    async function loadProducts() {
+      const snap = await getDocs(collection(db, "products"));
+      allProducts = [];
+      snap.forEach(d => allProducts.push({ id: d.id, ...d.data() }));
+      renderAdminTable();
+    }
+
+    function renderAdminTable() {
+      let filtered = allProducts;
+
+      if (currentAdminStoreFilter !== "All") {
+        filtered = filtered.filter(p => p.store === currentAdminStoreFilter);
+      }
+
+      if (currentAdminSearchQuery) {
+        filtered = filtered.filter(p => (p.name || "").toLowerCase().includes(currentAdminSearchQuery) || String(p.productId || p.id || "").toLowerCase().includes(currentAdminSearchQuery));
+      }
+
+      const tbody = document.getElementById("productRows");
+
+      const mobileCards = document.getElementById("mobileProductCards");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 20px; color: #777;">No products found matching your criteria.</td></tr>`;
+        if (mobileCards) mobileCards.innerHTML = `<div class="mobile-product-empty">No products found matching your criteria.</div>`;
+        return;
+      }
+
+      if (mobileCards) {
+        const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
+        mobileCards.innerHTML = filtered.map(p => {
+          const imgs = p.images && p.images.length ? p.images : (p.image ? [p.image] : []);
+          const thumb = imgs[0] || "https://placehold.co/80x80?text=?";
+          const stock = Number(p.stock) || 0;
+          return `<article class="mobile-product-card">
+            <div class="mobile-product-card-head">
+              <img src="${esc(thumb)}" alt="${esc(p.name || 'Product')}" onerror="this.src='https://placehold.co/80x80?text=?'">
+              <div class="mobile-product-card-title">
+                <strong>${esc(p.name || 'Unnamed product')}</strong>
+                <small>${esc(p.productId || p.id)}</small>
+                <span class="mobile-product-store">${esc(p.store || 'Store not set')}</span>
+              </div>
+            </div>
+            <div class="mobile-product-meta">
+              <div><label>Selling Price</label><strong>₹${esc(p.price)}</strong></div>
+              <div><label>Stock Quantity</label><input type="number" min="0" class="mobile-stock-input stock-input ${stock <= 5 ? 'stock-low' : ''}" value="${stock}" data-stock-id="${esc(p.id)}" aria-label="Stock for ${esc(p.name || 'product')}"></div>
+            </div>
+            <div class="mobile-product-actions">
+              <button type="button" class="btn btn-primary" data-edit="${esc(p.id)}">Edit Product</button>
+              <button type="button" class="btn btn-danger" onclick="openDeleteModal('product', '${esc(p.id)}')">Delete</button>
+            </div>
+          </article>`;
+        }).join("");
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const imgs = p.images && p.images.length ? p.images : (p.image ? [p.image] : []);
+        const thumb = imgs[0] || "https://placehold.co/60x60?text=?";
+        return `
+          <tr>
+            <td><img src="${thumb}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;" onerror="this.src='https://placehold.co/60x60?text=?'"></td>
+            <td>${p.store}</td><td><strong>${p.productId || p.id}</strong></td><td>${p.name}</td><td>₹${p.price}</td>
+            <td><input type="number" class="stock-input ${p.stock <= 5 ? 'stock-low' : ''}" value="${p.stock}" data-stock-id="${p.id}"></td>
+            <td>
+              <button class="btn btn-primary" style="padding:5px 10px; font-size:11px;" data-edit="${p.id}">Edit</button>
+              <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="openDeleteModal('product', '${p.id}')">Delete</button>
+            </td>
+          </tr>`;
+      }).join("");
+
+      document.querySelectorAll("[data-stock-id]").forEach(input => {
+        input.addEventListener("change", async (e) => {
+          await updateDoc(doc(db, "products", e.target.dataset.stockId), { stock: Number(e.target.value) });
+          e.target.style.background = "#d4edda"; setTimeout(() => e.target.style.background = "", 1000);
+        });
+      });
+
+      document.querySelectorAll("[data-edit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = allProducts.find(x => x.id === btn.dataset.edit);
+          document.getElementById("editId").value = p.id;
+          document.getElementById("pStore").value = p.store;
+          document.getElementById("pName").value = p.name;
+          document.getElementById("pCategory").value = p.category;
+          document.getElementById("pPrice").value = p.price;
+          document.getElementById("pOriginal").value = p.originalPrice;
+          document.getElementById("pUnit").value = p.unit || "";
+          document.getElementById("pStock").value = p.stock;
+          document.getElementById("pSizes").value = (p.sizes||[]).join(", ");
+          document.getElementById("pColors").value = (p.colors||[]).join(", ");
+          document.getElementById("pTag").value = p.tag || "";
+          document.getElementById("pIsDeal").checked = p.isDeal || false;
+          document.getElementById("pIsPerKg").checked = p.isPerKg || false;
+          document.getElementById("pDescription").value = p.description || "";
+
+          currentImagesArray = (p.images && p.images.length) ? [...p.images] : (p.image ? [p.image] : []);
+          renderImagePreview();
+
+          document.getElementById("formTitle").textContent = "Edit Product";
+          document.getElementById("saveBtn").textContent = "UPDATE PRODUCT";
+          window.scrollTo(0, 0);
+        });
+      });
+    }
+
+    window.filterAdminTable = function(storeName, btnElement) {
+      currentAdminStoreFilter = storeName;
+      document.querySelectorAll(".admin-tab").forEach(btn => btn.classList.remove("active"));
+      btnElement.classList.add("active");
+      renderAdminTable();
+    }
+
+    document.addEventListener("input", (e) => {
+      if(e.target.id === "adminSearchInput") {
+        currentAdminSearchQuery = e.target.value.toLowerCase();
+        renderAdminTable();
+      }
+    });
+
+    document.getElementById("productForm").onsubmit = async (e) => {
+      e.preventDefault();
+      
+      // ✅ FIX: Process any leftover text in the input box before saving
+      processImageInput(); 
+
+      const saveBtn = document.getElementById("saveBtn");
+      const editId = document.getElementById("editId").value;
+      const selectedStore = document.getElementById("pStore").value;
+      const storePrefix = { Fashion: "AF", Kirana: "AK", Print: "AP" }[selectedStore] || "AM";
+      const id = editId || `${storePrefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+
+      if (currentImagesArray.length === 0) {
+        showToast("Please add at least one image URL.", "error");
+        return;
+      }
+
+      saveBtn.disabled = true; saveBtn.textContent = "SAVING...";
+
+      try {
+        await setDoc(doc(db, "products", id), {
+          productId: id,
+          store: selectedStore,
+          name: document.getElementById("pName").value,
+          category: document.getElementById("pCategory").value,
+          price: Number(document.getElementById("pPrice").value),
+          originalPrice: Number(document.getElementById("pOriginal").value) || 0,
+          unit: document.getElementById("pUnit").value,
+          stock: Number(document.getElementById("pStock").value),
+          images: currentImagesArray, // Save array
+          image: currentImagesArray[0], // Save primary string
+          sizes: document.getElementById("pSizes").value.split(",").map(s=>s.trim()).filter(Boolean),
+          colors: document.getElementById("pColors").value.split(",").map(c=>c.trim()).filter(Boolean),
+          tag: document.getElementById("pTag").value,
+          isDeal: document.getElementById("pIsDeal").checked,
+          isPerKg: document.getElementById("pIsPerKg").checked,
+          description: document.getElementById("pDescription").value
+        });
+
+        document.getElementById("productForm").reset();
+        document.getElementById("editId").value = "";
+        currentImagesArray = [];
+        renderImagePreview();
+        document.getElementById("formTitle").textContent = "Add New Product";
+        saveBtn.textContent = "SAVE PRODUCT";
+        saveBtn.disabled = false;
+        loadProducts();
+        showToast("Product Saved Successfully!");
+      } catch (err) {
+        console.error(err);
+        showToast("Save failed: " + err.message, "error");
+        saveBtn.disabled = false; saveBtn.textContent = "SAVE PRODUCT";
+      }
+    };
+
+    document.getElementById("clearBtn").onclick = () => {
+      document.getElementById("productForm").reset();
+      document.getElementById("editId").value = "";
+      currentImagesArray = [];
+      renderImagePreview();
+      document.getElementById("formTitle").textContent = "Add New Product";
+      document.getElementById("saveBtn").textContent = "SAVE PRODUCT";
+    };
+
+    function dashboardEscape(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function dashboardOrderDate(order) {
+      const raw = order.orderDate || order.createdAt || order.date || '';
+      const parsed = new Date(raw);
+      if (!Number.isNaN(parsed.getTime())) return parsed;
+      const match = String(raw).match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+      if (match) return new Date(Number(match[3]), Number(match[2])-1, Number(match[1]));
+      return null;
+    }
+    window.loadDashboard = async function() {
+      const msg = document.getElementById('dashboardMessage');
+      const cards = document.getElementById('dashboardCards');
+      msg.textContent = 'Loading dashboard data...';
+      try {
+        const [ordersSnap, productsSnap] = await Promise.all([getDocs(collection(db, 'orders')), getDocs(collection(db, 'products'))]);
+        const orders = ordersSnap.docs.map(d => ({docId:d.id, ...d.data()}));
+        const products = productsSnap.docs.map(d => ({docId:d.id, ...d.data()}));
+        const confirmedOrders = orders.filter(o => ['Confirmed','Packed','Out for Delivery','Delivered'].includes(o.status));
+        const confirmedValue = confirmedOrders.reduce((sum,o)=>sum + (Number(o.totalAmount)||0),0);
+        const pendingCount = orders.filter(o => (o.status || 'Pending') === 'Pending').length;
+        const deliveryCount = orders.filter(o => ['Packed','Out for Delivery'].includes(o.status)).length;
+        const lowStock = products.filter(p => Number(p.stock) > 0 && Number(p.stock) <= 5);
+        const outStock = products.filter(p => Number(p.stock) <= 0);
+        const metrics = [
+          ['Confirmed Order Value', `₹${confirmedValue.toLocaleString('en-IN')}`, 'Confirmed through Delivered; excludes Pending/Cancelled'],
+          ['Total Orders', orders.length.toLocaleString('en-IN'), 'All statuses'],
+          ['Pending Orders', pendingCount.toLocaleString('en-IN'), 'Awaiting confirmation'],
+          ['Active Delivery', deliveryCount.toLocaleString('en-IN'), 'Packed / Out for Delivery'],
+          ['Total Products', products.length.toLocaleString('en-IN'), 'All stores'],
+          ['Low Stock', lowStock.length.toLocaleString('en-IN'), '1–5 units'],
+          ['Out of Stock', outStock.length.toLocaleString('en-IN'), 'Stock is 0 or below']
+        ];
+        cards.innerHTML = metrics.map(m=>`<div class="dash-card"><div class="dash-label">${dashboardEscape(m[0])}</div><div class="dash-value">${dashboardEscape(m[1])}</div><div class="dash-note">${dashboardEscape(m[2])}</div></div>`).join('');
+        const alertItems = [...lowStock.map(p=>({p,kind:'Low Stock',color:'#b45309'})), ...outStock.map(p=>({p,kind:'Out of Stock',color:'#b91c1c'}))];
+        document.getElementById('dashboardStockAlerts').innerHTML = alertItems.length ? alertItems.slice(0,15).map(({p,kind,color})=>`<div class="dash-list-row"><span>${dashboardEscape(p.name || p.title || p.docId)}</span><span style="color:${color};font-weight:700;white-space:nowrap;">${kind} · ${Number(p.stock)||0}</span></div>`).join('') : `<p style="color:#64748b;">No low/out-of-stock products.</p>`;
+        const soldMap = new Map();
+        for (const order of confirmedOrders) for (const item of (Array.isArray(order.items)?order.items:[])) {
+          const key = item.productId || item.id || item.productID || item.name || 'Unknown';
+          const qty = Number(item.qty ?? item.quantity) || 0;
+          const current = soldMap.get(key) || {name:item.name || key,qty:0}; current.qty += qty; soldMap.set(key,current);
+        }
+        const top = [...soldMap.values()].sort((a,b)=>b.qty-a.qty).slice(0,8);
+        document.getElementById('dashboardTopProducts').innerHTML = top.length ? top.map((p,i)=>`<div class="dash-list-row"><span>${i+1}. ${dashboardEscape(p.name)}</span><span class="dash-pill">${p.qty} sold</span></div>`).join('') : `<p style="color:#64748b;">No confirmed sales yet.</p>`;
+        const recent = [...orders].sort((a,b)=>{const da=dashboardOrderDate(a),db=dashboardOrderDate(b);return (db?.getTime()||0)-(da?.getTime()||0);}).slice(0,8);
+        document.getElementById('dashboardRecentOrders').innerHTML = recent.length ? recent.map(o=>`<div class="dash-list-row"><span><strong>${dashboardEscape(o.orderId || o.docId)}</strong> · ${dashboardEscape(o.customerName || 'Customer')}</span><span style="text-align:right;white-space:nowrap;">₹${(Number(o.totalAmount)||0).toLocaleString('en-IN')} · <span class="dash-pill">${dashboardEscape(o.status || 'Pending')}</span></span></div>`).join('') : `<p style="color:#64748b;">No orders yet.</p>`;
+        await loadStoreProfitAndExpenses(orders, products);
+        msg.textContent = `Updated successfully · ${orders.length} orders · ${products.length} products`;
+      } catch(error) {
+        console.error('Dashboard load error:', error);
+        msg.textContent = 'Dashboard could not load data. Check Firebase connection and permissions.';
+        cards.innerHTML = '';
+        ['dashboardStockAlerts','dashboardTopProducts','dashboardRecentOrders','storeProfitRows','expenseList'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML="<p style='color:#b91c1c;'>Unable to load data.</p>";});
+      }
+    };
+
+    // ==========================================================
+    // ADDED FEATURE 1 & 2: STORE-WISE SALES/PROFIT + EXPENSES
+    // Existing dashboard, products, orders and settings logic kept.
+    // ==========================================================
+    const expenseCurrency = value => '₹' + (Number(value)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+    const expenseStoreNames = ['Fashion','Print','Kirana'];
+    const expenseDateInput = document.getElementById('expenseDate');
+    if (expenseDateInput) expenseDateInput.value = new Date().toISOString().slice(0,10);
+
+    function getOrderItemStore(item, productById) {
+      const productId = item.productId || item.id || item.productID || '';
+      const product = productById.get(String(productId));
+      const raw = item.store || product?.store || '';
+      if (['Fashion','Print','Kirana'].includes(raw)) return raw;
+      const id = String(productId).toUpperCase();
+      if (id.startsWith('AP')) return 'Print';
+      if (id.startsWith('AK')) return 'Kirana';
+      return 'Fashion';
+    }
+
+    function getItemAmount(item) {
+      const qty = Number(item.qty ?? item.quantity) || 0;
+      const price = Number(item.price ?? item.sellingPrice ?? item.amount) || 0;
+      return { qty, amount: price * qty };
+    }
+
+    function getItemCost(item, product) {
+      const unitCost = Number(item.purchaseCost ?? item.costPrice ?? item.cost ??
+        product?.purchaseCost ?? product?.costPrice ?? product?.cost);
+      if (!Number.isFinite(unitCost) || unitCost < 0) return null;
+      return unitCost * (Number(item.qty ?? item.quantity) || 0);
+    }
+
+    async function loadStoreProfitAndExpenses(orders, products) {
+      const message = document.getElementById('storeProfitMessage');
+      const rows = document.getElementById('storeProfitRows');
+      const expenseList = document.getElementById('expenseList');
+      const productById = new Map();
+      products.forEach(p => {
+        productById.set(String(p.docId), p);
+        if (p.productId) productById.set(String(p.productId), p);
+      });
+
+      const totals = Object.fromEntries(expenseStoreNames.map(store => [store,{sales:0,cost:0,hasMissingCost:false,expenses:0}]));
+      const validOrders = orders.filter(o => ['Confirmed','Packed','Out for Delivery','Delivered'].includes(o.status));
+      for (const order of validOrders) {
+        const items = Array.isArray(order.items) ? order.items : [];
+        const itemAmounts = items.map(item => getItemAmount(item));
+        const orderItemsTotal = itemAmounts.reduce((sum,x)=>sum+x.amount,0);
+        const orderTotal = Number(order.totalAmount) || orderItemsTotal;
+        items.forEach((item,index) => {
+          const store = getOrderItemStore(item, productById);
+          const productId = item.productId || item.id || item.productID || '';
+          const product = productById.get(String(productId));
+          const itemAmount = itemAmounts[index].amount;
+          const allocatedSales = orderItemsTotal > 0 ? orderTotal * (itemAmount/orderItemsTotal) : 0;
+          totals[store].sales += allocatedSales;
+          const cost = getItemCost(item, product);
+          if (cost === null) totals[store].hasMissingCost = true;
+          else totals[store].cost += cost;
+        });
+      }
+
+      let expenses = [];
+      try {
+        const expenseSnap = await getDocs(collection(db,'expenses'));
+        expenses = expenseSnap.docs.map(d=>({id:d.id,...d.data()}));
+      } catch (error) {
+        console.error('Expense records could not be loaded:',error);
+        if (expenseList) expenseList.innerHTML = '<p style="color:#b91c1c;">Expenses could not load. Check Firestore Rules.</p>';
+      }
+
+      const directExpenseTotal = Object.fromEntries(expenseStoreNames.map(store=>[store,0]));
+      let commonExpenseTotal = 0;
+      expenses.forEach(expense => {
+        const amount = Number(expense.amount)||0;
+        if (expense.store === 'All') commonExpenseTotal += amount;
+        else if (directExpenseTotal[expense.store] !== undefined) directExpenseTotal[expense.store] += amount;
+      });
+      const totalSales = expenseStoreNames.reduce((sum,store)=>sum+totals[store].sales,0);
+      expenseStoreNames.forEach(store=>{
+        const share = totalSales > 0 ? totals[store].sales/totalSales : 1/3;
+        totals[store].expenses = directExpenseTotal[store] + commonExpenseTotal*share;
+      });
+
+      rows.innerHTML = expenseStoreNames.map(store=>{
+        const t=totals[store];
+        const profit=t.sales-t.cost-t.expenses;
+        const costLabel=t.hasMissingCost ? `${expenseCurrency(t.cost)}*` : expenseCurrency(t.cost);
+        return `<tr><td><strong>${dashboardEscape(store)}</strong></td><td>${expenseCurrency(t.sales)}</td><td>${costLabel}</td><td>${expenseCurrency(t.expenses)}</td><td style="font-weight:800;color:${profit>=0?'#15803d':'#b91c1c'}">${expenseCurrency(profit)}${t.hasMissingCost?'*':''}</td></tr>`;
+      }).join('');
+      const missing = expenseStoreNames.some(store=>totals[store].hasMissingCost);
+      message.textContent = missing
+        ? '* Product cost is missing for some sold items. Add purchaseCost or costPrice to product records for accurate profit.'
+        : 'Profit = Sales − Product Cost − Expenses. Common expenses are allocated by each store’s share of sales.';
+      renderExpenseList(expenses);
+    }
+
+    function renderExpenseList(expenses) {
+      const box=document.getElementById('expenseList');
+      if (!box) return;
+      const esc=dashboardEscape;
+      const sorted=[...expenses].sort((a,b)=>String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||''))).slice(0,30);
+      box.innerHTML=sorted.length ? sorted.map(e=>`<div class="expense-row"><div><strong>${esc(e.category||'Expense')} · ${expenseCurrency(e.amount)}</strong><div style="color:#64748b;font-size:11px;margin-top:4px;">${esc(e.store||'')} · ${esc(e.date||'')}${e.note?' · '+esc(e.note):''}</div></div><button type="button" class="expense-delete" data-expense-delete="${esc(e.id)}">Delete</button></div>`).join('') : '<p style="color:#64748b;">No expenses recorded yet.</p>';
+      box.querySelectorAll('[data-expense-delete]').forEach(button=>{
+        button.addEventListener('click',async()=>{
+          if(!(await showAdminConfirm('Delete expense record?', 'This business expense will be permanently removed. This action cannot be undone.', 'Yes, Delete'))) return;
+          try {
+            await deleteDoc(doc(db,'expenses',button.dataset.expenseDelete));
+            showToast('Expense deleted.');
+            await window.loadDashboard();
+          } catch(error) {
+            console.error(error);
+            showToast('Expense delete failed. Check Firestore Rules.','error');
+          }
+        });
+      });
+    }
+
+    document.getElementById('expenseForm')?.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const button=document.getElementById('saveExpenseBtn');
+      const amount=Number(document.getElementById('expenseAmount').value);
+      if(!Number.isFinite(amount)||amount<=0){showToast('Please enter a valid expense amount.','error');return;}
+      button.disabled=true;button.textContent='SAVING...';
+      try {
+        await addDoc(collection(db,'expenses'),{
+          store:document.getElementById('expenseStore').value,
+          category:document.getElementById('expenseCategory').value,
+          amount,
+          date:document.getElementById('expenseDate').value,
+          note:document.getElementById('expenseNote').value.trim(),
+          createdAt:new Date().toISOString(),
+          createdBy:auth.currentUser?.uid || ''
+        });
+        event.target.reset();
+        expenseDateInput.value=new Date().toISOString().slice(0,10);
+        showToast('Business expense saved.');
+        await window.loadDashboard();
+      } catch(error) {
+        console.error('Expense save failed:',error);
+        showToast('Expense save failed. Check Firestore Rules.','error');
+      } finally {
+        button.disabled=false;button.textContent='SAVE EXPENSE';
+      }
+    });
+
+    async function loadOrders() {
+      const ordersList = document.getElementById("ordersList");
+      ordersList.innerHTML = "<p>Loading...</p>";
+      try {
+        const q = query(collection(db, "orders"), orderBy("orderDate", "desc"));
+        const snap = await getDocs(q);
+        if(snap.empty) { ordersList.innerHTML = "<p>No orders found.</p>"; return; }
+        renderOrderCards(snap.docs);
+      } catch(e) { ordersList.innerHTML = "Error loading orders."; }
+    }
+
+    function renderOrderCards(docs) {
+      const ordersList = document.getElementById("ordersList");
+      ordersList.innerHTML = docs.map(d => {
+        const o = d.data();
+        const itemsStr = o.items.map(i => `${i.name} <small style="color:#777;">[Product ID: ${i.productId || i.id || i.productID || "N/A"}]</small> (x${i.qty})`).join("<br>");
+        const statusClass = `status-${o.status.replace(/\s+/g, '')}`;
+        return `
+          <div class="order-card">
+            <h4>
+              <span>${o.orderId} - ${o.customerName}</span>
+              <div style="display:flex; gap:5px;">
+                <button class="btn-outline" onclick="openReceipt('${d.id}')">🧾 Receipt</button>
+                <select class="status-select ${statusClass}" data-previous-status="${o.status || 'Pending'}" onchange="handleOrderStatusChange('${d.id}', this)">
+                  <option value="Pending" ${o.status==='Pending'?'selected':''}>🟡 Pending</option>
+                  <option value="Confirmed" ${o.status==='Confirmed'?'selected':''}>🔵 Confirmed</option>
+                  <option value="Packed" ${o.status==='Packed'?'selected':''}>📦 Packed</option>
+                  <option value="Out for Delivery" ${o.status==='Out for Delivery'?'selected':''}>🚚 Out for Delivery</option>
+                  <option value="Delivered" ${o.status==='Delivered'?'selected':''}>🟢 Delivered</option>
+                  <option value="Cancelled" ${o.status==='Cancelled'?'selected':''}>🔴 Cancelled</option>
+                </select>
+                <button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="openDeleteModal('order', '${d.id}')">Delete</button>
+              </div>
+            </h4>
+            <p><strong>Date:</strong> ${o.orderDate}</p>
+            <p><strong>Phone:</strong> <a href="https://wa.me/91${o.customerPhone}" target="_blank" style="color:#10b981;">${o.customerPhone}</a></p>
+            <p><strong>Address:</strong> ${o.address}</p>
+            <p><strong>Products:</strong><br> ${itemsStr}</p>
+            <p><strong>Total:</strong> ₹${o.totalAmount} | <strong>Payment:</strong> ${o.paymentMode}</p>
+            <p><strong>UPI status:</strong> <span style="font-weight:700;color:${o.paymentStatus === 'Verified' ? '#15803d' : o.paymentStatus === 'Rejected' ? '#dc2626' : '#b45309'}">${o.paymentStatus || 'Not submitted'}</span>
+              ${o.paymentAmount != null ? ` | <strong>Paid now:</strong> ₹${Number(o.paymentAmount).toLocaleString('en-IN')}` : ""}
+              ${o.remainingAmount != null ? ` | <strong>Balance:</strong> ₹${Number(o.remainingAmount).toLocaleString('en-IN')}` : ""}
+            </p>
+            ${o.paymentMode === 'Online' || o.paymentMode === 'COD' ? `
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button class="btn" style="padding:7px 11px;font-size:11px;background:#15803d;" onclick="updateOrderPaymentStatus('${d.id}','Verified')">✓ Mark UPI Verified</button>
+                <button class="btn btn-danger" style="padding:7px 11px;font-size:11px;" onclick="updateOrderPaymentStatus('${d.id}','Rejected')">✕ Reject Payment</button>
+              </div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    // Manual UPI verification: Admin must first confirm actual credit in the PhonePe merchant account.
+    window.updateOrderPaymentStatus = async function(orderDocId, paymentStatus) {
+      if (!["Verified", "Rejected"].includes(paymentStatus)) return;
+      const isVerifying = paymentStatus === "Verified";
+      const confirmed = await showAdminConfirm(
+        isVerifying ? "Verify UPI payment?" : "Reject UPI payment?",
+        isVerifying
+          ? "Have you checked the actual credit in your merchant account and confirmed that the received amount matches this order?"
+          : "This payment will be marked as Rejected. Make sure the payment screenshot and transaction details have been reviewed.",
+        isVerifying ? "Yes, Verify Payment" : "Yes, Reject Payment",
+        isVerifying ? "success" : "danger"
+      );
+      if (!confirmed) return;
+      try {
+        const orderRef = doc(db, "orders", orderDocId);
+        const orderSnap = await getDoc(orderRef);
+        if (!orderSnap.exists()) throw new Error("Order not found.");
+        const orderData = orderSnap.data();
+        const trackingRef = doc(db, "orderTracking", String(orderData.orderId || ""));
+        const trackingSnap = await getDoc(trackingRef);
+        const verifiedAt = paymentStatus === "Verified" ? new Date().toISOString() : null;
+        const batch = writeBatch(db);
+        batch.update(orderRef, { paymentStatus, paymentVerifiedAt: verifiedAt });
+        // Older orders may not have a public tracking document; do not fail their admin update.
+        if (trackingSnap.exists()) batch.update(trackingRef, { paymentStatus, paymentVerifiedAt: verifiedAt });
+        await batch.commit();
+        showToast(paymentStatus === "Verified" ? "UPI payment marked Verified." : "UPI payment marked Rejected.");
+        await loadOrders();
+      } catch (error) {
+        console.error("Payment status update failed:", error);
+        showToast("Could not update payment status. Check Admin access and Firestore Rules.", "error");
+      }
+    };
+
+    window.filterOrders = async function() {
+      const selectedDate = document.getElementById("orderDateFilter").value;
+      const selectedStatus = document.getElementById("orderStatusFilter").value;
+      const ordersList = document.getElementById("ordersList");
+      ordersList.innerHTML = "<p>Searching...</p>";
+      try {
+        const snap = await getDocs(query(collection(db, "orders")));
+        let filteredDocs = snap.docs;
+        if(selectedDate) {
+          const formattedDate = selectedDate.split('-').reverse().join('/');
+          filteredDocs = filteredDocs.filter(d => d.data().orderDate.startsWith(formattedDate));
+        }
+        if(selectedStatus !== "All") {
+          filteredDocs = filteredDocs.filter(d => d.data().status === selectedStatus);
+        }
+        if(filteredDocs.length === 0) {
+          ordersList.innerHTML = "<p style='color:#777; text-align:center; padding:20px;'>No orders found matching your filters.</p>";
+          return;
+        }
+        renderOrderCards(filteredDocs);
+      } catch(e) { ordersList.innerHTML = "Error loading orders."; }
+    };
+
+    window.resetOrderFilter = function() {
+      document.getElementById("orderDateFilter").value = "";
+      document.getElementById("orderStatusFilter").value = "All";
+      loadOrders();
+    };
+
+    // Store-specific cancellation reasons. Resolve legacy product IDs against the products collection too.
+    const CANCEL_REASONS = {
+      Fashion: ["Product Out of Stock", "Selected Size Not Available", "Selected Colour Not Available", "Brand / Design Not Available", "Customer Requested Cancellation", "Other Reason"],
+      Print: ["Printing Material Not Available", "Artwork / Design Issue", "Customization Details Incomplete", "Production Delay", "Customer Approval Pending", "Customer Requested Cancellation", "Other Reason"],
+      Kirana: ["Item Out of Stock", "Selected Brand Not Available", "Required Quantity Not Available", "Substitute Product Not Approved", "Product Quality Issue", "Customer Requested Cancellation", "Other Reason"]
+    };
+    let pendingCancellation = null;
+    let selectedCancelSize = "";
+    function normalizeStore(value) {
+      const s = String(value || "").trim().toLowerCase();
+      if (s.includes("fashion")) return "Fashion";
+      if (s.includes("print")) return "Print";
+      if (s.includes("kirana")) return "Kirana";
+      return "";
+    }
+    function storeFromProductId(value) {
+      const id = String(value || "").trim().toUpperCase();
+      if (id.startsWith("AF-")) return "Fashion";
+      if (id.startsWith("AP-")) return "Print";
+      if (id.startsWith("AK-")) return "Kirana";
+      return "";
+    }
+    async function inferOrderStores(order) {
+      const found = new Set();
+      const direct = normalizeStore(order.store || order.storeName || order.shop || order.shopName);
+      if (direct) found.add(direct);
+      const items = Array.isArray(order.items) ? order.items : [];
+      const unresolved = [];
+      for (const item of items) {
+        const itemStore = normalizeStore(item.store || item.storeName || item.productStore || item.shop || item.shopName);
+        if (itemStore) { found.add(itemStore); continue; }
+        const prefixStore = storeFromProductId(item.productId || item.productID || item.id);
+        if (prefixStore) { found.add(prefixStore); continue; }
+        unresolved.push(item);
+      }
+      // Legacy orders often store a generated product document ID (P...) rather than AF/AP/AK.
+      // First try direct document lookups, then match the productId/name against the catalogue.
+      for (const item of unresolved) {
+        const candidates = [...new Set([item.id, item.productId, item.productID].filter(Boolean).map(String))];
+        for (const candidate of candidates) {
+          try {
+            const productSnap = await getDoc(doc(db, "products", candidate));
+            if (productSnap.exists()) {
+              const product = productSnap.data();
+              const store = normalizeStore(product.store || product.storeName);
+              if (store) found.add(store);
+            }
+          } catch (err) { console.warn("Could not resolve product store by document ID:", candidate, err); }
+        }
+      }
+      if (unresolved.length && found.size < 3) {
+        try {
+          const productsSnap = await getDocs(collection(db, "products"));
+          for (const item of unresolved) {
+            const ids = new Set([item.id, item.productId, item.productID].filter(Boolean).map(String));
+            const name = String(item.name || item.productName || "").trim().toLowerCase();
+            for (const productDoc of productsSnap.docs) {
+              const product = productDoc.data();
+              const idMatch = ids.has(productDoc.id) || ids.has(String(product.productId || ""));
+              const nameMatch = name && name === String(product.name || product.title || "").trim().toLowerCase();
+              if (idMatch || nameMatch) {
+                const store = normalizeStore(product.store || product.storeName);
+                if (store) found.add(store);
+              }
+            }
+          }
+        } catch (err) { console.warn("Could not resolve order store from product catalogue:", err); }
+      }
+      return [...found];
+    }
+    function closeCancellationModal(restore = true) {
+      const modal = document.getElementById("cancelOrderModal");
+      if (restore && pendingCancellation?.select) pendingCancellation.select.value = pendingCancellation.previousStatus;
+      modal.classList.remove("active");
+      pendingCancellation = null;
+      selectedCancelSize = "";
+    }
+    function populateCancelReasons(store) {
+      const select = document.getElementById("cancelReasonSelect");
+      const options = CANCEL_REASONS[store] || ["Product / Service Not Available", "Customer Requested Cancellation", "Payment / Order Detail Issue", "Other Reason"];
+      select.innerHTML = '<option value="">Select a reason</option>' + options.map(r => `<option value="${r}">${r}</option>`).join("");
+    }
+    function setupCancelSizeOptions() {
+      const wrap = document.getElementById("cancelSizeOptions");
+      const sizes = ["XS","S","M","L","XL","XXL","3XL","4XL","Free Size","Other"];
+      wrap.innerHTML = sizes.map(s => `<button type="button" data-size="${s}" aria-pressed="false">${s}</button>`).join("");
+      wrap.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+        selectedCancelSize = selectedCancelSize === btn.dataset.size ? "" : btn.dataset.size;
+        wrap.querySelectorAll("button").forEach(b => { const active = b.dataset.size === selectedCancelSize; b.classList.toggle("selected", active); b.setAttribute("aria-pressed", String(active)); });
+      }));
+    }
+    window.handleOrderStatusChange = async function(id, select) {
+      const nextStatus = select.value;
+      if (nextStatus === "Cancelled") {
+        try {
+          const snap = await getDoc(doc(db, "orders", id));
+          if (!snap.exists()) throw new Error("Order not found.");
+          const order = snap.data();
+          const stores = await inferOrderStores(order);
+          const storeSelect = document.getElementById("cancelStoreDisplay");
+          if (!stores.length) {
+            throw new Error("Is order ka Store identify nahi ho paaya. Products collection mein item ke store field / product ID ko verify karein. Order cancel nahi kiya gaya.");
+          }
+          pendingCancellation = { id, select, previousStatus: select.dataset.previousStatus || order.status || "Pending", stores, order };
+          storeSelect.innerHTML = stores.map(store => `<option value="${store}">${store}</option>`).join("");
+          storeSelect.disabled = stores.length === 1;
+          storeSelect.value = stores[0];
+          document.getElementById("cancelStoreHint").textContent = stores.length > 1 ? "This order contains items from multiple stores. Choose which store's cancellation reason applies." : "Store successfully identified from this order's product details.";
+          configureCancellationForStore(stores[0]);
+          document.getElementById("cancelReasonSelect").value = "";
+          document.getElementById("cancelOtherDetails").value = "";
+          document.getElementById("cancelExtraDetails").value = "";
+          document.getElementById("cancelOtherField").hidden = true;
+          setupCancelSizeOptions();
+          document.getElementById("cancelOrderModal").classList.add("active");
+        } catch (error) {
+          showToast(error.message || "Could not open cancellation form.", "error");
+          select.value = select.dataset.previousStatus || "Pending";
+        }
+        return;
+      }
+      await updateOrder(id, nextStatus, select);
+      select.dataset.previousStatus = nextStatus;
+    };
+    function configureCancellationForStore(store) {
+      if (!pendingCancellation) return;
+      pendingCancellation.store = store;
+      populateCancelReasons(store);
+      document.getElementById("cancelReasonSelect").value = "";
+      document.getElementById("cancelOtherField").hidden = true;
+      document.getElementById("cancelSizeField").hidden = store !== "Fashion";
+      selectedCancelSize = "";
+      const sizeWrap = document.getElementById("cancelSizeOptions");
+      if (sizeWrap) sizeWrap.querySelectorAll("button").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); });
+    }
+    document.getElementById("cancelStoreDisplay").addEventListener("change", e => configureCancellationForStore(e.target.value));
+    document.getElementById("cancelReasonSelect").addEventListener("change", e => {
+      document.getElementById("cancelOtherField").hidden = e.target.value !== "Other Reason";
+    });
+    document.getElementById("cancelModalClose").addEventListener("click", () => closeCancellationModal(true));
+    document.getElementById("cancelOrderModal").addEventListener("click", e => { if (e.target.id === "cancelOrderModal") closeCancellationModal(true); });
+    document.getElementById("confirmCancelOrder").addEventListener("click", async () => {
+      if (!pendingCancellation) return;
+      const reason = document.getElementById("cancelReasonSelect").value;
+      const other = document.getElementById("cancelOtherDetails").value.trim();
+      const extra = document.getElementById("cancelExtraDetails").value.trim();
+      if (!reason) { showToast("Please select a cancellation reason.", "error"); return; }
+      if (reason === "Other Reason" && !other) { showToast("Please specify the reason.", "error"); document.getElementById("cancelOtherDetails").focus(); return; }
+      const details = reason === "Other Reason" ? other : extra;
+      const meta = { reason, details, store: pendingCancellation.store, size: selectedCancelSize };
+      const { id, select } = pendingCancellation;
+      const confirmBtn = document.getElementById("confirmCancelOrder");
+      confirmBtn.disabled = true; confirmBtn.textContent = "Saving…";
+      try {
+        await updateOrder(id, "Cancelled", select, meta);
+        select.dataset.previousStatus = "Cancelled";
+        closeCancellationModal(false);
+      } finally {
+        confirmBtn.disabled = false; confirmBtn.textContent = "Confirm Cancellation";
+      }
+    });
+
+    // Stock is deducted exactly once when an order moves to Confirmed.
+    // A cancellation restores stock only if this order previously deducted it.
+    // All product stock updates and the order flag/status are committed atomically.
+    window.updateOrder = async (id, newStatus, sel, cancellation = null) => {
+      const previousValue = sel.dataset.previousStatus || "Pending";
+      try {
+        sel.disabled = true;
+        const orderRef = doc(db, "orders", id);
+        await runTransaction(db, async (transaction) => {
+          const orderSnap = await transaction.get(orderRef);
+          if (!orderSnap.exists()) throw new Error("Order not found.");
+          const orderData = orderSnap.data();
+          const oldStatus = orderData.status || "Pending";
+          if (oldStatus === newStatus) return;
+
+          // Keep public order-tracking record synchronized with Admin status.
+          const trackingRef = orderData.orderId ? doc(db, "orderTracking", orderData.orderId) : null;
+          const trackingSnap = trackingRef ? await transaction.get(trackingRef) : null;
+
+          const items = Array.isArray(orderData.items) ? orderData.items : [];
+          const qtyByProduct = new Map();
+          for (const item of items) {
+            const productId = item.id || item.productId;
+            const qty = Number(item.qty ?? item.quantity);
+            if (!productId || !Number.isInteger(qty) || qty <= 0) throw new Error("Invalid order item.");
+            qtyByProduct.set(productId, (qtyByProduct.get(productId) || 0) + qty);
+          }
+
+          const shouldDeduct = newStatus === "Confirmed" && orderData.stockDeducted !== true;
+          const shouldRestock = newStatus === "Cancelled" && orderData.stockDeducted === true;
+          const productRefs = [];
+          const productSnaps = [];
+          if (shouldDeduct || shouldRestock) {
+            for (const [productId, qty] of qtyByProduct) {
+              const productRef = doc(db, "products", productId);
+              const productSnap = await transaction.get(productRef);
+              if (!productSnap.exists()) throw new Error(`Product missing: ${productId}`);
+              productRefs.push({ ref: productRef, id: productId, qty });
+              productSnaps.push(productSnap);
+            }
+            if (shouldDeduct) {
+              for (let i = 0; i < productRefs.length; i++) {
+                const stock = Number(productSnaps[i].data().stock);
+                const qty = productRefs[i].qty;
+                if (!Number.isFinite(stock) || stock < qty) {
+                  throw new Error(`${productSnaps[i].data().name || productRefs[i].id}: insufficient stock (available ${Math.max(0, stock || 0)}).`);
+                }
+              }
+            }
+            for (const product of productRefs) {
+              const currentStock = Number(productSnaps[productRefs.indexOf(product)].data().stock || 0);
+              transaction.update(product.ref, { stock: currentStock + (shouldDeduct ? -product.qty : product.qty) });
+            }
+          }
+
+          const now = new Date();
+          const timeStr = now.toLocaleString("en-IN", { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const history = { ...(orderData.statusHistory || {}), [newStatus]: timeStr };
+          const updates = { status: newStatus, statusHistory: history };
+          if (newStatus === "Cancelled") {
+            if (!cancellation || !cancellation.reason) throw new Error("Please select a cancellation reason.");
+            updates.cancellationReason = cancellation.reason;
+            updates.cancellationDetails = cancellation.details || "";
+            updates.cancellationStore = cancellation.store || "";
+            updates.cancellationSize = cancellation.size || "";
+            updates.cancelledAt = timeStr;
+          }
+          if (shouldDeduct) updates.stockDeducted = true;
+          if (shouldRestock) updates.stockDeducted = false;
+          transaction.update(orderRef, updates);
+          if (trackingRef) {
+            const trackingData = trackingSnap && trackingSnap.exists() ? trackingSnap.data() : {};
+            const trackingHistory = { ...(trackingData.statusHistory || orderData.statusHistory || {}), [newStatus]: timeStr };
+            const trackingUpdates = { orderId: orderData.orderId, status: newStatus, statusHistory: trackingHistory };
+            if (newStatus === "Cancelled" && cancellation) {
+              trackingUpdates.cancellationReason = cancellation.reason;
+              trackingUpdates.cancellationDetails = cancellation.details || "";
+              trackingUpdates.cancellationStore = cancellation.store || "";
+              trackingUpdates.cancellationSize = cancellation.size || "";
+              trackingUpdates.cancelledAt = timeStr;
+            }
+            transaction.set(trackingRef, trackingUpdates, { merge: true });
+          }
+        });
+        sel.className = `status-select status-${newStatus.replace(/\s+/g, '')}`;
+        showToast("Status Updated! Stock adjusted only when Confirmed.");
+        if (typeof loadOrders === "function") loadOrders();
+      } catch (error) {
+        console.error("Order status / stock update error:", error);
+        showToast(error?.message || "Status update failed!", "error");
+        sel.value = previousValue;
+      } finally { sel.disabled = false; }
+    };
+
+
+    window.openReceipt = async function(orderDocId) {
+      try {
+        const docSnap = await getDoc(doc(db, "orders", orderDocId));
+        if (!docSnap.exists()) return;
+        const o = docSnap.data();
+        document.getElementById("rOrderId").textContent = o.orderId;
+        document.getElementById("rDate").textContent = o.orderDate;
+        document.getElementById("rName").textContent = o.customerName;
+        document.getElementById("rPhone").textContent = o.customerPhone;
+        document.getElementById("rAddress").textContent = o.address;
+        document.getElementById("rPayment").textContent = o.paymentMode;
+        let itemsHtml = ""; let subtotal = 0;
+        o.items.forEach(item => {
+          const itemTotal = Number(item.price) * Number(item.qty);
+          subtotal += itemTotal;
+          itemsHtml += `<tr>
+            <td>${item.name} <br><small style="color:#777;">Size: ${item.size} | Colour: ${item.color || 'Standard'}</small></td>
+            <td style="text-align:center;">${item.qty}</td>
+            <td style="text-align:right;">₹${itemTotal}</td>
+          </tr>`;
+        });
+        document.getElementById("rItemsBody").innerHTML = itemsHtml;
+        document.getElementById("rSubtotal").textContent = subtotal;
+        document.getElementById("rTotal").textContent = o.totalAmount;
+        if (o.discountApplied > 0) {
+          document.getElementById("rDiscountRow").style.display = "flex";
+          document.getElementById("rDiscount").textContent = o.discountApplied;
+        } else {
+          document.getElementById("rDiscountRow").style.display = "none";
+        }
+        document.getElementById("receiptModal").classList.add("active");
+      } catch(e) { showToast("Error loading receipt", "error"); }
+    };
+
+    window.closeReceiptModal = function() { document.getElementById("receiptModal").classList.remove("active"); };
+
+    async function loadCoupons() {
+      const snap = await getDocs(collection(db, "coupons"));
+      document.getElementById("couponRows").innerHTML = snap.docs.map(d => {
+        const c = d.data();
+        return `<tr><td><b>${c.code}</b></td><td>${c.discount}%</td><td><button class="btn btn-danger" style="padding:5px 10px; font-size:11px;" onclick="openDeleteModal('coupon', '${d.id}')">Delete</button></td></tr>`;
+      }).join("");
+    }
+    document.getElementById("couponForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("cCode").value.toUpperCase();
+      await setDoc(doc(db, "coupons", code), { code: code, discount: Number(document.getElementById("cDiscount").value) });
+      showToast("Coupon Created!");
+      document.getElementById("couponForm").reset();
+      loadCoupons();
+    };
+
+    async function loadReviews() {
+      const snap = await getDocs(collection(db, "reviews"));
+      document.getElementById("reviewsList").innerHTML = snap.docs.map(d => {
+        const r = d.data();
+        return `
+          <div class="order-card" style="border-left: 4px solid #f59e0b;">
+            <h4><span>${r.productName}</span> <span style="color:#f59e0b;">${'⭐'.repeat(r.rating)}</span></h4>
+            <p><strong>Customer:</strong> ${r.customerName} | <strong>Date:</strong> ${r.date}</p>
+            <p><strong>Comment:</strong> ${r.comment}</p>
+            <p style="margin-top:10px;"><button class="btn btn-danger" onclick="deleteReview('${d.id}')" style="padding:5px 10px; font-size:11px;">Delete</button></p>
+          </div>`;
+      }).join("");
+    }
+    window.deleteReview = async (id) => { await deleteDoc(doc(db, "reviews", id)); loadReviews(); showToast("Review Deleted!"); };
+
+    async function loadSettings() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "banner"));
+        if (snap.exists()) {
+          const s = snap.data();
+          document.getElementById("sBannerText").value = s.text || "";
+          document.getElementById("sBannerLink").value = s.link || "";
+          const desktop = document.getElementById("defaultHeroDesktopUrl");
+          const mobile = document.getElementById("defaultHeroMobileUrl");
+          if (desktop) { desktop.value = s.defaultHeroDesktopUrl || ""; previewDefaultHero("desktop", desktop.value); }
+          if (mobile) { mobile.value = s.defaultHeroMobileUrl || ""; previewDefaultHero("mobile", mobile.value); }
+        }
+      } catch(e) {}
+    }
+    document.getElementById("settingsForm").onsubmit = async (e) => {
+      e.preventDefault();
+      await setDoc(doc(db, "settings", "banner"), {
+        text: document.getElementById("sBannerText").value,
+        link: document.getElementById("sBannerLink").value
+      }, { merge: true });
+      showToast("Banner Settings Saved!");
+    };
+
+    // DEFAULT HOMEPAGE HERO IMAGE URL SETTINGS (stored in existing settings/banner document)
+    function previewDefaultHero(kind, url) {
+      const target = document.getElementById(kind === 'desktop' ? 'defaultHeroDesktopPreview' : 'defaultHeroMobilePreview');
+      if (!target) return;
+      if (!url) { target.innerHTML = '<small style="color:#64748b">Using bundled default image.</small>'; return; }
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'https:') throw new Error('HTTPS required');
+        const width = kind === 'desktop' ? 'min(100%,360px)' : 'min(100%,150px)';
+        const height = kind === 'desktop' ? '130px' : '190px';
+        target.innerHTML = `<img src="${bEsc(url)}" alt="${kind} default hero preview" style="width:${width};height:${height};object-fit:cover;border-radius:8px;border:1px solid #e2e8f0" onerror="this.insertAdjacentHTML('afterend','<small style=\'color:#b91c1c\'>Image could not be loaded. Use a direct public image URL.</small>')">`;
+      } catch (e) { target.innerHTML = '<small style="color:#b91c1c">Please enter a valid HTTPS image URL.</small>'; }
+    }
+    document.getElementById('defaultHeroDesktopUrl')?.addEventListener('input', e => previewDefaultHero('desktop', e.target.value.trim()));
+    document.getElementById('defaultHeroMobileUrl')?.addEventListener('input', e => previewDefaultHero('mobile', e.target.value.trim()));
+    document.getElementById('defaultHeroSettingsForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const desktopUrl = document.getElementById('defaultHeroDesktopUrl').value.trim();
+      const mobileUrl = document.getElementById('defaultHeroMobileUrl').value.trim();
+      const message = document.getElementById('defaultHeroSettingsMessage');
+      for (const [label, value] of [['Desktop', desktopUrl], ['Mobile', mobileUrl]]) {
+        if (!value) continue;
+        try { const parsed = new URL(value); if (parsed.protocol !== 'https:') throw new Error(); }
+        catch { message.style.color = '#b91c1c'; message.textContent = label + ' image URL must be a valid HTTPS direct image URL.'; return; }
+      }
+      const button = document.getElementById('saveDefaultHeroSettings');
+      button.disabled = true; button.textContent = 'SAVING…';
+      message.style.color = '#64748b'; message.textContent = 'Saving default image URLs…';
+      try {
+        await setDoc(doc(db, 'settings', 'banner'), { defaultHeroDesktopUrl: desktopUrl, defaultHeroMobileUrl: mobileUrl }, { merge: true });
+        message.style.color = '#15803d'; message.textContent = 'Default homepage images saved successfully.';
+        showToast('Default homepage images saved!');
+      } catch (error) {
+        console.error('Default hero settings save failed:', error);
+        message.style.color = '#b91c1c'; message.textContent = 'Save failed: ' + (error?.message || 'Check Firestore Rules and connection.');
+      } finally { button.disabled = false; button.textContent = 'SAVE DEFAULT IMAGES'; }
+    });
+
+    // HOMEPAGE BANNER MANAGER
+    const bf=id=>document.getElementById(id), bEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function resetBannerForm(){bf('homeBannerForm').reset();bf('homeBannerEditId').value='';bf('homeBannerExistingImage').value='';bf('homeBannerImage').value='';bf('homeBannerMobileImage').value='';bf('homeBannerButton').value='Shop Now';bf('homeBannerOrder').value='1';bf('homeBannerActive').value='true';bf('homeBannerImagePreview').innerHTML='';bf('homeBannerMobileImagePreview').innerHTML='';bf('homeBannerSaveBtn').textContent='SAVE BANNER';}
+    bf('bannerNewBtn').addEventListener('click',resetBannerForm);bf('homeBannerCancelBtn').addEventListener('click',resetBannerForm);
+    bf('homeBannerImage').addEventListener('input',()=>{const u=bf('homeBannerImage').value.trim();if(!u){bf('homeBannerImagePreview').innerHTML='';return;}try{const parsed=new URL(u);if(parsed.protocol!=='https:'){bf('homeBannerImagePreview').innerHTML='<small style="color:#b91c1c">Please use an HTTPS image URL.</small>';return;}bf('homeBannerImagePreview').innerHTML=`<img src="${bEsc(u)}" alt="Banner preview" style="width:min(100%,480px);max-height:150px;object-fit:cover;border-radius:8px;" onerror="this.insertAdjacentHTML('afterend','<small style=\'color:#b91c1c\'>Image could not be loaded. Use a direct public image URL.</small>')">`;}catch(e){bf('homeBannerImagePreview').innerHTML='<small style="color:#b91c1c">Enter a valid image URL.</small>';}});
+    bf('homeBannerMobileImage').addEventListener('input',()=>{const u=bf('homeBannerMobileImage').value.trim();if(!u){bf('homeBannerMobileImagePreview').innerHTML='';return;}try{const parsed=new URL(u);if(parsed.protocol!=='https:'){bf('homeBannerMobileImagePreview').innerHTML='<small style="color:#b91c1c">Please use an HTTPS image URL.</small>';return;}bf('homeBannerMobileImagePreview').innerHTML=`<img src="${bEsc(u)}" alt="Mobile banner preview" style="width:min(100%,220px);max-height:260px;object-fit:cover;border-radius:8px;" onerror="this.insertAdjacentHTML('afterend','<small style=\'color:#b91c1c\'>Image could not be loaded. Use a direct public image URL.</small>')">`;}catch(e){bf('homeBannerMobileImagePreview').innerHTML='<small style="color:#b91c1c">Enter a valid image URL.</small>';}});
+    async function loadHomeBannerList(){const box=bf('homeBannerList');try{const snap=await getDocs(collection(db,'homeBanners')),rows=[];snap.forEach(d=>rows.push({id:d.id,...d.data()}));rows.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));if(!rows.length){box.innerHTML='<p>No banners yet. Click Add New Banner.</p>';return;}box.innerHTML=rows.map(b=>`<div class="banner-admin-card"><img src="${bEsc(b.imageUrl||'https://placehold.co/320x160?text=Banner')}" alt="Banner" onerror="this.src='https://placehold.co/320x160?text=Banner'"><div><h4>${bEsc(b.title||'Untitled')}</h4><p>${bEsc(b.badge||'OFFER')} · Order ${Number(b.sortOrder)||0}</p><p>${bEsc(b.subtitle||'')}</p>${b.mobileImageUrl?'<small style="color:#64748b">Mobile image added</small>':''}<span class="banner-state ${b.active===true?'active':'inactive'}">${b.active===true?'ACTIVE':'INACTIVE'}</span></div><div class="banner-admin-actions"><button class="banner-edit" type="button" data-edit="${bEsc(b.id)}">EDIT</button><button class="banner-delete" type="button" data-del="${bEsc(b.id)}">DELETE</button></div></div>`).join('');box.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>editBanner(rows.find(b=>b.id===x.dataset.edit)));box.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>removeBanner(x.dataset.del));}catch(e){console.error(e);box.innerHTML='<p style="color:#b91c1c">Could not load banners. Check Firestore rules.</p>';}}
+    function editBanner(b){if(!b)return;bf('homeBannerEditId').value=b.id;bf('homeBannerExistingImage').value=b.imageUrl||'';bf('homeBannerImage').value=b.imageUrl||'';bf('homeBannerMobileImage').value=b.mobileImageUrl||'';bf('homeBannerMobileImagePreview').innerHTML=b.mobileImageUrl?`<img src="${bEsc(b.mobileImageUrl)}" alt="Current mobile banner" style="width:min(100%,220px);max-height:260px;object-fit:cover;border-radius:8px;">`:'';bf('homeBannerTitle').value=b.title||'';bf('homeBannerBadge').value=b.badge||'';bf('homeBannerSubtitle').value=b.subtitle||'';bf('homeBannerButton').value=b.buttonText||'Shop Now';bf('homeBannerLink').value=b.link||'#shops';bf('homeBannerStart').value=b.startDate||'';bf('homeBannerEnd').value=b.endDate||'';bf('homeBannerOrder').value=Number(b.sortOrder)||0;bf('homeBannerActive').value=b.active===true?'true':'false';bf('homeBannerImagePreview').innerHTML=b.imageUrl?`<img src="${bEsc(b.imageUrl)}" alt="Current banner" style="width:min(100%,480px);max-height:150px;object-fit:cover;border-radius:8px;">`:'';bf('homeBannerSaveBtn').textContent='UPDATE BANNER';bf('homeBannerManager').scrollIntoView({behavior:'smooth'});}
+    function showAdminConfirm(title, message, confirmLabel='Confirm', variant='default'){
+      const overlay=document.getElementById('amConfirmOverlay');
+      const dialog=document.getElementById('amConfirmDialog');
+      const cancel=document.getElementById('amConfirmCancel');
+      const ok=document.getElementById('amConfirmOk');
+      const titleEl=document.getElementById('amConfirmTitle');
+      const messageEl=document.getElementById('amConfirmMessage');
+      const iconEl=dialog?.querySelector('.am-confirm-icon');
+      if(!overlay||!dialog||!cancel||!ok||!titleEl||!messageEl) return Promise.resolve(false);
+
+      const safeVariant=['default','success','danger'].includes(variant)?variant:'default';
+      dialog.dataset.variant=safeVariant;
+      if(iconEl) iconEl.textContent=safeVariant==='success'?'✓':safeVariant==='danger'?'!':'?';
+      titleEl.textContent=title;
+      messageEl.textContent=message;
+      ok.textContent=confirmLabel;
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden','false');
+      document.body.classList.add('am-modal-open');
+      ok.focus();
+
+      return new Promise(resolve=>{
+        let settled=false;
+        const finish=value=>{
+          if(settled)return;
+          settled=true;
+          overlay.classList.remove('is-open');
+          overlay.setAttribute('aria-hidden','true');
+          document.body.classList.remove('am-modal-open');
+          dialog.dataset.variant='default';
+          cancel.removeEventListener('click',onCancel);
+          ok.removeEventListener('click',onOk);
+          overlay.removeEventListener('click',onBackdrop);
+          document.removeEventListener('keydown',onKey);
+          ok.textContent='Yes, Delete';
+          resolve(value);
+        };
+        const onCancel=()=>finish(false);
+        const onOk=()=>finish(true);
+        const onBackdrop=e=>{if(e.target===overlay)finish(false);};
+        const onKey=e=>{
+          if(e.key==='Escape'){e.preventDefault();finish(false);}
+          if(e.key==='Enter'&&overlay.classList.contains('is-open')){e.preventDefault();finish(true);}
+        };
+        cancel.addEventListener('click',onCancel);
+        ok.addEventListener('click',onOk);
+        overlay.addEventListener('click',onBackdrop);
+        document.addEventListener('keydown',onKey);
+      });
+    }
+    function showBannerDeleteConfirm(){
+      return showAdminConfirm('Delete homepage banner?', 'This banner will be removed from your homepage slider. This action cannot be undone.', 'Yes, Delete');
+    }
+    async function removeBanner(id){if(!(await showBannerDeleteConfirm()))return;try{await deleteDoc(doc(db,'homeBanners',id));showToast('Banner deleted!');await loadHomeBannerList();}catch(e){console.error(e);showToast('Could not delete banner. Check Firestore permissions.','error');}}
+    function bannerTimeout(promise, label, ms=30000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out. Check connection and Firestore Rules.")), ms))
+      ]);
+    }
+    bf('homeBannerForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn=bf('homeBannerSaveBtn');
+      const msg=bf('homeBannerFormMessage');
+      const title=bf('homeBannerTitle').value.trim();
+      const link=bf('homeBannerLink').value.trim();
+      const imageUrl=bf('homeBannerImage').value.trim();
+      const mobileImageUrl=bf('homeBannerMobileImage').value.trim();
+      const start=bf('homeBannerStart').value;
+      const end=bf('homeBannerEnd').value;
+      const edit=bf('homeBannerEditId').value;
+
+      let parsedImage, parsedLink;
+      try { parsedImage=new URL(imageUrl); } catch { showToast('Please enter a valid direct image URL.','error'); return; }
+      if(parsedImage.protocol!=='https:') { showToast('Image URL must start with https://','error'); return; }
+      if(mobileImageUrl){try{const parsedMobile=new URL(mobileImageUrl);if(parsedMobile.protocol!=='https:'){showToast('Mobile image URL must start with https://','error');return;}}catch{showToast('Please enter a valid mobile image URL.','error');return;}}
+      if(!title || !link || !imageUrl) { showToast('Title, image URL and button link are required.','error'); return; }
+      if(start && end && end < start) { showToast('End date must be on or after start date.','error'); return; }
+      if(/^javascript:/i.test(link.trim())) { showToast('Invalid button link.','error'); return; }
+
+      btn.disabled=true;
+      btn.textContent='SAVING DETAILS…';
+      msg.style.color='#64748b';
+      msg.textContent='Saving banner details to Firestore…';
+      try {
+        const r=edit ? doc(db,'homeBanners',edit) : doc(collection(db,'homeBanners'));
+        await bannerTimeout(setDoc(r,{
+          title,
+          badge:bf('homeBannerBadge').value.trim(),
+          subtitle:bf('homeBannerSubtitle').value.trim(),
+          buttonText:bf('homeBannerButton').value.trim() || 'Shop Now',
+          link,
+          imageUrl,
+          mobileImageUrl,
+          startDate:start,
+          endDate:end,
+          sortOrder:Math.max(0,Number(bf('homeBannerOrder').value)||0),
+          active:bf('homeBannerActive').value==='true',
+          updatedAt:new Date().toISOString()
+        },{merge:true}), 'Firestore save');
+
+        msg.style.color='#15803d';
+        msg.textContent='Banner saved successfully.';
+        showToast(edit ? 'Banner updated!' : 'Banner added!');
+        resetBannerForm();
+        await loadHomeBannerList();
+      } catch(err) {
+        console.error('Homepage banner save failed:',err);
+        const detail=err?.code ? `${err.code}: ` : '';
+        const message=detail+(err?.message || 'Unknown Firestore error');
+        msg.style.color='#b91c1c';
+        msg.textContent='Save failed — '+message;
+        showToast('Banner save failed: '+message,'error');
+      } finally {
+        btn.disabled=false;
+        btn.textContent=bf('homeBannerEditId').value ? 'UPDATE BANNER' : 'SAVE BANNER';
+      }
+    });
+
+    let deleteItemType = ""; let deleteItemId = "";
+    window.openDeleteModal = function(type, id) {
+      deleteItemType = type; deleteItemId = id;
+      document.getElementById("deleteTitle").textContent = type === 'product' ? "Delete Product?" : (type === 'coupon' ? "Delete Coupon?" : "Delete Order?");
+      document.getElementById("deleteModal").classList.add("active");
+    };
+    window.closeDeleteModal = function() { document.getElementById("deleteModal").classList.remove("active"); };
+    document.getElementById("confirmDeleteBtn").onclick = async () => {
+      if(deleteItemType === 'product') { await deleteDoc(doc(db, "products", deleteItemId)); loadProducts(); }
+      else if(deleteItemType === 'coupon') { await deleteDoc(doc(db, "coupons", deleteItemId)); loadCoupons(); }
+      else if(deleteItemType === 'order') { await deleteDoc(doc(db, "orders", deleteItemId)); loadOrders(); }
+      closeDeleteModal(); showToast("Deleted Successfully!");
+    };
+  </script>
+
+  <div id="amConfirmOverlay" aria-hidden="true">
+    <section id="amConfirmDialog" role="alertdialog" aria-modal="true" aria-labelledby="amConfirmTitle" aria-describedby="amConfirmMessage">
+      <div class="am-confirm-icon" aria-hidden="true">⚠</div>
+      <h3 id="amConfirmTitle">Delete homepage banner?</h3>
+      <p id="amConfirmMessage">This banner will be removed from your homepage slider. This action cannot be undone.</p>
+      <div class="am-confirm-actions">
+        <button type="button" id="amConfirmCancel">Cancel</button>
+        <button type="button" id="amConfirmOk">Yes, Delete</button>
+      </div>
+    </section>
+  </div>
+
+</body>
+</html>

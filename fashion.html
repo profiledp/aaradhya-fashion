@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=2">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=2">
+
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aaradhya Fashion | Clothing</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dialog-image-slider { position: relative; width: 100%; height: 100%; min-height: 400px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; }
+    .dialog-image-slider img { width: 100%; height: 100%; object-fit: contain; padding: 20px; transition: opacity 0.3s; }
+    .slider-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.9); border: 1px solid #ccc; width: 35px; height: 35px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .slider-btn:hover { background: #fff; color: var(--navy); }
+    .slider-prev { left: 10px; }
+    .slider-next { right: 10px; }
+    .slider-dots { position: absolute; bottom: 15px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; z-index: 10; }
+    .slider-dot { width: 10px; height: 10px; background: #ccc; border-radius: 50%; cursor: pointer; }
+    .slider-dot.active { background: var(--navy); width: 12px; height: 12px; }
+
+    .blinkit-deal-banner { background: linear-gradient(135deg, #fff3cd, #ffe69c); border: 2px solid #ffc107; border-radius: 12px; padding: 15px; margin-bottom: 25px; position: relative; overflow: hidden; box-shadow: 0 8px 25px rgba(255, 193, 7, 0.3); animation: pulseDeal 2s infinite alternate; }
+    @keyframes pulseDeal { 0% { box-shadow: 0 5px 15px rgba(255, 193, 7, 0.3); transform: scale(1); } 100% { box-shadow: 0 10px 30px rgba(255, 193, 7, 0.6); transform: scale(1.01); } }
+    .blinkit-deal-banner::before { content: "🔥"; position: absolute; right: -10px; top: -10px; font-size: 80px; opacity: 0.1; transform: rotate(15deg); }
+    .deal-banner-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .deal-banner-header h3 { margin: 0; font: normal 20px Georgia, serif; color: #d97706; display: flex; align-items: center; gap: 8px; }
+    .deal-banner-header span { font-size: 10px; background: #ef4444; color: #fff; padding: 2px 8px; border-radius: 10px; animation: blinkText 1s infinite alternate; }
+    @keyframes blinkText { 0% { opacity: 1; } 100% { opacity: 0.5; } }
+    
+    .deal-products-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; }
+    .deal-products-scroll::-webkit-scrollbar { display: none; }
+    
+    .deal-mini-card { background: #fff; border-radius: 8px; padding: 8px; min-width: 130px; max-width: 130px; border: 1px solid #ffeeba; cursor: pointer; transition: 0.2s; }
+    .deal-mini-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .deal-mini-card img { width: 100%; height: 100px; object-fit: contain; border-radius: 6px; }
+    .deal-mini-card h4 { margin: 5px 0 2px; font-size: 11px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .deal-mini-card .price { font-size: 13px; font-weight: bold; color: #ef4444; }
+    .deal-mini-card .price span { font-size: 10px; color: #aaa; text-decoration: line-through; margin-left: 3px; font-weight: normal; }
+    .deal-mini-card .offer-tag { font-size: 9px; color: #10b981; font-weight: bold; display: block; margin-top: 2px; }
+
+    .review-list { margin-top: 15px; border-top: 1px solid #ddd; padding-top: 15px; max-height: 150px; overflow-y: auto; }
+    .review-item { background: #f8f9fa; padding: 10px; border-radius: 6px; margin-bottom: 8px; }
+    .review-item .stars { color: #f59e0b; font-size: 12px; }
+    .review-item .name { font-weight: bold; font-size: 12px; color: var(--navy); }
+    .review-item .comment { font-size: 12px; color: #555; margin-top: 3px; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-support-btn { font-size: 11px; background: #25D366; color: #fff; padding: 13px 16px; border-radius: 4px; text-decoration: none; font-weight: bold; letter-spacing: 0.5px; transition: 0.3s; display: inline-flex; align-items: center; gap: 5px; }
+    .header-support-btn:hover { background: #128C7E; }
+
+    .shop-heading-row { display: flex; justify-content: space-between; align-items: end; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+
+    /* ✅ NAYA: FLY TO CART ANIMATION CSS */
+    .fly-image-anim {
+      position: fixed;
+      z-index: 99999;
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+      pointer-events: none;
+    }
+    @keyframes cartBounce {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.5); background-color: #10b981; color: #fff; }
+      100% { transform: scale(1); }
+    }
+    .bounce-anim {
+      animation: cartBounce 0.5s ease;
+    }
+
+    @media (max-width: 650px) {
+      .header-actions { gap: 6px; }
+      .header-wa, .header-support-btn { padding: 9px 12px !important; font-size: 10px !important; }
+      .header-support-btn svg { display: none; }
+    }
+  
+    /* Universal stock status badges */
+    .stock-status-badge{position:absolute;top:7px;right:7px;z-index:4;padding:4px 7px;border-radius:5px;font-size:9px;line-height:1.2;font-weight:800;letter-spacing:.2px;max-width:calc(100% - 14px);white-space:nowrap}
+    .stock-in{background:#e8f5e9;color:#247a3b}.stock-low{background:#fff3d6;color:#986900}.stock-out{background:#fde8e8;color:#b91c1c}
+    @media(max-width:640px){.stock-status-badge{top:5px;right:5px;padding:3px 5px;font-size:8px}}
+
+    /* Fashion page floating shortcuts — match homepage capsule */
+    .fashion-floating-actions{position:fixed!important;right:18px!important;bottom:20px!important;z-index:10000;display:flex;align-items:center;gap:8px;padding:7px 8px;background:#fff;border:1px solid #e3e9f1;border-radius:999px;box-shadow:0 8px 28px rgba(16,36,59,.18);}
+    .fashion-floating-actions .global-cart-btn,.fashion-floating-actions .whatsapp-float-btn,.fashion-floating-actions .track-float-btn{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important;box-shadow:none!important;}
+    .fashion-floating-actions .global-cart-btn{display:inline-flex!important;align-items:center;gap:7px;background:#10243b!important;color:#fff!important;border:1px solid #c5a36b!important;border-radius:999px!important;padding:10px 13px!important;text-decoration:none!important;}
+    .fashion-floating-actions .global-cart-btn .cart-text{display:inline!important;font-size:12px!important;font-weight:800!important;}
+    .fashion-floating-actions .global-cart-btn .cart-badge{display:inline-flex!important;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:800;background:#d5d5d5;color:#10243b;}
+    .fashion-floating-actions .whatsapp-float-btn{display:flex!important;width:44px!important;height:44px!important;min-width:44px!important;border-radius:50%!important;background:#25d366!important;color:#fff!important;align-items:center!important;justify-content:center!important;padding:0!important;text-decoration:none!important;}
+    .fashion-floating-actions .whatsapp-float-btn svg{width:23px!important;height:23px!important;display:block!important;}
+    .fashion-floating-actions .whatsapp-float-btn span{display:none!important;}
+    .fashion-floating-actions .track-float-btn{display:flex!important;width:44px!important;height:44px!important;min-width:44px!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;background:#f1f5f9!important;border:0!important;padding:0!important;color:#10243b!important;text-decoration:none!important;}
+    .fashion-floating-actions .track-float-btn svg{width:22px!important;height:22px!important;stroke:#10243b!important;}
+    .fashion-floating-actions .track-float-btn span{display:none!important;}
+    @media(max-width:650px){.fashion-floating-actions{right:10px!important;bottom:14px!important;gap:6px;padding:5px 6px!important;}.fashion-floating-actions .global-cart-btn{padding:8px 10px!important;}.fashion-floating-actions .whatsapp-float-btn,.fashion-floating-actions .track-float-btn{width:40px!important;height:40px!important;min-width:40px!important;}}
+  
+    /* =========================================================
+       AARADHYA FASHION — PREMIUM COLLECTION PAGE
+       Scoped to this page; product data and shopping JS unchanged.
+       ========================================================= */
+    :root { scroll-behavior:smooth; }
+    body { background:#fbfaf7; }
+    .site-header {
+      position:sticky; top:0; z-index:1000;
+      min-height:76px; padding:0 clamp(20px,5.5vw,88px);
+      background:rgba(255,255,255,.96);
+      border-bottom:1px solid #ece7de;
+      backdrop-filter:blur(14px);
+      box-shadow:0 3px 18px rgba(25,35,48,.035);
+    }
+    .site-header .brand-mark {
+      width:42px;height:42px;border-radius:2px;
+      background:#10243b;color:#d7bd8b;
+      font:normal 18px Georgia,serif;
+      display:grid;place-items:center;
+      border:1px solid #c5a36b;
+    }
+    .site-header .brand strong { letter-spacing:1.3px;font-size:15px; }
+    .site-header .brand small { letter-spacing:2px;font-size:8px; }
+    .header-actions { gap:10px; }
+    .header-support-btn { border-radius:3px;padding:12px 16px; }
+    .header-wa { border-radius:3px!important;padding:11px 16px!important;font-size:11px!important; }
+
+    .shop-section {
+      width:min(1600px,100%);
+      max-width:1600px;
+      margin:0 auto;
+      padding:28px clamp(18px,5.5vw,88px) 100px!important;
+      box-sizing:border-box;
+    }
+    .fashion-editorial-hero {
+      min-height:290px;
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      overflow:hidden;
+      position:relative;
+      margin:0 0 42px;
+      padding:clamp(28px,4.2vw,58px);
+      color:#fff;
+      background:linear-gradient(115deg,#10243b 0%,#1b354f 60%,#263f56 100%);
+      border-radius:4px;
+      isolation:isolate;
+    }
+    .fashion-editorial-hero:after {
+      content:"";position:absolute;inset:0;z-index:-1;
+      background:radial-gradient(circle at 78% 40%,rgba(197,163,107,.22),transparent 34%),
+                 linear-gradient(90deg,rgba(9,23,38,.05),rgba(9,23,38,.2));
+    }
+    .fashion-hero-copy { align-self:center;max-width:620px;z-index:1; }
+    .fashion-hero-kicker {
+      color:#d7bd8b;font-size:9px;letter-spacing:3px;font-weight:700;
+    }
+    .fashion-hero-copy h1 {
+      margin:15px 0 12px;color:#fff;
+      font:normal clamp(36px,5vw,64px)/1.04 Georgia,serif;
+      letter-spacing:-1.3px;
+    }
+    .fashion-hero-copy h1 em { color:#d7bd8b;font-weight:normal; }
+    .fashion-hero-copy p {
+      max-width:470px;margin:0;color:#e0e6ec;
+      font-size:13px;line-height:1.85;
+    }
+    .fashion-hero-cta {
+      display:inline-flex;align-items:center;gap:24px;
+      margin-top:24px;padding:13px 18px;
+      background:#d7bd8b;color:#10243b;
+      text-decoration:none;font-size:10px;font-weight:800;
+      letter-spacing:1.1px;border:1px solid #d7bd8b;
+      transition:all .25s ease;
+    }
+    .fashion-hero-cta:hover { background:#fff;border-color:#fff;transform:translateY(-2px); }
+    .fashion-hero-cta span { font-size:17px;line-height:10px; }
+    .fashion-hero-art {
+      min-height:190px;position:relative;display:grid;place-items:center;
+      align-self:stretch;overflow:hidden;
+    }
+    .fashion-hero-orbit {
+      position:absolute;width:min(25vw,290px);aspect-ratio:1;
+      border:1px solid rgba(215,189,139,.55);border-radius:50%;
+      box-shadow:0 0 0 22px rgba(215,189,139,.035),0 0 0 48px rgba(215,189,139,.025);
+    }
+    .fashion-hero-monogram {
+      color:rgba(215,189,139,.92);font:normal clamp(100px,15vw,190px)/1 Georgia,serif;
+      letter-spacing:-14px;transform:translateX(-7px);
+      text-shadow:0 15px 45px rgba(0,0,0,.2);
+    }
+    .fashion-hero-art-caption {
+      position:absolute;bottom:14px;right:0;
+      color:#d7bd8b;font-size:8px;letter-spacing:3px;
+    }
+
+    .shop-heading-row {
+      align-items:end;gap:14px;margin:0 0 18px;
+    }
+    .shop-heading-row .eyebrow {
+      color:#a48654;font-size:9px;letter-spacing:2.5px;font-weight:700;
+    }
+    .shop-heading-row h2 {
+      color:#10243b;font:normal clamp(28px,3vw,38px)/1.15 Georgia,serif!important;
+      letter-spacing:-.5px;
+    }
+    .product-count-label { color:#747b82;font-size:12px; }
+    .product-count-label strong { color:#10243b; }
+    .shop-controls { gap:10px;margin-bottom:18px; }
+    .search-field {
+      height:48px;border:1px solid #e4dfd6;border-radius:3px;
+      background:#fff;padding:0 16px;
+    }
+    .search-field:focus-within { border-color:#b89a66;box-shadow:0 0 0 3px rgba(197,163,107,.1); }
+    .search-field input { font-size:13px;color:#10243b; }
+    .shop-controls select {
+      height:48px;min-width:175px;border:1px solid #e4dfd6;
+      border-radius:3px;color:#26384b;background:#fff;font-size:12px;
+    }
+    .category-nav {
+      gap:9px;margin-bottom:18px;padding-bottom:20px;
+      border-bottom:1px solid #e9e4db;
+    }
+    .cat-nav-btn {
+      padding:10px 19px;border-radius:2px;
+      background:#fff;border-color:#e4dfd6;color:#334155;
+      font-size:10px;letter-spacing:.35px;text-transform:uppercase;
+    }
+    .cat-nav-btn.active {
+      background:#10243b;border-color:#10243b;color:#fff;
+      box-shadow:none;
+    }
+    .shop-trust-row {
+      display:flex;justify-content:flex-start;gap:clamp(14px,3vw,38px);
+      padding:15px 18px;margin:0 0 24px;
+      border:1px solid #e9e2d5;border-radius:3px;
+      background:#f5f1e9;color:#475569;
+      font-size:10px;letter-spacing:.2px;
+    }
+    .shop-trust-row span { display:flex;align-items:center;gap:8px; }
+    .shop-trust-row b { color:#b08b50;font:normal 11px Georgia,serif; }
+
+    /* 5 columns on wide desktop screens */
+    .product-grid {
+      display:grid!important;
+      grid-template-columns:repeat(5,minmax(0,1fr))!important;
+      gap:22px 17px!important;
+      align-items:stretch;
+    }
+    .product-card {
+      min-width:0;padding:10px!important;
+      border:1px solid #ece8e1!important;border-radius:3px!important;
+      background:#fff!important;box-shadow:0 2px 10px rgba(16,36,59,.025);
+      transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease!important;
+    }
+    .product-card:hover {
+      transform:translateY(-4px)!important;
+      border-color:#c5a36b!important;
+      box-shadow:0 14px 30px rgba(16,36,59,.09)!important;
+    }
+    .product-image-wrap {
+      aspect-ratio:4/5!important;
+      margin-bottom:13px!important;border-radius:2px!important;
+      background:#f4f1ec!important;
+    }
+    .product-image-wrap img {
+      object-fit:contain!important;padding:8px!important;
+      transition:transform .5s ease!important;
+    }
+    .product-card:hover .product-image-wrap img { transform:scale(1.045); }
+    .quick-view-overlay {
+      background:rgba(16,36,59,.72)!important;
+      font-size:10px!important;letter-spacing:1.6px!important;
+    }
+    .product-tag {
+      top:9px!important;left:9px!important;
+      background:#10243b!important;color:#fff!important;
+      border-radius:2px!important;padding:5px 8px!important;
+      font-size:8px!important;letter-spacing:1px!important;
+    }
+    .stock-status-badge {
+      top:9px!important;right:9px!important;
+      border-radius:2px!important;padding:5px 7px!important;
+      font-size:8px!important;letter-spacing:.3px;
+    }
+    .product-info { padding:0 2px 2px!important; }
+    .product-category {
+      color:#9b835d!important;font-size:9px!important;
+      letter-spacing:1.1px!important;font-weight:700;
+    }
+    .product-info h3 {
+      color:#172b40!important;font-size:13px!important;
+      line-height:1.45!important;height:38px!important;
+      margin:6px 0 10px!important;
+    }
+    .price-row {
+      display:flex;align-items:center;justify-content:space-between;
+      gap:6px;margin:0 0 9px;
+    }
+    .price-row .price-display {
+      color:#10243b!important;font-size:17px!important;
+      font-weight:800;letter-spacing:-.3px;
+    }
+    .unit-pill,.unit-pill-full {
+      min-width:0;max-width:100%;
+      border:1px solid #e8e3da!important;border-radius:2px!important;
+      background:#fff!important;color:#334155!important;
+      font-size:10px!important;padding:6px 7px!important;
+    }
+    .unit-pill-full { width:100%;margin:0 0 9px; }
+    .product-actions-modern { gap:7px!important;margin-top:12px!important; }
+    .btn-add-cart,.btn-buy-now {
+      min-height:37px;padding:9px 5px!important;
+      border-radius:2px!important;font-size:9px!important;
+      letter-spacing:.25px!important;
+    }
+    .btn-add-cart {
+      background:#fff!important;color:#10243b!important;
+      border:1px solid #cfd5dc!important;
+    }
+    .btn-add-cart:hover { background:#f5f1e9!important;border-color:#c5a36b!important; }
+    .btn-buy-now { background:#10243b!important;border:1px solid #10243b!important;color:#fff!important; }
+    .btn-buy-now:hover { background:#243e58!important; }
+    .coming-soon-card {
+      border:1px dashed #c9b995!important;border-radius:3px!important;
+      background:#f8f5ef!important;min-height:100%!important;
+    }
+    .coming-soon-card a { border-radius:2px!important; }
+
+    @media(max-width:1200px) {
+      .product-grid { grid-template-columns:repeat(4,minmax(0,1fr))!important; }
+      .shop-section { padding-left:4%!important;padding-right:4%!important; }
+    }
+    @media(max-width:900px) {
+      .product-grid { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
+      .fashion-editorial-hero { min-height:250px; }
+      .shop-trust-row { gap:14px 22px; }
+    }
+    @media(max-width:650px) {
+      .site-header { min-height:66px;height:auto!important;padding:10px 4%!important; }
+      .site-header .brand-mark { width:36px;height:36px; }
+      .site-header .brand strong { font-size:12px; }
+      .header-support-btn { padding:9px 10px!important;font-size:9px!important; }
+      .header-wa { padding:8px 10px!important;font-size:10px!important; }
+      .shop-section { padding:16px 4% 100px!important; }
+      .fashion-editorial-hero {
+        grid-template-columns:1fr;min-height:0;
+        margin-bottom:28px;padding:30px 22px 24px;
+      }
+      .fashion-hero-copy h1 { font-size:42px; }
+      .fashion-hero-copy p { font-size:12px;max-width:340px; }
+      .fashion-hero-art {
+        position:absolute;right:-25px;bottom:-20px;width:145px;height:145px;
+        min-height:0;opacity:.28;pointer-events:none;
+      }
+      .fashion-hero-orbit { width:125px; }
+      .fashion-hero-monogram { font-size:100px; }
+      .fashion-hero-art-caption { display:none; }
+      .shop-heading-row { align-items:flex-end;margin-bottom:14px; }
+      .shop-heading-row h2 { font-size:29px!important; }
+      .product-count-label { font-size:10px; }
+      .shop-controls { gap:8px;margin-bottom:14px; }
+      .search-field { flex-basis:100%;height:44px; }
+      .shop-controls select { min-width:0;height:42px; }
+      .category-nav { flex-wrap:nowrap;overflow-x:auto;padding-bottom:13px;gap:7px; }
+      .cat-nav-btn { flex:0 0 auto;padding:9px 14px;font-size:9px; }
+      .shop-trust-row { justify-content:flex-start;gap:10px 14px;padding:12px;font-size:9px; }
+      .product-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 9px!important; }
+      .product-card { padding:7px!important; }
+      .product-image-wrap { aspect-ratio:4/5!important;margin-bottom:9px!important; }
+      .product-info h3 { font-size:11px!important;height:32px!important;margin:5px 0 7px!important; }
+      .price-row .price-display { font-size:15px!important; }
+      .unit-pill { font-size:9px!important;padding:4px!important;max-width:58px; }
+      .btn-add-cart,.btn-buy-now { min-height:34px;font-size:9px!important;padding:7px 2px!important; }
+      .coming-soon-card { grid-column:1/-1!important;min-height:190px!important; }
+      .fashion-floating-actions { bottom:12px!important; }
+    }
+    @media(max-width:370px) {
+      .fashion-hero-copy h1 { font-size:36px; }
+      .shop-heading-row { align-items:flex-start;flex-direction:column;gap:4px; }
+      .product-actions-modern { grid-template-columns:1fr!important; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .product-card,.product-image-wrap img,.fashion-hero-cta { transition:none!important; }
+      .fashion-hero-cta:hover,.product-card:hover { transform:none!important; }
+    }
+
+  </style>
+  <link rel="stylesheet" href="./bottom-nav.css">
+  <link rel="stylesheet" href="redesign.css?v=2">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>AARADHYA FASHION</strong><small>BY AARADHYA MART</small></span></a>
+    <div class="header-actions">
+      <a href="support.html" class="header-support-btn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        Support
+      </a>
+      <a href="index.html" class="header-wa" style="background:#fff; color:var(--navy); border:1px solid var(--navy);">← Home</a>
+    </div>
+  </header>
+
+  <main class="section-wrap shop-section" style="padding-top: 40px;">
+    
+    <section id="blinkitDealSection" class="blinkit-deal-banner" style="display:none;">
+      <div class="deal-banner-header">
+        <h3>⚡ Deal of the Day <span>ENDS SOON</span></h3>
+      </div>
+      <div class="deal-products-scroll" id="dealProductsScroll"></div>
+    </section>
+
+
+    <section class="fashion-editorial-hero" aria-label="Aaradhya Fashion introduction">
+      <div class="fashion-hero-copy">
+        <span class="fashion-hero-kicker">AARADHYA FASHION · CURATED FOR EVERYDAY</span>
+        <h1>Find your<br><em>signature style.</em></h1>
+        <p>Thoughtfully selected fashion for men, women and kids. Explore the collection and shop with confidence.</p>
+        <a href="#fashionCollection" class="fashion-hero-cta">EXPLORE COLLECTION <span>→</span></a>
+      </div>
+      <div class="fashion-hero-art" aria-hidden="true">
+        <div class="fashion-hero-orbit"></div>
+        <span class="fashion-hero-monogram">AF</span>
+        <span class="fashion-hero-art-caption">STYLE · COMFORT · VALUE</span>
+      </div>
+    </section>
+
+    <div class="shop-heading-row" id="fashionCollection">
+      <div>
+        <span class="eyebrow">CLOTHING & APPAREL</span>
+        <h2 style="margin: 6px 0 0;">Fashion Collection</h2>
+      </div>
+      <span class="product-count-label">Showing <strong id="productCount">0</strong> products</span>
+    </div>
+
+    <div class="shop-controls">
+      <label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Search clothes..." autocomplete="off"></label>
+      <select id="sortFilter"><option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select>
+    </div>
+
+    <div class="category-nav" id="categoryNav"></div>
+    <select id="categoryFilter" style="display:none;"><option value="All">All Categories</option></select>
+
+    <div class="shop-trust-row">
+      <span><b>01</b> Local Village Delivery</span>
+      <span><b>02</b> Size & Colour Options</span>
+      <span><b>03</b> Order Confirmation</span>
+      <span><b>04</b> Shop Support</span>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+    <div class="empty-state hidden" id="emptyState"><span>✧</span><h3>No products found</h3></div>
+  </main>
+
+  <dialog class="product-dialog" id="productDialog">
+    <button class="dialog-close" id="dialogClose">×</button>
+    <div id="dialogContent"></div>
+  </dialog>
+
+  <div class="fashion-floating-actions" aria-label="Shopping shortcuts">
+    <a href="cart.html" id="globalCartBtn" class="global-cart-btn"><span class="cart-icon-svg">🛒</span><span class="cart-text">Cart</span><span class="cart-badge" id="globalCartCount">0</span></a>
+<a href="https://wa.me/918931911428?text=Hello%20Aaradhya%20Mart" target="_blank" class="whatsapp-float-btn" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M16.004 2C8.28 2 2 8.28 2 16c0 2.47.64 4.79 1.76 6.81L2 30l7.39-1.71A13.93 13.93 0 0 0 16.004 30C23.72 30 30 23.72 30 16S23.72 2 16.004 2zm0 2.31c6.76 0 12.23 5.47 12.23 12.23 0 6.76-5.47 12.23-12.23 12.23-2.13 0-4.13-.55-5.86-1.51l-.42-.23-4.32 1 1-4.21-.24-.4A12.17 12.17 0 0 1 3.77 16c0-6.76 5.47-12.23 12.23-12.23z" fill="#fff"/><path d="M21.66 18.14c-.23-.12-1.38-.68-1.6-.76-.21-.08-.37-.12-.53.12-.16.24-.61.76-.75.92-.14.16-.28.18-.51.06-.23-.12-1-.37-1.91-1.18-.71-.63-1.18-1.41-1.32-1.65-.14-.24-.02-.37.1-.49.11-.11.23-.28.35-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.53-1.27-.72-1.74-.19-.46-.38-.4-.53-.4h-.45c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.57.18 1.09.15 1.5.09.46-.07 1.38-.56 1.58-1.11.2-.55.2-1.02.14-1.11-.06-.09-.22-.15-.45-.27z" fill="#fff"/></svg></a>
+    <a href="track.html" class="track-float-btn" aria-label="Track Order"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>Track Order</span></a>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
+    const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+    const PAGE_STORE = "Fashion"; let products = [];
+    let currentImages = []; let currentImgIndex = 0;
+
+    const PLACEHOLDER = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23f8f9fa'/><text x='200' y='200' font-size='52' font-family='Georgia' fill='%23c5a36b' text-anchor='middle' dominant-baseline='middle' opacity='0.5'>AM</text></svg>";
+
+    async function loadFirebaseProducts() {
+      const querySnapshot = await getDocs(collection(db, "products"));
+      products = []; querySnapshot.forEach((doc) => products.push({ id: doc.id, ...doc.data() }));
+      
+      const catSelect = document.getElementById("categoryFilter");
+      catSelect.innerHTML = `<option value="All">All Categories</option>`;
+      const uniqueCats = [...new Set(products.filter(p => p.store === PAGE_STORE).map(p => p.category).filter(Boolean))];
+      // Keep the hidden select in sync with category buttons so render() can filter correctly.
+      catSelect.innerHTML += uniqueCats.map(c => `<option value="${c}">${c}</option>`).join("");
+      const catNav = document.getElementById("categoryNav");
+      catNav.innerHTML = `<button class="cat-nav-btn active" data-cat="All">All</button>` +
+        uniqueCats.map(c => `<button class="cat-nav-btn" data-cat="${c}">${c}</button>`).join("");
+      
+      catNav.querySelectorAll(".cat-nav-btn").forEach(btn => {
+        btn.onclick = () => {
+          catNav.querySelectorAll(".cat-nav-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          catSelect.value = btn.dataset.cat;
+          render();
+        };
+      });
+      
+      render();
+    }
+
+    function money(v) { return "₹" + Number(v||0).toLocaleString("en-IN"); }
+/* Universal Stock Status: 0 = Out, 1–9 = Low, 10+ = In. */
+function getStockStatus(p) {
+  const raw = p?.stock;
+  if (raw === undefined || raw === null || raw === '' || !Number.isFinite(Number(raw))) return null;
+  const qty = Number(raw);
+  if (qty <= 0) return { key: 'out', label: 'Out of Stock', short: 'OUT OF STOCK', qty };
+  if (qty < 10) return { key: 'low', label: 'Low Stock', short: `LOW STOCK · ${qty} LEFT`, qty };
+  return { key: 'in', label: 'In Stock', short: 'IN STOCK', qty };
+}
+function stockStatusTextHtml(p) {
+  const s = getStockStatus(p);
+  if (!s) return "<p style='margin-top:10px;'>Status: Availability on request</p>";
+  if (s.key === 'out') return "<p style='margin-top:10px;color:#b91c1c;font-weight:bold;'>Status: Out of Stock</p>";
+  if (s.key === 'low') return `<p style='margin-top:10px;color:#d97706;font-weight:bold;'>Status: Low Stock · ${s.qty} left</p>`;
+  return `<p style='margin-top:10px;color:#247a3b;font-weight:bold;'>Status: In Stock · ${s.qty} available</p>`;
+}
+function stockBadgeHtml(p) {
+  const status = getStockStatus(p);
+  return status ? `<span class="stock-status-badge stock-${status.key}">${status.short}</span>` : '';
+}
+
+    
+    function render() {
+      const queryStr = document.getElementById("searchInput").value.toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      const sort = document.getElementById("sortFilter").value;
+      
+      let list = products.filter(p => p.store === PAGE_STORE);
+      if (cat !== "All") list = list.filter(p => p.category === cat);
+      list = list.filter(p => [p.name, p.category].join(" ").toLowerCase().includes(queryStr));
+      if (sort === "low") list.sort((a,b)=>a.price-b.price);
+      if (sort === "high") list.sort((a,b)=>b.price-a.price);
+
+      document.getElementById("productCount").textContent = list.length;
+
+      const grid = document.getElementById("productGrid"); 
+      const emptyState = document.getElementById("emptyState");
+      
+      if (list.length === 0) { 
+        grid.innerHTML = ""; 
+        emptyState.classList.remove("hidden"); 
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      let html = list.map(p => {
+        const isOut = p.stock <= 0;
+        let sizeOptions = p.sizes?.length > 0 ? p.sizes.map(s => `<option value="${s}">${s}</option>`).join("") : `<option value="Standard">Standard</option>`;
+        let colorOptions = p.colors?.length > 0 ? p.colors.map(c => `<option value="${c}">${c}</option>`).join("") : `<option value="Standard">Standard</option>`;
+        const firstImg = p.image ? p.image.split(',')[0].trim() : PLACEHOLDER;
+
+        return `
+        <article class="product-card">
+          <div class="product-image-wrap" data-open="${p.id}">
+            <img src="${firstImg}" alt="${p.name}" loading="lazy" onerror="this.src='${PLACEHOLDER}'">
+            <div class="quick-view-overlay">Quick View</div>
+            ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
+            ${stockBadgeHtml(p)}
+            ${isOut ? `<span class="out-of-stock-tag">SOLD OUT</span>` : ''}
+          </div>
+          <div class="product-info">
+            <span class="product-category" data-open="${p.id}">${p.category || 'Fashion'}</span>
+            <h3 data-open="${p.id}" style="cursor:pointer;">${p.name}</h3>
+            
+            <div class="price-row">
+              <span class="price-display">${money(p.price)}</span>
+              ${!isOut ? `<select id="unit-${p.id}" class="unit-pill">${sizeOptions}</select>` : ''}
+            </div>
+            ${!isOut && p.colors?.length > 0 ? `<select id="color-${p.id}" class="unit-pill-full">${colorOptions}</select>` : ''}
+            
+            <div class="product-actions-modern">
+              <button class="btn-add-cart" data-cart="${p.id}" ${isOut?'disabled':''}>🛒 Add</button>
+              <button class="btn-buy-now" data-order="${p.id}" ${isOut?'disabled':''}>Buy Now</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+
+      if (list.length < 4) {
+        html += `
+        <div class="coming-soon-card">
+          <div class="coming-soon-icon">👗</div>
+          <h3>More styles coming soon</h3>
+          <p>New arrivals every week!</p>
+          <a href="https://wa.me/918931911428?text=Hi%2C%20I%20want%20to%20request%20a%20fashion%20product" target="_blank" rel="noopener">Request a Style</a>
+        </div>`;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    async function openProduct(id) {
+      const p = products.find(x => x.id === id); 
+      if(!p) return;
+      let imgArray = p.image ? p.image.split(",").map(img => img.trim()) : [PLACEHOLDER];
+      currentImages = imgArray; currentImgIndex = 0;
+      const d = document.getElementById("productDialog");
+      
+      let sliderHtml = `
+        <div class="dialog-image-slider">
+          <img id="mainProductImage" src="${currentImages[0]}" alt="${p.name}">
+          ${currentImages.length > 1 ? `
+            <button class="slider-btn slider-prev" onclick="changeImage(-1)">❮</button>
+            <button class="slider-btn slider-next" onclick="changeImage(1)">❯</button>
+            <div class="slider-dots" id="sliderDots">
+              ${currentImages.map((_, i) => `<div class="slider-dot ${i===0?'active':''}" onclick="setImage(${i})"></div>`).join("")}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      const rq = query(collection(db, "reviews"), where("productId", "==", p.id));
+      const rSnap = await getDocs(rq);
+      let reviewsHtml = "";
+      if(rSnap.empty) {
+        reviewsHtml = `<p style="font-size:11px; color:#777; font-style:italic;">No reviews yet. Be the first to review!</p>`;
+      } else {
+        rSnap.forEach(rd => {
+          const r = rd.data();
+          reviewsHtml += `
+            <div class="review-item">
+              <div class="stars">${'⭐'.repeat(r.rating)}</div>
+              <div class="name">${r.customerName}</div>
+              <div class="comment">${r.comment}</div>
+            </div>
+          `;
+        });
+      }
+
+      let colorHtml = p.colors?.length > 0 ? `
+        <label>Colour:</label>
+        <select id="colorChoice">${p.colors.map(c=>`<option>${c}</option>`).join("")}</select>
+      ` : '';
+
+      document.getElementById("dialogContent").innerHTML = `
+        <div class="dialog-layout">
+          ${sliderHtml}
+          <div class="dialog-details">
+            <h2>${p.name}</h2>
+            <div class="product-price">${money(p.price)}</div>
+            <p>${p.description || 'Premium quality fashion wear.'}</p>
+            ${stockStatusTextHtml(p)}
+            <label>Size:</label>
+            <select id="sizeChoice">${(p.sizes||['Standard']).map(s=>`<option>${s}</option>`).join("")}</select>
+            ${colorHtml}
+            <button class="button-navy" id="dialogCart" style="margin-top:10px;" ${Number(p.stock) <= 0 ? 'disabled' : ''}>${Number(p.stock) <= 0 ? 'OUT OF STOCK' : 'ADD TO CART 🛒'}</button>
+            <button class="button-navy" id="dialogOrder" style="background:#102b4e; color:#ffffff; margin-top:5px;" ${Number(p.stock) <= 0 ? 'disabled' : ''}>${Number(p.stock) <= 0 ? 'OUT OF STOCK' : 'BUY NOW ↗'}</button>
+            
+            <div class="review-list">
+              <h4 style="font-size:13px; margin:0 0 5px; color:var(--navy);">Customer Reviews</h4>
+              ${reviewsHtml}
+            </div>
+          </div>
+        </div>`;
+      
+      d.showModal();
+      
+      document.getElementById("dialogOrder").onclick = () => { 
+        const size = document.getElementById("sizeChoice").value; 
+        const color = document.getElementById("colorChoice")?.value || "Standard";
+        window.location.href = `checkout.html?id=${p.id}&size=${encodeURIComponent(size)}&color=${encodeURIComponent(color)}&store=Aaradhya Fashion`; 
+      };
+      document.getElementById("dialogCart").onclick = () => { 
+        const size = document.getElementById("sizeChoice").value; 
+        const color = document.getElementById("colorChoice")?.value || "Standard";
+        addToCart(p.id, size, color); 
+        d.close(); 
+      };
+    }
+
+    window.changeImage = function(step) {
+      currentImgIndex += step;
+      if(currentImgIndex >= currentImages.length) currentImgIndex = 0;
+      if(currentImgIndex < 0) currentImgIndex = currentImages.length - 1;
+      updateSliderUI();
+    }
+    window.setImage = function(index) { currentImgIndex = index; updateSliderUI(); }
+    function updateSliderUI() {
+      document.getElementById("mainProductImage").src = currentImages[currentImgIndex];
+      const dots = document.querySelectorAll(".slider-dot");
+      dots.forEach((dot, i) => { if(i === currentImgIndex) dot.classList.add("active"); else dot.classList.remove("active"); });
+    }
+
+    // ✅ NAYA: FLY TO CART ANIMATION LOGIC
+    function flyToCart(imgSrc, btnElement) {
+      const cartBtn = document.getElementById("globalCartBtn");
+      const cartBadge = document.getElementById("globalCartCount");
+      if(!cartBtn) return;
+
+      const img = document.createElement('img');
+      img.src = imgSrc;
+      img.className = 'fly-image-anim';
+
+      const startRect = btnElement.getBoundingClientRect();
+      const endRect = cartBtn.getBoundingClientRect();
+
+      img.style.left = startRect.left + 'px';
+      img.style.top = startRect.top + 'px';
+      img.style.width = startRect.width + 'px';
+      img.style.height = startRect.height + 'px';
+      document.body.appendChild(img);
+
+      requestAnimationFrame(() => {
+        img.style.left = (endRect.left + endRect.width/2 - 15) + 'px';
+        img.style.top = (endRect.top + endRect.height/2 - 15) + 'px';
+        img.style.width = '30px';
+        img.style.height = '30px';
+        img.style.opacity = '0.5';
+      });
+
+      setTimeout(() => {
+        img.remove();
+        cartBadge.classList.add('bounce-anim');
+        setTimeout(() => cartBadge.classList.remove('bounce-anim'), 500);
+      }, 800);
+    }
+
+    function addToCart(id, unit, color) {
+      let cart = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]"); 
+      cart.push({ id: id, size: unit, color: color, qty: 1 });
+      localStorage.setItem("aaradhyaMartCart", JSON.stringify(cart)); showToast(); updateGlobalCart();
+    }
+
+    function showToast() {
+      let t = document.querySelector('.toast-notification'); if (t) t.remove();
+      const toast = document.createElement('div'); toast.className = 'toast-notification'; toast.innerHTML = `<span class="toast-icon">✅</span> Item added!`;
+      document.body.appendChild(toast); setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+    }
+
+    function updateGlobalCart() {
+      try {
+        const cart = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]"); const count = cart.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+        const badge = document.getElementById("globalCartCount"); if (badge) { badge.textContent = count; badge.style.background = count === 0 ? "#ccc" : "var(--gold)"; badge.style.color = count === 0 ? "#fff" : "var(--navy)"; }
+      } catch(e) {}
+    }
+
+    async function loadDeals() {
+      try {
+        const q = query(collection(db, "products"), where("isDeal", "==", true), where("store", "==", "Fashion")); 
+        const querySnapshot = await getDocs(q);
+        const scrollBox = document.getElementById("dealProductsScroll"); 
+        const dealSection = document.getElementById("blinkitDealSection");
+        
+        if(querySnapshot.empty) { dealSection.style.display = "none"; return; } 
+        dealSection.style.display = "block";
+        
+        let html = "";
+        querySnapshot.forEach((doc) => {
+          const p = doc.data();
+          const firstImg = p.image ? p.image.split(',')[0].trim() : PLACEHOLDER;
+          const discount = p.originalPrice > p.price ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
+          html += `
+            <div class="deal-mini-card" onclick="openProduct('${doc.id}')">
+              <img src="${firstImg}" alt="${p.name}">
+              <h4>${p.name}</h4>
+              <div class="price">₹${p.price} <span>₹${p.originalPrice}</span></div>
+              ${discount > 0 ? `<span class="offer-tag">${discount}% OFF</span>` : ''}
+            </div>
+          `;
+        });
+        scrollBox.innerHTML = html;
+      } catch(e) {}
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadFirebaseProducts(); updateGlobalCart(); loadDeals();
+      
+      document.getElementById("searchInput").addEventListener("input", render); 
+      document.getElementById("sortFilter").addEventListener("change", render);
+      
+      document.addEventListener("click", e => {
+        const open = e.target.closest("[data-open]"); const order = e.target.closest("[data-order]"); const cartBtn = e.target.closest("[data-cart]");
+        if(open) openProduct(open.dataset.open);
+        if(order && !order.disabled) { 
+          const p = products.find(x=>x.id===order.dataset.order); 
+          const selectedSize = document.getElementById(`unit-${p.id}`)?.value || "Standard"; 
+          const selectedColor = document.getElementById(`color-${p.id}`)?.value || "Standard";
+          window.location.href = `checkout.html?id=${p.id}&size=${encodeURIComponent(selectedSize)}&color=${encodeURIComponent(selectedColor)}&store=Aaradhya Fashion`; 
+        }
+        if(cartBtn && !cartBtn.disabled) { 
+          const pId = cartBtn.dataset.cart; 
+          const selectedSize = document.getElementById(`unit-${pId}`)?.value || "Standard"; 
+          const selectedColor = document.getElementById(`color-${pId}`)?.value || "Standard";
+          
+          // ✅ NAYA: Trigger Fly Animation
+          const cardImg = cartBtn.closest('.product-card').querySelector('.product-image-wrap img');
+          if(cardImg) flyToCart(cardImg.src, cartBtn);
+
+          addToCart(pId, selectedSize, selectedColor); 
+        }
+      });
+      document.getElementById("dialogClose").onclick = () => document.getElementById("productDialog").close();
+    });
+  </script>
+  <script src="./bottom-nav.js" defer></script>
+</body>
+</html>
