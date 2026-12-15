@@ -195,7 +195,7 @@
           <h3 style="margin:10px 0 0; color:var(--navy);">Total Payable: ₹<span id="finalTotalTxt">0</span></h3>
         </div>
 
-        <button type="submit" class="place-order-btn">PROCEED TO UPI QR PAYMENT ↗</button>
+        <button type="submit" class="place-order-btn">CONFIRM ON WHATSAPP ↗</button>
       </form>
     </div>
   </main>
@@ -509,7 +509,8 @@
     document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (pendingPaymentOrder?.orderId) {
-        window.location.href = "payment.html";
+        // Reopen the same saved order; never create a second Firestore order on review.
+        window.location.replace("payment.html");
         return;
       }
       if (submitInProgress) return;
@@ -651,8 +652,9 @@
           orderDate: dateStr
         };
         sessionStorage.setItem("am_payment_order", JSON.stringify(paymentPayload));
-        // Keep cart until the customer confirms the WhatsApp hand-off on payment.html.
-        window.location.href = "payment.html";
+        // Keep cart until the customer starts the WhatsApp hand-off on payment.html.
+        // Replace this history entry to reduce accidental resubmission via the browser Back button.
+        window.location.replace("payment.html");
         return;
       } catch (err) {
         showToast(err?.message || "Order request failed. Please try again.", "error");
