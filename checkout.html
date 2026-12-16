@@ -298,8 +298,18 @@
       localStorage.setItem(key, JSON.stringify(myOrders));
     }
 
+    // Restore a saved payment order ONLY when the customer explicitly clicks
+    // "Review Order" from payment.html (?review=1). A fresh product/cart checkout
+    // must never inherit the previous order kept in sessionStorage.
+    const checkoutUrlParams = new URLSearchParams(window.location.search);
+    const isPaymentReview = checkoutUrlParams.get("review") === "1";
     let pendingPaymentOrder = null;
-    try { pendingPaymentOrder = JSON.parse(sessionStorage.getItem("am_payment_order") || "null"); } catch (_) {}
+    if (isPaymentReview) {
+      try { pendingPaymentOrder = JSON.parse(sessionStorage.getItem("am_payment_order") || "null"); } catch (_) {}
+      if (!pendingPaymentOrder?.orderId) {
+        window.location.replace("index.html");
+      }
+    }
 
     // Preserve checkout form values when the customer returns from Payment to review details.
     const checkoutDraftKey = "am_checkout_draft";
@@ -340,7 +350,8 @@
     window.addEventListener("pageshow", applyPendingOrderReviewMode);
 
     document.addEventListener("DOMContentLoaded", async () => {
-      restoreCheckoutDraft();
+      // Old customer details are restored only for the explicit review flow.
+      if (isPaymentReview) restoreCheckoutDraft();
       if (pendingPaymentOrder?.orderId) {
         const notice = document.createElement("p");
         notice.className = "checkout-review-notice";
@@ -525,7 +536,7 @@
     let submitInProgress = false;
     document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (pendingPaymentOrder?.orderId) {
+      if (isPaymentReview && pendingPaymentOrder?.orderId) {
         window.location.href = "payment.html";
         return;
       }
@@ -598,7 +609,7 @@
         const liveTotal = Math.max(0, liveSubtotal - liveDiscount);
         const trackingRandom = new Uint32Array(3); crypto.getRandomValues(trackingRandom);
         const generatedOrderId = "AM-" + new Date().getFullYear() + "-" + Array.from(trackingRandom, n => n.toString(16).padStart(8, "0")).join("").slice(0, 20).toUpperCase();
-        const orderId = pendingPaymentOrder?.orderId || generatedOrderId;
+        const orderId = generatedOrderId;
         const dateStr = new Date().toLocaleString("en-IN");
         const orderResult = { orderId, dateStr, items: liveItems, subtotal: liveSubtotal, discount: liveDiscount, total: liveTotal, coupon: liveCoupon };
 
