@@ -47,6 +47,8 @@
     .track-payment-badge{padding:6px 10px;border-radius:30px;background:#fff4dc;color:#93630b;font-size:11px;font-weight:800}.track-payment-badge.is-paid{background:#e8f7ef;color:#137548}.track-payment-badge.is-rejected{background:#fff0f0;color:#b42318}
     .track-payment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.track-payment-stat{padding:11px;border:1px solid #e8edf2;border-radius:10px;background:#fff;min-width:0}.track-payment-stat span{display:block;color:#6b7785;font-size:11px;margin-bottom:5px}.track-payment-stat strong{display:block;color:var(--navy);font-size:18px;overflow-wrap:anywhere}.track-payment-stat.paid strong{color:#13804f}.track-payment-stat.due strong{color:#a36a08}
     .track-payment-progress{height:8px;margin:13px 0 7px;border-radius:99px;background:#e8edf2;overflow:hidden}.track-payment-progress>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#159765,#35bd83);transition:width .8s ease}.track-payment-caption{display:flex;justify-content:space-between;gap:8px;color:#647181;font-size:11px}.track-payment-note{margin:11px 0 0;padding:10px 12px;border-radius:9px;background:#f1f5f9;color:#435266;font-size:12px;line-height:1.5}
+    .retry-pay-btn{display:block;width:100%;margin-top:13px;padding:13px 16px;border:0;border-radius:10px;background:#10243b;color:#fff;font-weight:800;font-size:14px;cursor:pointer}.retry-pay-btn:hover{background:#1b3b5d}
+    .retry-pay-overlay{position:fixed;inset:0;z-index:11000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,20,34,.76);backdrop-filter:blur(5px)}.retry-pay-overlay.is-visible{display:flex}.retry-pay-modal{position:relative;width:min(100%,420px);max-height:92vh;overflow:auto;padding:23px;background:#fff;border-radius:18px;box-shadow:0 22px 65px rgba(0,0,0,.3);text-align:center}.retry-pay-close{position:absolute;right:13px;top:10px;border:0;background:transparent;color:#64748b;font-size:25px;cursor:pointer}.retry-pay-modal h3{margin:4px 0 8px;color:#10243b;font:600 24px Georgia,serif}.retry-pay-modal p{font-size:13px;line-height:1.55;color:#64748b}.retry-pay-amount{margin:13px 0;color:#10243b;font-size:30px;font-weight:900}.retry-pay-qr{width:190px;height:190px;max-width:65%;object-fit:contain;border:1px solid #e5e7eb;border-radius:12px;padding:7px}.retry-pay-modal input{box-sizing:border-box;width:100%;margin:8px 0;padding:12px;border:1px solid #d7dee8;border-radius:9px;font:inherit}.retry-pay-submit{width:100%;margin-top:8px;padding:13px;border:0;border-radius:9px;background:#10243b;color:#fff;font-weight:800;cursor:pointer}.retry-pay-foot{font-size:11px!important}
     @media(max-width:480px){.track-payment-card{padding:13px}.track-payment-stat strong{font-size:16px}.track-payment-head h4{font-size:15px}}
     @media(prefers-reduced-motion:reduce){.track-payment-progress>span{transition:none}}
 
@@ -249,7 +251,7 @@
       let note = verified
         ? (balance > 0 ? `Advance payment verified. Please pay ₹${balance.toLocaleString("en-IN")} on delivery.` : "Your order is fully paid. No payment is due on delivery.")
         : rejected
-          ? "Payment could not be verified. Please contact Aaradhya Mart before making another payment."
+          ? "Your previous payment was rejected. Please make the payment again and send the new payment screenshot for verification."
           : `Your ${payNowLabel} of ₹${advance.toLocaleString("en-IN")} is awaiting verification. It will count as paid only after Aaradhya Mart confirms the UPI credit.`;
       return `<section class="track-payment-card" aria-label="Order payment summary">
         <div class="track-payment-head"><h4>💳 Payment Summary</h4><span class="track-payment-badge ${badgeClass}">${badge}</span></div>
@@ -262,7 +264,33 @@
         <div class="track-payment-progress" role="progressbar" aria-label="Verified payment progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div>
         <div class="track-payment-caption"><span>Verified: ${progress}%</span><span>${verified ? "Payment confirmed" : "Verification pending"}</span></div>
         <p class="track-payment-note">${safeText(note)}</p>
+        ${rejected ? `<button type="button" class="retry-pay-btn" id="openRetryPayment">↻ Pay Again</button>` : ""}
       </section>`;
+    }
+
+    function openRetryPaymentModal(record, orderId) {
+      const total = Math.max(0, Number(record.totalAmount || 0));
+      const amount = Math.max(0, Number(record.paymentAmount || (String(record.paymentMode || "").toLowerCase() === "online" ? total : Math.round(total * 0.20))));
+      if (!total || !amount) { alert("Payment amount is not available. Please contact Aaradhya Mart."); return; }
+      let overlay = document.getElementById("retryPaymentOverlay");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "retryPaymentOverlay";
+        overlay.className = "retry-pay-overlay";
+        overlay.innerHTML = `<section class="retry-pay-modal" role="dialog" aria-modal="true" aria-labelledby="retryPayTitle"><button type="button" class="retry-pay-close" id="closeRetryPayment" aria-label="Close">×</button><div style="font-size:34px">⚠️</div><h3 id="retryPayTitle">Payment Rejected</h3><p>Your previous payment could not be verified. Please pay again using the QR code below.</p><div class="retry-pay-amount" id="retryPayAmount"></div><img class="retry-pay-qr" src="assets/upi-qr.png" alt="Aaradhya Mart UPI QR Code"><p><strong>1.</strong> Scan QR and pay the exact amount.<br><strong>2.</strong> Enter payer name below.<br><strong>3.</strong> Continue to WhatsApp and attach the new payment screenshot.</p><input id="retryPayerName" type="text" maxlength="80" placeholder="Name shown in your UPI app"><button type="button" class="retry-pay-submit" id="retryPayWhatsApp">I HAVE PAID — SEND DETAILS</button><p class="retry-pay-foot">Payment will remain pending until Aaradhya Mart verifies the actual UPI credit. Do not pay again if you have already made a successful payment.</p></section>`;
+        document.body.appendChild(overlay);
+        overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("is-visible"); });
+        overlay.querySelector("#closeRetryPayment").addEventListener("click", () => overlay.classList.remove("is-visible"));
+      }
+      overlay.querySelector("#retryPayAmount").textContent = "₹" + amount.toLocaleString("en-IN");
+      overlay.querySelector("#retryPayWhatsApp").onclick = () => {
+        const payer = overlay.querySelector("#retryPayerName").value.trim();
+        if (payer.length < 2) { alert("Please enter the name shown in your UPI app."); return; }
+        const message = ["*AARADHYA MART — RETRY PAYMENT*", "Order ID: " + orderId, "Order total: ₹" + total.toLocaleString("en-IN"), "Retry payment amount: ₹" + amount.toLocaleString("en-IN"), "Payment mode: " + (record.paymentMode || "UPI"), "Payer name: " + payer, "My previous payment was rejected. I have made the payment again. I am attaching the new payment screenshot. Please verify the UPI credit."].join("\n");
+        window.open("https://wa.me/918931911428?text=" + encodeURIComponent(message), "_blank", "noopener");
+        overlay.classList.remove("is-visible");
+      };
+      overlay.classList.add("is-visible");
     }
 
     function renderPublicOrderSummary(record) {
@@ -305,6 +333,12 @@
         if (!snap.exists()) { errorMsg.textContent = "Tracking record not found. Check the Order ID."; errorMsg.style.display = "block"; return; }
         const record = snap.data();
         resultsDiv.innerHTML = `<div class="result-box" style="display:block;"><h3>Order ID: ${safeText(record.orderId || orderId)}</h3><p><strong>Order Date:</strong> ${safeText(record.orderDate || "—")}</p><p><strong>Current Status:</strong> ${safeText(record.status || "Pending")}</p><p><strong>Payment Status:</strong> ${safeText(record.paymentStatus || "Awaiting UPI verification")}</p>${record.paymentStatus === "Rejected" ? '<p style="color:#b91c1c;font-size:12px;">Payment could not be verified. Please contact Aaradhya Mart on WhatsApp.</p>' : record.paymentStatus === "Verified" ? '<p style="color:#15803d;font-size:12px;">Your UPI payment has been verified by Aaradhya Mart.</p>' : '<p style="color:#9a6700;font-size:12px;">Payment is awaiting verification by Aaradhya Mart.</p>'}${renderDeliveryEstimate(record)}${renderTracker(record)}${renderPaymentSummary(record)}${renderPublicOrderSummary(record)}${reviewButtons(record, orderId)}<p style="font-size:12px;color:#666;margin-top:16px;">For order details or help, contact Aaradhya Mart.</p><a class="action-btn" href="https://wa.me/918931911428?text=${encodeURIComponent("Hello Aaradhya Mart, I need help tracking order " + orderId)}" target="_blank" rel="noopener">💬 Contact Support on WhatsApp</a></div>`;
+        if (String(record.paymentStatus || "").toLowerCase() === "rejected") {
+          const retryBtn = resultsDiv.querySelector("#openRetryPayment");
+          if (retryBtn) retryBtn.addEventListener("click", () => openRetryPaymentModal(record, orderId));
+          // Show the retry instructions immediately when the rejected order is looked up.
+          openRetryPaymentModal(record, orderId);
+        }
         resultsDiv.querySelectorAll("[data-review-index]").forEach(btn => btn.addEventListener("click", () => {
           const product = record.reviewProducts[Number(btn.dataset.reviewIndex)];
           if (product) openReviewModal(orderId, product);
