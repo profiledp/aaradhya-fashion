@@ -151,7 +151,14 @@
         const status = canonicalStatus(o.status);
         const orderId = String(o.orderId || "");
         const trackUrl = `track.html?order=${encodeURIComponent(orderId)}`;
-        return `<div class="order-card"><div class="order-header"><div><h3 class="order-id">Order #${escapeHTML(orderId)}</h3><p class="order-date">Placed on: ${escapeHTML(o.orderDate || o.dateStr || "—")}</p></div><span class="status-badge ${statusClass(status)}">${escapeHTML(status)}</span></div><p style="font-size:12px;margin:6px 0;color:#64748b;"><strong>Payment:</strong> ${escapeHTML(o.paymentStatus || "Awaiting UPI verification")}</p><div class="order-items-list"><strong>Items:</strong> ${itemsStr || "Order details unavailable"}</div><div class="order-footer"><div class="order-total">₹${Number(o.totalAmount ?? o.total ?? 0).toLocaleString("en-IN")} <span>total</span></div><a class="btn-track-now" href="${trackUrl}" aria-label="Track order ${escapeHTML(orderId)}"><span class="track-icon" aria-hidden="true">🚚</span> Track Your Order <span aria-hidden="true">→</span></a><span class="order-footer-note">Live status synced with tracking</span></div></div>`;
+        const total = Math.max(0, Number(o.totalAmount ?? o.total ?? 0));
+        const advance = Math.max(0, Number(o.paymentAmount ?? 0));
+        const balance = Math.max(0, Number(o.remainingAmount ?? Math.max(0, total - advance)));
+        const paymentLine = `Payment: ${escapeHTML(o.paymentStatus || "Awaiting UPI verification")}`;
+        const breakdownLine = ("paymentAmount" in o || "remainingAmount" in o)
+          ? `<p style="font-size:12px;margin:5px 0 10px;color:#64748b;">Pay now: <strong>₹${advance.toLocaleString("en-IN")}</strong> · ${balance > 0 ? `Pay on delivery: <strong>₹${balance.toLocaleString("en-IN")}</strong>` : "No balance on delivery"}</p>`
+          : "";
+        return `<div class="order-card"><div class="order-header"><div><h3 class="order-id">Order #${escapeHTML(orderId)}</h3><p class="order-date">Placed on: ${escapeHTML(o.orderDate || o.dateStr || "—")}</p></div><span class="status-badge ${statusClass(status)}">${escapeHTML(status)}</span></div><p style="font-size:12px;margin:6px 0;color:#64748b;"><strong>${paymentLine}</strong></p>${breakdownLine}<div class="order-items-list"><strong>Items:</strong> ${itemsStr || "Order details unavailable"}</div><div class="order-footer"><div class="order-total">₹${total.toLocaleString("en-IN")} <span>total</span></div><a class="btn-track-now" href="${trackUrl}" aria-label="Track order ${escapeHTML(orderId)}"><span class="track-icon" aria-hidden="true">🚚</span> Track Your Order <span aria-hidden="true">→</span></a><span class="order-footer-note">Live status synced with tracking</span></div></div>`;
       }).join("");
     }
     document.addEventListener("DOMContentLoaded", renderMyOrders);
