@@ -338,17 +338,13 @@
         overlay = document.createElement("div");
         overlay.id = "deliveryBalanceOverlay";
         overlay.className = "retry-pay-overlay";
-        overlay.innerHTML = `<section class="retry-pay-modal" role="dialog" aria-modal="true" aria-labelledby="deliveryBalanceTitle"><button type="button" class="retry-pay-close" id="closeDeliveryBalance" aria-label="Close">×</button><div style="font-size:34px">🚚</div><h3 id="deliveryBalanceTitle">Your Parcel Is Out for Delivery!</h3><p>Your parcel is on its way. Please pay the remaining COD balance using the UPI QR below.</p><div class="retry-pay-amount" id="deliveryBalanceAmount"></div><img class="retry-pay-qr" src="assets/upi-qr.png" alt="Aaradhya Mart UPI QR Code"><p><strong>1.</strong> Scan QR and pay the exact balance.<br><strong>2.</strong> Enter payer name below.<br><strong>3.</strong> Send your payment screenshot on WhatsApp.</p><input id="deliveryBalancePayer" type="text" maxlength="80" placeholder="Name shown in your UPI app"><button type="button" class="retry-pay-submit" id="deliveryBalanceWhatsApp">I HAVE PAID — SEND DETAILS</button><p class="retry-pay-foot">Your balance will be marked paid only after Aaradhya Mart confirms the payment.</p></section>`;
+        overlay.innerHTML = `<section class="retry-pay-modal" role="dialog" aria-modal="true" aria-labelledby="deliveryBalanceTitle"><button type="button" class="retry-pay-close" id="closeDeliveryBalance" aria-label="Close">×</button><div style="font-size:34px">🚚</div><h3 id="deliveryBalanceTitle">Your Parcel Is Out for Delivery!</h3><p>Your parcel is on its way. Please collect the remaining COD balance from the customer at the time of delivery.</p><div class="retry-pay-amount" id="deliveryBalanceAmount"></div><p><strong>Delivery collection reminder</strong><br>Collect this remaining amount in cash when handing over the parcel. Do not ask the customer to make another UPI payment here.</p><button type="button" class="retry-pay-submit" id="deliveryBalanceCollected">YES, I HAVE COLLECTED THE REMAINING MONEY</button><p class="retry-pay-foot">Tap the button after you have actually collected the remaining cash. This will close the reminder; it will not independently update the payment record.</p></section>`;
         document.body.appendChild(overlay);
         overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("is-visible"); });
         overlay.querySelector("#closeDeliveryBalance").addEventListener("click", () => overlay.classList.remove("is-visible"));
       }
       overlay.querySelector("#deliveryBalanceAmount").textContent = "₹" + amount.toLocaleString("en-IN");
-      overlay.querySelector("#deliveryBalanceWhatsApp").onclick = () => {
-        const payer = overlay.querySelector("#deliveryBalancePayer").value.trim();
-        if (payer.length < 2) { alert("Please enter the name shown in your UPI app."); return; }
-        const message = ["*AARADHYA MART — COD BALANCE PAYMENT*", "Order ID: " + orderId, "Order total: ₹" + total.toLocaleString("en-IN"), "Verified advance: ₹" + advance.toLocaleString("en-IN"), "Balance paid now: ₹" + amount.toLocaleString("en-IN"), "Payer name: " + payer, "My parcel is out for delivery. I have paid the remaining balance and am attaching the payment screenshot. Please verify."].join("\n");
-        window.open("https://wa.me/918931911428?text=" + encodeURIComponent(message), "_blank", "noopener");
+      overlay.querySelector("#deliveryBalanceCollected").onclick = () => {
         overlay.classList.remove("is-visible");
       };
       overlay.classList.add("is-visible");
