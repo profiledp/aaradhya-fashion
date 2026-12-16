@@ -282,18 +282,26 @@
         overlay = document.createElement("div");
         overlay.id = "retryPaymentOverlay";
         overlay.className = "retry-pay-overlay";
-        overlay.innerHTML = `<section class="retry-pay-modal" role="dialog" aria-modal="true" aria-labelledby="retryPayTitle"><button type="button" class="retry-pay-close" id="closeRetryPayment" aria-label="Close">×</button><div style="font-size:34px">⚠️</div><h3 id="retryPayTitle">Payment Rejected</h3><p>Your previous payment could not be verified. Please pay again using the QR code below.</p><div class="retry-pay-amount" id="retryPayAmount"></div><img class="retry-pay-qr" src="assets/upi-qr.png" alt="Aaradhya Mart UPI QR Code"><p><strong>1.</strong> Scan QR and pay the exact amount.<br><strong>2.</strong> Enter payer name below.<br><strong>3.</strong> Continue to WhatsApp and attach the new payment screenshot.</p><input id="retryPayerName" type="text" maxlength="80" placeholder="Name shown in your UPI app"><button type="button" class="retry-pay-submit" id="retryPayWhatsApp">I HAVE PAID — SEND DETAILS</button><p class="retry-pay-foot">Payment will remain pending until Aaradhya Mart verifies the actual UPI credit. Do not pay again if you have already made a successful payment.</p></section>`;
+        overlay.innerHTML = `<section class="retry-pay-modal" role="dialog" aria-modal="true" aria-labelledby="retryPayTitle"><button type="button" class="retry-pay-close" id="closeRetryPayment" aria-label="Close">×</button><div style="font-size:34px">⚠️</div><h3 id="retryPayTitle">Payment Rejected</h3><p>Your previous payment was rejected. Continue to the secure payment page to pay again and submit your new payment details.</p><div class="retry-pay-amount" id="retryPayAmount"></div><p><strong>Next step:</strong> Open the payment page, scan the QR, pay the exact amount, enter your transaction details and send them to Aaradhya Mart on WhatsApp.</p><button type="button" class="retry-pay-submit" id="retryPayWhatsApp">I HAVE PAID — CONTINUE TO PAYMENT PAGE</button><p class="retry-pay-foot">Payment will remain pending until Aaradhya Mart verifies the actual UPI credit. Do not pay again if you have already made a successful payment.</p></section>`;
         document.body.appendChild(overlay);
         overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("is-visible"); });
         overlay.querySelector("#closeRetryPayment").addEventListener("click", () => overlay.classList.remove("is-visible"));
       }
       overlay.querySelector("#retryPayAmount").textContent = "₹" + amount.toLocaleString("en-IN");
       overlay.querySelector("#retryPayWhatsApp").onclick = () => {
-        const payer = overlay.querySelector("#retryPayerName").value.trim();
-        if (payer.length < 2) { alert("Please enter the name shown in your UPI app."); return; }
-        const message = ["*AARADHYA MART — RETRY PAYMENT*", "Order ID: " + orderId, "Order total: ₹" + total.toLocaleString("en-IN"), "Retry payment amount: ₹" + amount.toLocaleString("en-IN"), "Payment mode: " + (record.paymentMode || "UPI"), "Payer name: " + payer, "My previous payment was rejected. I have made the payment again. I am attaching the new payment screenshot. Please verify the UPI credit."].join("\n");
-        window.open("https://wa.me/918931911428?text=" + encodeURIComponent(message), "_blank", "noopener");
-        overlay.classList.remove("is-visible");
+        const retryOrder = {
+          orderId: orderId,
+          total: total,
+          subtotal: Number(record.subtotalAmount || record.totalAmount || total),
+          discount: Number(record.discountAmount || 0),
+          paymentAmount: amount,
+          remainingAmount: Math.max(0, total - amount),
+          paymentMode: record.paymentMode || "Online",
+          customerName: record.customerName || ""
+        };
+        try { sessionStorage.setItem("am_retry_payment_order", JSON.stringify(retryOrder)); }
+        catch (err) { alert("Unable to prepare retry payment. Please allow session storage and try again."); return; }
+        window.location.href = "payment.html?retry=1";
       };
       overlay.classList.add("is-visible");
     }
