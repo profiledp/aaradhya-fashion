@@ -509,8 +509,7 @@
     document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (pendingPaymentOrder?.orderId) {
-        // Reopen the same saved order; never create a second Firestore order on review.
-        window.location.replace("payment.html");
+        window.location.href = "payment.html";
         return;
       }
       if (submitInProgress) return;
@@ -616,13 +615,18 @@
         // This path runs only for a new checkout. A saved pending order is routed back to payment below,
         // because the current production Firestore rules correctly reserve order updates for admins.
         const savedOrderRef = await addDoc(collection(db, "orders"), orderDoc);
-        // Public tracking record contains no customer PII or item/amount/address details.
+        // Public tracking record contains no customer PII, address or full item details.
+        // Only non-sensitive order/payment totals are exposed for the customer's tracking page.
         await setDoc(doc(db, "orderTracking", orderId), {
           orderId,
           status: "Pending",
           orderDate: dateStr,
           statusHistory: { Pending: dateStr },
           paymentStatus: "Awaiting UPI",
+          totalAmount: liveTotal,
+          paymentAmount: advanceAmount,
+          remainingAmount,
+          paymentMode,
           // Keep only the product identifiers/names needed for the delivered-order review prompt.
           reviewProducts: orderDoc.items.map(item => ({
             productId: String(item.productId || item.id || ""),
@@ -652,9 +656,8 @@
           orderDate: dateStr
         };
         sessionStorage.setItem("am_payment_order", JSON.stringify(paymentPayload));
-        // Keep cart until the customer starts the WhatsApp hand-off on payment.html.
-        // Replace this history entry to reduce accidental resubmission via the browser Back button.
-        window.location.replace("payment.html");
+        // Keep cart until the customer confirms the WhatsApp hand-off on payment.html.
+        window.location.href = "payment.html";
         return;
       } catch (err) {
         showToast(err?.message || "Order request failed. Please try again.", "error");
