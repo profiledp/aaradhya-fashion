@@ -242,14 +242,19 @@
       const status = String(record.paymentStatus || "Awaiting UPI").toLowerCase();
       const verified = status === "verified";
       const rejected = status === "rejected";
-      const paid = verified ? Math.min(total, advance) : 0;
-      const due = rejected ? total : Math.max(0, total - paid);
+      const orderStatus = String(record.status || "").trim().toLowerCase();
+      const isDelivered = orderStatus === "delivered";
+      const isCod = String(record.paymentMode || "").trim().toLowerCase() !== "online";
+      const paid = isDelivered && isCod && verified ? total : (verified ? Math.min(total, advance) : 0);
+      const displayBalance = isDelivered ? 0 : (verified ? balance : (rejected ? total : balance));
       const progress = total > 0 ? Math.round((paid / total) * 100) : 0;
-      const badgeClass = verified ? "is-paid" : rejected ? "is-rejected" : "";
-      const badge = verified ? "✓ Payment Verified" : rejected ? "✕ Payment Rejected" : "◷ Awaiting Verification";
+      const badgeClass = (verified || (isDelivered && isCod)) ? "is-paid" : rejected ? "is-rejected" : "";
+      const badge = isDelivered && isCod && verified ? "✓ Paid in Full" : verified ? "✓ Payment Verified" : rejected ? "✕ Payment Rejected" : "◷ Awaiting Verification";
       const payNowLabel = record.paymentMode === "Online" ? "100% payable online" : "20% advance (COD)";
-      let note = verified
-        ? (balance > 0 ? `Advance payment verified. Please pay ₹${balance.toLocaleString("en-IN")} on delivery.` : "Your order is fully paid. No payment is due on delivery.")
+      let note = isDelivered && isCod && verified
+        ? "Order delivered. Full payment is marked as collected; no balance is due."
+        : verified
+          ? (balance > 0 ? `Advance payment verified. Please pay ₹${balance.toLocaleString("en-IN")} on delivery.` : "Your order is fully paid. No payment is due on delivery.")
         : rejected
           ? "Your previous payment was rejected. Please make the payment again and send the new payment screenshot for verification."
           : `Your ${payNowLabel} of ₹${advance.toLocaleString("en-IN")} is awaiting verification. It will count as paid only after Aaradhya Mart confirms the UPI credit.`;
@@ -259,10 +264,10 @@
           <div class="track-payment-stat"><span>Order Total</span><strong>₹${total.toLocaleString("en-IN")}</strong></div>
           <div class="track-payment-stat paid"><span>Verified Paid</span><strong>₹${paid.toLocaleString("en-IN")}</strong></div>
           <div class="track-payment-stat"><span>Advance / Online Amount</span><strong>₹${advance.toLocaleString("en-IN")}</strong></div>
-          <div class="track-payment-stat due"><span>${verified ? "Remaining on Delivery" : "Expected Balance on Delivery"}</span><strong>₹${(verified ? balance : (rejected ? total : balance)).toLocaleString("en-IN")}</strong></div>
+          <div class="track-payment-stat due"><span>${isDelivered ? "Remaining on Delivery" : (verified ? "Remaining on Delivery" : "Expected Balance on Delivery")}</span><strong>₹${displayBalance.toLocaleString("en-IN")}</strong></div>
         </div>
         <div class="track-payment-progress" role="progressbar" aria-label="Verified payment progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div>
-        <div class="track-payment-caption"><span>Verified: ${progress}%</span><span>${verified ? "Payment confirmed" : "Verification pending"}</span></div>
+        <div class="track-payment-caption"><span>${isDelivered && isCod && verified ? "Paid: 100%" : "Verified: " + progress + "%"}</span><span>${isDelivered && isCod && verified ? "Full payment collected" : (verified ? "Payment confirmed" : "Verification pending")}</span></div>
         <p class="track-payment-note">${safeText(note)}</p>
         ${rejected ? `<button type="button" class="retry-pay-btn" id="openRetryPayment">↻ Pay Again</button>` : ""}
       </section>`;
@@ -323,6 +328,32 @@
         <div style="display:grid;gap:8px;">${record.reviewProducts.map((p,i)=>`<button type="button" data-review-index="${i}" style="padding:10px 12px;border:1px solid #10243b;border-radius:7px;background:#10243b;color:#fff;font-weight:700;text-align:left;cursor:pointer;">Write review — ${safeText(p.productName || "Product")}</button>`).join("")}</div>
       </div>`;
     }
+    function openDeliveryBalanceModal(record, orderId) {
+      const total = Math.max(0, Number(record.totalAmount || 0));
+      const advance = Math.max(0, Number(record.paymentAmount || 0));
+      const amount = Math.max(0, Number(record.remainingAmount ?? (total - advance)));
+      if (!amount) return;
+      let overlay = document.getElementById("deliveryBalanceOverlay");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "deliveryBalanceOverlay";
+        overlay.className = "retry-pay-overlay";
+        overlay.innerHTML = `<section class="retry-pay-modal" role="dialog" aria-modal="true" aria-labelledby="deliveryBalanceTitle"><button type="button" class="retry-pay-close" id="closeDeliveryBalance" aria-label="Close">×</button><div style="font-size:34px">🚚</div><h3 id="deliveryBalanceTitle">Your Parcel Is Out for Delivery!</h3><p>Your parcel is on its way. Please pay the remaining COD balance using the UPI QR below.</p><div class="retry-pay-amount" id="deliveryBalanceAmount"></div><img class="retry-pay-qr" src="assets/upi-qr.png" alt="Aaradhya Mart UPI QR Code"><p><strong>1.</strong> Scan QR and pay the exact balance.<br><strong>2.</strong> Enter payer name below.<br><strong>3.</strong> Send your payment screenshot on WhatsApp.</p><input id="deliveryBalancePayer" type="text" maxlength="80" placeholder="Name shown in your UPI app"><button type="button" class="retry-pay-submit" id="deliveryBalanceWhatsApp">I HAVE PAID — SEND DETAILS</button><p class="retry-pay-foot">Your balance will be marked paid only after Aaradhya Mart confirms the payment.</p></section>`;
+        document.body.appendChild(overlay);
+        overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("is-visible"); });
+        overlay.querySelector("#closeDeliveryBalance").addEventListener("click", () => overlay.classList.remove("is-visible"));
+      }
+      overlay.querySelector("#deliveryBalanceAmount").textContent = "₹" + amount.toLocaleString("en-IN");
+      overlay.querySelector("#deliveryBalanceWhatsApp").onclick = () => {
+        const payer = overlay.querySelector("#deliveryBalancePayer").value.trim();
+        if (payer.length < 2) { alert("Please enter the name shown in your UPI app."); return; }
+        const message = ["*AARADHYA MART — COD BALANCE PAYMENT*", "Order ID: " + orderId, "Order total: ₹" + total.toLocaleString("en-IN"), "Verified advance: ₹" + advance.toLocaleString("en-IN"), "Balance paid now: ₹" + amount.toLocaleString("en-IN"), "Payer name: " + payer, "My parcel is out for delivery. I have paid the remaining balance and am attaching the payment screenshot. Please verify."].join("\n");
+        window.open("https://wa.me/918931911428?text=" + encodeURIComponent(message), "_blank", "noopener");
+        overlay.classList.remove("is-visible");
+      };
+      overlay.classList.add("is-visible");
+    }
+
     async function trackOrder() {
       const orderId = normalizeOrderId(document.getElementById("trackOrderId").value);
       errorMsg.style.display = "none"; resultsDiv.innerHTML = "";
@@ -338,6 +369,14 @@
           if (retryBtn) retryBtn.addEventListener("click", () => openRetryPaymentModal(record, orderId));
           // Show the retry instructions immediately when the rejected order is looked up.
           openRetryPaymentModal(record, orderId);
+        }
+        const currentStatus = String(record.status || "").trim().toLowerCase();
+        const isCodOrder = String(record.paymentMode || "").trim().toLowerCase() !== "online";
+        const isAdvanceVerified = String(record.paymentStatus || "").trim().toLowerCase() === "verified";
+        const totalAmount = Math.max(0, Number(record.totalAmount || 0));
+        const advanceAmount = Math.max(0, Number(record.paymentAmount || 0));
+        if (currentStatus === "out for delivery" && isCodOrder && isAdvanceVerified && totalAmount > advanceAmount) {
+          openDeliveryBalanceModal(record, orderId);
         }
         resultsDiv.querySelectorAll("[data-review-index]").forEach(btn => btn.addEventListener("click", () => {
           const product = record.reviewProducts[Number(btn.dataset.reviewIndex)];
