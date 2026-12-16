@@ -375,7 +375,24 @@
         document.getElementById("couponsList").innerHTML = couponsHtml;
       }
 
-      if (!productId) {
+      if (pendingPaymentOrder?.orderId) {
+        // Rebuild the review screen from the saved order; do not require a non-empty cart.
+        const savedProducts = Array.isArray(pendingPaymentOrder.products) ? pendingPaymentOrder.products : [];
+        orderProducts = savedProducts.map(p => ({
+          ...p,
+          selectedSize: p.selectedSize || p.size || "N/A",
+          selectedColor: p.selectedColor || p.color || "Standard",
+          selectedQty: Number(p.selectedQty ?? p.qty ?? 1),
+          finalItemPrice: Number(p.finalItemPrice ?? p.price ?? 0)
+        }));
+        currentSubtotal = Number(pendingPaymentOrder.subtotal || 0);
+        currentDiscount = Number(pendingPaymentOrder.discount || 0);
+        finalTotal = Number(pendingPaymentOrder.total || Math.max(0, currentSubtotal - currentDiscount));
+        document.getElementById("productSummary").innerHTML = savedProducts.map(p =>
+          `<div class="product-item-row"><img src="${String(p.image || '').split(',')[0]}" alt="${p.name || 'Product'}"><div class="product-item-info"><h4>${p.name || 'Product'}</h4><p>Size: ${p.selectedSize || p.size || 'N/A'} | Colour: ${p.selectedColor || p.color || 'Standard'} | Qty: ${Number(p.selectedQty ?? p.qty ?? 1)}</p></div><div class="product-item-price">₹${Number(p.finalItemPrice ?? p.price ?? 0) * Number(p.selectedQty ?? p.qty ?? 1)}</div></div>`
+        ).join("") || `<p>Order ${pendingPaymentOrder.orderId} is saved. Continue to its payment page.</p>`;
+        updateTotals();
+      } else if (!productId) {
         isCartOrder = true; const cart = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]");
         if (cart.length === 0) { showToast("Cart empty!", "error"); setTimeout(() => window.location.href = "index.html", 1500); return; }
         document.getElementById("productSummary").innerHTML = cart.map(item => {
