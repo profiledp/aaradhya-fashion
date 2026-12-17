@@ -308,6 +308,7 @@
       <button class="main-tab-btn" onclick="switchMainTab('dashboard', this)">📊 Dashboard</button>
       <button class="main-tab-btn active" onclick="switchMainTab('products', this)">🛍️ Products</button>
       <button class="main-tab-btn" onclick="switchMainTab('orders', this)">📦 Orders</button>
+      <button class="main-tab-btn" onclick="switchMainTab('order-edit', this)">✏️ Order Edit &amp; Bill</button>
       <button class="main-tab-btn" onclick="switchMainTab('coupons', this)">🎟️ Coupons</button>
       <button class="main-tab-btn" onclick="switchMainTab('reviews', this)">⭐ Reviews</button>
       <button class="main-tab-btn" onclick="switchMainTab('settings', this)">⚙️ Settings</button>
@@ -446,6 +447,39 @@
       <div class="admin-panel"><h2>All Orders (Live)</h2><div id="ordersList"></div></div>
     </div>
 
+    <!-- Separate Order Edit & Bill workspace -->
+    <div id="tab-order-edit" class="tab-content">
+      <div class="admin-panel">
+        <h2>✏️ Order Edit &amp; Bill</h2>
+        <p style="color:#64748b;font-size:13px;">Order ID डालकर order खोजें। बदलाव Save करने के बाद updated bill print करें।</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="oeOrderId" placeholder="Enter Order ID (e.g. AM-2026-...)" style="flex:1;min-width:220px;padding:12px;border:1px solid #cbd5e1;border-radius:8px;">
+          <button class="btn btn-primary" id="oeSearchBtn" onclick="searchEditableOrder()">Search Order</button>
+        </div>
+        <div id="oeMessage" style="margin-top:12px;font-size:13px;"></div>
+      </div>
+      <div class="admin-panel" id="oeEditorPanel" style="display:none;">
+        <form id="oeForm">
+          <input type="hidden" id="oeDocId">
+          <div class="grid-form">
+            <div class="form-field"><label>Customer Name</label><input id="oeName" required></div>
+            <div class="form-field"><label>Phone</label><input id="oePhone" required></div>
+            <div class="form-field full"><label>Address</label><textarea id="oeAddress" required></textarea></div>
+            <div class="form-field"><label>Payment Mode</label><select id="oePaymentMode"><option value="COD">COD</option><option value="Online">Online</option></select></div>
+            <div class="form-field"><label>Discount (₹)</label><input id="oeDiscount" type="number" min="0" step="1" value="0"></div>
+          </div>
+          <h3>Order Items</h3>
+          <div id="oeItems"></div>
+          <button type="button" class="btn" style="background:#e2e8f0;color:#172337;" onclick="addOrderEditItem()">+ Add Product</button>
+          <div id="oeTotals" style="margin:16px 0;padding:14px;background:#f8fafc;border-radius:8px;"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="oeSaveBtn">Save Changes</button>
+            <button type="button" class="btn" style="background:#0f766e;" onclick="printEditedBill()">🖨️ Print Bill</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- 3. COUPONS -->
     <div id="tab-coupons" class="tab-content">
       <div class="admin-panel">
@@ -575,7 +609,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, getDocs, doc, getDoc, setDoc, addDoc, deleteDoc, updateDoc, increment, query, orderBy, runTransaction, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, getDoc, setDoc, addDoc, deleteDoc, updateDoc, increment, query, where, orderBy, runTransaction, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
     const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
@@ -636,6 +670,7 @@
       if(tabName === 'dashboard') loadDashboard();
       else if(tabName === 'products') loadProducts();
       else if(tabName === 'orders') loadOrders();
+      else if(tabName === 'order-edit') { document.getElementById('oeOrderId').focus(); }
       else if(tabName === 'coupons') loadCoupons();
       else if(tabName === 'reviews') loadReviews();
       else if(tabName === 'settings') { loadSettings(); loadHomeBannerList(); }
@@ -1448,6 +1483,117 @@
       } finally { sel.disabled = false; }
     };
 
+
+    // Order editor: order lookup, safe item/stock reconciliation and printable bill.
+    let editableOrderCache = null;
+    const oeMoney = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+    window.searchEditableOrder = async function() {
+      const orderId = document.getElementById('oeOrderId').value.trim();
+      const msg = document.getElementById('oeMessage');
+      const btn = document.getElementById('oeSearchBtn');
+      if (!orderId) { msg.textContent = 'Please enter Order ID.'; return; }
+      btn.disabled = true; msg.textContent = 'Searching...';
+      try {
+        let snap = await getDoc(doc(db, 'orders', orderId));
+        if (!snap.exists()) {
+          const q = query(collection(db, 'orders'), where('orderId', '==', orderId));
+          const found = await getDocs(q);
+          if (found.empty) throw new Error('Order not found. Check Order ID.');
+          snap = found.docs[0];
+        }
+        editableOrderCache = { id: snap.id, data: snap.data() };
+        const o = editableOrderCache.data;
+        document.getElementById('oeDocId').value = snap.id;
+        document.getElementById('oeName').value = o.customerName || '';
+        document.getElementById('oePhone').value = o.customerPhone || '';
+        document.getElementById('oeAddress').value = o.address || '';
+        document.getElementById('oePaymentMode').value = o.paymentMode || 'COD';
+        document.getElementById('oeDiscount').value = Number(o.discountApplied || 0);
+        document.getElementById('oeItems').innerHTML = '';
+        (o.items || []).forEach(addOrderEditItem);
+        if (!(o.items || []).length) addOrderEditItem();
+        document.getElementById('oeEditorPanel').style.display = 'block';
+        msg.textContent = `Loaded ${o.orderId || orderId} · Status: ${o.status || 'Pending'}`;
+        renderOrderEditTotals();
+      } catch (e) { editableOrderCache = null; document.getElementById('oeEditorPanel').style.display = 'none'; msg.textContent = e.message || 'Could not load order.'; }
+      finally { btn.disabled = false; }
+    };
+    window.addOrderEditItem = function(item = {}) {
+      const row = document.createElement('div'); row.className = 'oe-item-row';
+      row.style.cssText = 'display:grid;grid-template-columns:1.5fr .9fr .7fr .8fr .8fr .9fr auto;gap:7px;margin:8px 0;align-items:center;';
+      const fields = [
+        ['name', item.name || '', 'Product name','text'], ['productId', item.productId || item.id || item.productID || '', 'Product ID','text'], ['qty', item.qty ?? item.quantity ?? 1, 'Qty','number'],
+        ['size', item.size || '', 'Size','text'], ['color', item.color || '', 'Colour','text'],
+        ['price', item.price ?? 0, 'Price ₹','number']
+      ];
+      fields.forEach(([key,val,placeholder,type]) => { const input=document.createElement('input'); input.dataset.field=key; input.type=type; input.placeholder=placeholder; input.value=val; if(key==='qty'){input.min='1';input.step='1';} if(key==='price'){input.min='0';input.step='0.01';} input.required=true; input.style.cssText='min-width:0;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;'; input.addEventListener('input',renderOrderEditTotals); row.appendChild(input); });
+      const del=document.createElement('button'); del.type='button'; del.textContent='✕'; del.className='btn btn-danger'; del.style.padding='8px'; del.onclick=()=>{row.remove();renderOrderEditTotals();}; row.appendChild(del);
+      document.getElementById('oeItems').appendChild(row); renderOrderEditTotals();
+    };
+    function collectOrderEditItems() {
+      return [...document.querySelectorAll('#oeItems .oe-item-row')].map(row=>{
+        const v=key=>row.querySelector(`[data-field="${key}"]`).value;
+        const qty=Number(v('qty')), price=Number(v('price'));
+        if(!v('name').trim() || !Number.isInteger(qty) || qty<1 || !Number.isFinite(price) || price<0) throw new Error('Check product name, quantity and price.');
+        const productId=v('productId').trim();
+        if(!productId) throw new Error(`Product ID missing for ${v('name')}. Stock-safe editing requires a valid product ID.`);
+        return { id:productId, productId, name:v('name').trim(), qty, size:v('size').trim() || 'N/A', color:v('color').trim() || 'Standard', price };
+      });
+    }
+    function renderOrderEditTotals() {
+      const rows=[...document.querySelectorAll('#oeItems .oe-item-row')];
+      let subtotal=0; rows.forEach(r=>{const q=Number(r.querySelector('[data-field="qty"]').value)||0,p=Number(r.querySelector('[data-field="price"]').value)||0;subtotal+=q*p;});
+      const discount=Math.max(0,Number(document.getElementById('oeDiscount')?.value)||0), total=Math.max(0,subtotal-discount), advance=Math.round(total*.2);
+      const el=document.getElementById('oeTotals'); if(el) el.innerHTML=`Subtotal: <b>${oeMoney(subtotal)}</b> &nbsp; Discount: <b>${oeMoney(discount)}</b><br><strong>Total: ${oeMoney(total)}</strong><br>20% Advance: ${oeMoney(advance)} · Remaining 80%: ${oeMoney(total-advance)}<br>Full Payment: ${oeMoney(total)} · Balance: ${oeMoney(0)}`;
+    }
+    document.getElementById('oeDiscount').addEventListener('input',renderOrderEditTotals);
+    document.getElementById('oeForm').addEventListener('submit', async e=>{
+      e.preventDefault(); if(!editableOrderCache) return;
+      const btn=document.getElementById('oeSaveBtn'); btn.disabled=true;
+      try {
+        const items=collectOrderEditItems(); if(!items.length) throw new Error('At least one product is required.');
+        const subtotal=items.reduce((s,i)=>s+i.qty*i.price,0), discount=Math.max(0,Number(document.getElementById('oeDiscount').value)||0);
+        if(discount>subtotal) throw new Error('Discount cannot exceed subtotal.');
+        const total=subtotal-discount, orderRef=doc(db,'orders',editableOrderCache.id), orderId=editableOrderCache.data.orderId;
+        const trackingRef=doc(db,'orderTracking',String(orderId||''));
+        await runTransaction(db,async tx=>{
+          const os=await tx.get(orderRef); if(!os.exists()) throw new Error('Order no longer exists.');
+          const old=os.data();
+          if(old.status==='Cancelled') throw new Error('Cancelled order cannot be edited.');
+          const oldItems=Array.isArray(old.items)?old.items:[];
+          const stockWasDeducted=old.stockDeducted===true;
+          const qtyMap=arr=>{const m=new Map();arr.forEach(i=>{const id=String(i.productId||i.id||i.productID||''); if(!id) throw new Error('Product ID missing.');m.set(id,(m.get(id)||0)+Number(i.qty??i.quantity));});return m;};
+          const oldMap=qtyMap(oldItems), newMap=qtyMap(items), ids=new Set([...oldMap.keys(),...newMap.keys()]);
+          const stockDocs=[];
+          if(stockWasDeducted){
+            for(const id of ids){const ref=doc(db,'products',id), ps=await tx.get(ref);if(!ps.exists()) throw new Error(`Product not found: ${id}`);stockDocs.push({id,ref,data:ps.data(),delta:(oldMap.get(id)||0)-(newMap.get(id)||0)});}
+            for(const x of stockDocs){const next=Number(x.data.stock||0)+x.delta;if(next<0) throw new Error(`${x.data.name||x.id}: insufficient stock for the increased quantity.`);}
+          }
+          const ts=await tx.get(trackingRef);
+          stockDocs.forEach(x=>{if(x.delta)tx.update(x.ref,{stock:Number(x.data.stock||0)+x.delta});});
+          const update={customerName:document.getElementById('oeName').value.trim(),customerPhone:document.getElementById('oePhone').value.trim(),address:document.getElementById('oeAddress').value.trim(),items,subtotal,discountApplied:discount,totalAmount:total,paymentMode:document.getElementById('oePaymentMode').value,updatedAt:new Date().toISOString()};
+          // Do not overwrite verified payment records or mark a bill as paid.
+          const existingPaid=old.paymentStatus==='Verified'?Number(old.paymentAmount||0):0;
+          update.remainingAmount=Math.max(0,total-existingPaid);
+          tx.update(orderRef,update);
+          if(ts.exists()) tx.update(trackingRef,{reviewProducts:items.map(i=>({productId:i.productId,productName:i.name})),updatedAt:new Date().toISOString()});
+        });
+        const fresh=await getDoc(orderRef); editableOrderCache={id:editableOrderCache.id,data:fresh.data()};
+        document.getElementById('oeMessage').textContent='Order updated successfully. Stock adjusted safely where applicable.';
+        showToast('Order changes saved.'); await loadOrders(); renderOrderEditTotals();
+      } catch(err){console.error('Order edit failed',err);document.getElementById('oeMessage').textContent=err.message||'Could not save order.';showToast(err.message||'Order update failed.','error');}
+      finally{btn.disabled=false;}
+    });
+    window.printEditedBill = function(){
+      if(!editableOrderCache) return;
+      const o=editableOrderCache.data, items=collectOrderEditItems();
+      const subtotal=items.reduce((s,i)=>s+i.qty*i.price,0), discount=Math.max(0,Number(document.getElementById('oeDiscount').value)||0), total=Math.max(0,subtotal-discount);
+      const paid=o.paymentStatus==='Verified'?Number(o.paymentAmount||0):0, advance=Math.round(total*.2);
+      const w=window.open('','_blank','width=720,height=850'); if(!w){showToast('Allow pop-ups to print the bill.','error');return;}
+      const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      w.document.write(`<!doctype html><html><head><title>Aaradhya Mart Bill</title><style>body{font:14px Arial;padding:24px;color:#172337;max-width:700px;margin:auto}h2{text-align:center;margin-bottom:4px}.muted{text-align:center;color:#64748b}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left}td:last-child,th:last-child{text-align:right}.totals{margin-left:auto;width:280px;line-height:1.9}.grand{font-size:18px;font-weight:bold;border-top:2px solid #172337;padding-top:8px}@media print{button{display:none}}</style></head><body><h2>AARADHYA MART</h2><div class="muted">Bongariya Bazar, Azamgarh</div><hr><p><b>Order ID:</b> ${esc(o.orderId)}<br><b>Date:</b> ${esc(o.orderDate)}<br><b>Customer:</b> ${esc(document.getElementById('oeName').value)}<br><b>Phone:</b> ${esc(document.getElementById('oePhone').value)}<br><b>Address:</b> ${esc(document.getElementById('oeAddress').value)}</p><table><thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Amount</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.name)}<br><small>Size: ${esc(i.size)} · Colour: ${esc(i.color)}</small></td><td>${i.qty}</td><td>${oeMoney(i.price)}</td><td>${oeMoney(i.qty*i.price)}</td></tr>`).join('')}</tbody></table><div class="totals">Subtotal: ${oeMoney(subtotal)}<br>Discount: -${oeMoney(discount)}<div class="grand">Total: ${oeMoney(total)}</div><br>20% Advance Due: ${oeMoney(advance)}<br>Remaining 80%: ${oeMoney(total-advance)}<br>Full Payment Option: ${oeMoney(total)}<br>Verified Paid: ${oeMoney(paid)}<br>Balance Due: ${oeMoney(Math.max(0,total-paid))}<br>Payment Status: ${esc(o.paymentStatus||'Not verified')}</div><p class="muted">Bill generation does not confirm receipt of payment.</p><script>window.onload=()=>window.print();</script></body></html>`);
+      w.document.close();
+    };
 
     window.openReceipt = async function(orderDocId) {
       try {
