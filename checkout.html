@@ -22,6 +22,15 @@
     .product-item-info h4 { margin: 0 0 3px; font-size: 14px; color: var(--navy); }
     .product-item-info p { margin: 0; font-size: 12px; color: var(--muted); }
     .product-item-price { font-weight: bold; font-size: 14px; color: var(--navy); }
+    .draft-item-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+    .draft-item-controls input{width:74px;padding:6px;border:1px solid var(--line);border-radius:6px;font-size:12px}
+    .draft-item-controls button{border:1px solid #cbd5e1;background:#fff;color:var(--navy);padding:7px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer}
+    .draft-item-controls .remove-draft-item{color:#b91c1c;border-color:#fecaca}
+    .draft-choice-overlay{position:fixed;inset:0;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;padding:18px;z-index:9999}
+    .draft-choice-overlay.show{display:flex}.draft-choice-card{max-width:420px;width:100%;background:#fff;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+    .draft-choice-card h3{margin:0 0 8px;color:var(--navy)}.draft-choice-card p{color:#64748b;font-size:13px;line-height:1.5}
+    .draft-choice-card button{width:100%;padding:12px;border-radius:8px;border:0;font-weight:800;margin-top:9px;cursor:pointer}
+    #continueDraftBtn{background:var(--navy);color:#fff}#newDraftBtn{background:#f1f5f9;color:var(--navy)}
 
     .form-group { margin-bottom: 15px; } .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 6px; }
     .form-group input, textarea { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 6px; outline: none; box-sizing: border-box; }
@@ -136,7 +145,7 @@
         <span>Estimated Delivery by: <span id="estDeliveryDate" style="color: #0c4a6e;"></span></span>
       </div>
 
-      <div class="advance-notice">⚠️ Note: Order Confirm karne ke liye <strong>20% Advance</strong> dena hoga.</div>
+      <div class="advance-notice">⚠️ Note: COD order ke liye <strong>20% Advance</strong> dena hoga. Checkout draft 30 minutes tak valid rahega.</div>
 
       <form id="checkoutForm">
         <div class="form-group"><label>Full Name *</label><input type="text" id="custName" required></div>
@@ -195,10 +204,19 @@
           <h3 style="margin:10px 0 0; color:var(--navy);">Total Payable: ₹<span id="finalTotalTxt">0</span></h3>
         </div>
 
-        <button type="submit" class="place-order-btn">CONFIRM ON WHATSAPP ↗</button>
+        <button type="submit" class="place-order-btn">CONTINUE TO PAYMENT ↗</button>
       </form>
     </div>
   </main>
+
+  <div class="draft-choice-overlay" id="draftChoiceOverlay" role="dialog" aria-modal="true" aria-labelledby="draftChoiceTitle">
+    <div class="draft-choice-card">
+      <h3 id="draftChoiceTitle">Continue your checkout?</h3>
+      <p>A saved checkout draft is available for a limited time. You can edit the current items and delivery details, or start a fresh order.</p>
+      <button type="button" id="continueDraftBtn">EDIT THIS ORDER</button>
+      <button type="button" id="newDraftBtn">START A NEW ORDER</button>
+    </div>
+  </div>
 
   <div class="slip-modal-overlay" id="orderSlipModal">
     <div class="slip-box" id="printableSlip">
@@ -284,18 +302,18 @@
       }, 3500);
     }
 
-    // Keep unverified orders in a separate local queue. My Orders only shows
-    // orders after orderTracking confirms paymentStatus as Verified/Paid.
-    function saveOrderAsPendingPayment(orderDoc) {
-      const key = "am_pending_payment_orders_v1";
-      let pending = [];
-      try { pending = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { pending = []; }
-      if (!Array.isArray(pending)) pending = [];
-      const localOrder = { ...orderDoc, paymentStatus: "Awaiting UPI", localSavedAt: new Date().toISOString(), pendingPaymentOnly: true };
-      const index = pending.findIndex(o => o && o.orderId === orderDoc.orderId);
-      if (index >= 0) pending[index] = localOrder;
-      else pending.unshift(localOrder);
-      localStorage.setItem(key, JSON.stringify(pending));
+    // My Orders history is stored locally in this browser to reduce Firestore usage.
+    function saveOrderToLocal(orderDoc) {
+      const key = "aaradhyaMyOrders";
+      let myOrders = [];
+      try { myOrders = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { myOrders = []; }
+      if (!Array.isArray(myOrders)) myOrders = [];
+      const orderId = orderDoc.orderId;
+      const existingIndex = myOrders.findIndex(o => (typeof o === "string" ? o : o?.orderId) === orderId);
+      const localOrder = { ...orderDoc, localSavedAt: new Date().toISOString(), localOnlyHistory: true };
+      if (existingIndex >= 0) myOrders[existingIndex] = localOrder;
+      else myOrders.unshift(localOrder);
+      localStorage.setItem(key, JSON.stringify(myOrders));
     }
 
     // Restore a saved payment order ONLY when the customer explicitly clicks
@@ -360,17 +378,20 @@
     const checkoutForm = document.getElementById("checkoutForm");
     function applyPendingOrderReviewMode() {
       if (!pendingPaymentOrder?.orderId || !checkoutForm) return;
-      checkoutForm.querySelectorAll('input, select, textarea, button').forEach(el => {
-        if (el.type === "submit") return;
-        if (el.matches('input[type="text"], input[type="tel"]')) el.readOnly = true;
-        else el.disabled = true;
-      });
       const submit = checkoutForm.querySelector('button[type="submit"]');
-      if (submit) submit.textContent = "CONTINUE TO PAYMENT";
+      if (submit) submit.textContent = "SAVE CHANGES & REVIEW PAYMENT";
     }
     checkoutForm?.addEventListener("input", saveCheckoutDraft);
     checkoutForm?.addEventListener("change", saveCheckoutDraft);
-    window.addEventListener("pageshow", applyPendingOrderReviewMode);
+
+    function renderEditableProducts(imageTag) {
+      const host=document.getElementById("productSummary");
+      host.innerHTML=orderProducts.map((p,i)=>`<div class="product-item-row" data-draft-index="${i}">${imageTag(p.image,p.name)}<div class="product-item-info"><h4>${String(p.name||"Product").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}</h4><div class="draft-item-controls"><label>Size <input data-field="size" value="${String(p.selectedSize||"N/A").replace(/"/g,"&quot;")}" maxlength="30"></label><label>Color <input data-field="color" value="${String(p.selectedColor||"Standard").replace(/"/g,"&quot;")}" maxlength="40"></label><label>Qty <input data-field="qty" type="number" min="1" max="20" value="${Number(p.selectedQty||1)}"></label><button type="button" class="remove-draft-item" data-remove="${i}">Remove</button></div></div><div class="product-item-price">₹${Number(p.finalItemPrice||p.price||0)*Number(p.selectedQty||1)}</div></div>`).join("") || `<p>Your cart is empty. <a href="index.html">Continue shopping</a>.</p>`;
+      const recalc=()=>{currentSubtotal=orderProducts.reduce((sum,item)=>sum+(Number(item.finalItemPrice ?? item.price ?? 0)*Number(item.selectedQty||1)),0);host.querySelectorAll("[data-draft-index]").forEach(row=>{const item=orderProducts[Number(row.dataset.draftIndex)];const price=row.querySelector(".product-item-price");if(price&&item)price.textContent="₹"+(Number(item.finalItemPrice ?? item.price ?? 0)*Number(item.selectedQty||1));});updateTotals();};
+      host.querySelectorAll("[data-field]").forEach(el=>el.addEventListener("change",()=>{const row=el.closest("[data-draft-index]");const item=orderProducts[Number(row.dataset.draftIndex)];if(el.dataset.field==="qty")item.selectedQty=Math.max(1,Math.min(20,Number(el.value)||1));if(el.dataset.field==="size"){item.selectedSize=el.value.trim()||"N/A";item.finalItemPrice=calculateUnitPrice({...item,price:Number(item.basePrice ?? item.price)},item.selectedSize);}if(el.dataset.field==="color")item.selectedColor=el.value.trim()||"Standard";recalc();}));
+      host.querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{orderProducts.splice(Number(btn.dataset.remove),1);renderEditableProducts(imageTag);recalc();}));
+      recalc();
+    }
 
     document.addEventListener("DOMContentLoaded", async () => {
       try {
@@ -378,11 +399,30 @@
       if (isPaymentReview) restoreCheckoutDraft();
       else restoreCustomerProfile();
       if (pendingPaymentOrder?.orderId) {
-        const notice = document.createElement("p");
-        notice.className = "checkout-review-notice";
-        notice.textContent = "This order is already saved. Its details are shown for review. To change an already-saved order, please contact Aaradhya Mart on WhatsApp; this page will not create a duplicate order.";
-        checkoutForm?.parentNode?.insertBefore(notice, checkoutForm);
-        applyPendingOrderReviewMode();
+        if (Number(pendingPaymentOrder.expiresAt || 0) && Date.now() > Number(pendingPaymentOrder.expiresAt)) {
+          sessionStorage.removeItem("am_payment_order");
+          sessionStorage.removeItem("am_checkout_draft");
+          pendingPaymentOrder = null;
+          showToast("Your 30-minute checkout draft expired. Please start again.", "error");
+        } else {
+          if (pendingPaymentOrder.orderCreated === true) {
+            showToast("This order has already been submitted. Please contact Aaradhya Mart for changes.", "error");
+            checkoutForm?.querySelectorAll("input,select,textarea,button").forEach(el=>{if(el.type!=="submit")el.disabled=true;});
+          }
+          if (!restoredCheckoutDraft) {
+            const a = pendingPaymentOrder.addressDetails || {};
+            const fieldValues = {custName: pendingPaymentOrder.customerName, custPhone: pendingPaymentOrder.customerPhone, custAddress: a.address, custVillage: a.village, custLandmark: a.landmark, custCity: a.cityDistrict, custPincode: a.pincode};
+            Object.entries(fieldValues).forEach(([id,value]) => { const el=document.getElementById(id); if(el && value != null) el.value=String(value); });
+            const radio=document.querySelector(`input[name="payment"][value="${pendingPaymentOrder.paymentMode === "Online" ? "Online" : "COD"}"]`); if(radio) radio.checked=true;
+          }
+          const notice = document.createElement("p"); notice.className = "checkout-review-notice";
+          notice.textContent = "This is an editable checkout draft. Changes are not submitted until you press Continue to Payment and then Send Payment Details on WhatsApp.";
+          checkoutForm?.parentNode?.insertBefore(notice, checkoutForm);
+          applyPendingOrderReviewMode();
+          const overlay=document.getElementById("draftChoiceOverlay"); if(overlay) overlay.classList.add("show");
+          document.getElementById("continueDraftBtn")?.addEventListener("click",()=>overlay.classList.remove("show"));
+          document.getElementById("newDraftBtn")?.addEventListener("click",()=>{ sessionStorage.removeItem("am_payment_order"); sessionStorage.removeItem("am_checkout_draft"); localStorage.removeItem("aaradhyaMartCart"); window.location.href="index.html"; });
+        }
       }
       const estDate = new Date();
       estDate.setDate(estDate.getDate() + 2);
@@ -420,21 +460,11 @@
       }
 
       if (pendingPaymentOrder?.orderId) {
-        // Rebuild the review screen from the saved order; do not require a non-empty cart.
         const savedProducts = Array.isArray(pendingPaymentOrder.products) ? pendingPaymentOrder.products : [];
-        orderProducts = savedProducts.map(p => ({
-          ...p,
-          selectedSize: p.selectedSize || p.size || "N/A",
-          selectedColor: p.selectedColor || p.color || "Standard",
-          selectedQty: Number(p.selectedQty ?? p.qty ?? 1),
-          finalItemPrice: Number(p.finalItemPrice ?? p.price ?? 0)
-        }));
-        currentSubtotal = Number(pendingPaymentOrder.subtotal || 0);
+        orderProducts = savedProducts.map(p => ({...p, id:p.id || p.productId, selectedSize:p.selectedSize || p.size || "N/A", selectedColor:p.selectedColor || p.color || "Standard", selectedQty:Number(p.selectedQty ?? p.qty ?? 1), finalItemPrice:Number(p.finalItemPrice ?? p.price ?? 0)}));
         currentDiscount = Number(pendingPaymentOrder.discount || 0);
-        finalTotal = Number(pendingPaymentOrder.total || Math.max(0, currentSubtotal - currentDiscount));
-        document.getElementById("productSummary").innerHTML = savedProducts.map(p =>
-          `<div class="product-item-row">${productImageTag(p.image, p.name || 'Product')}<div class="product-item-info"><h4>${p.name || 'Product'}</h4><p>Size: ${p.selectedSize || p.size || 'N/A'} | Colour: ${p.selectedColor || p.color || 'Standard'} | Qty: ${Number(p.selectedQty ?? p.qty ?? 1)}</p></div><div class="product-item-price">₹${Number(p.finalItemPrice ?? p.price ?? 0) * Number(p.selectedQty ?? p.qty ?? 1)}</div></div>`
-        ).join("") || `<p>Order ${pendingPaymentOrder.orderId} is saved. Continue to its payment page.</p>`;
+        appliedCoupon = String(pendingPaymentOrder.coupon || "");
+        document.getElementById("couponCodeInput").value = appliedCoupon;
         updateTotals();
       } else if (!productId) {
         isCartOrder = true; const cart = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]");
@@ -454,6 +484,7 @@
         currentSubtotal = finalPrice;
         document.getElementById("productSummary").innerHTML = `<div class="product-item-row">${productImageTag(p.image, p.name)}<div class="product-item-info"><h4>${p.name}</h4><p>Size: ${size} | Colour: ${color} | Qty: 1</p></div><div class="product-item-price">₹${finalPrice}</div></div>`;
       }
+      renderEditableProducts(productImageTag);
       updateTotals();
       if (restoredCheckoutDraft?.appliedCoupon) {
         document.getElementById("couponCodeInput").value = restoredCheckoutDraft.appliedCoupon;
@@ -584,10 +615,7 @@
     let submitInProgress = false;
     document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (isPaymentReview && pendingPaymentOrder?.orderId) {
-        window.location.href = "payment.html";
-        return;
-      }
+      if (pendingPaymentOrder?.orderCreated === true) { showToast("This order is already submitted and cannot be edited here. Please contact Aaradhya Mart.", "error"); return; }
       if (submitInProgress) return;
       submitInProgress = true;
       const btn = e.target.querySelector('button[type="submit"]');
@@ -656,85 +684,33 @@
         }
         const liveTotal = Math.max(0, liveSubtotal - liveDiscount);
         const trackingRandom = new Uint32Array(3); crypto.getRandomValues(trackingRandom);
-        const generatedOrderId = "AM-" + new Date().getFullYear() + "-" + Array.from(trackingRandom, n => n.toString(16).padStart(8, "0")).join("").slice(0, 20).toUpperCase();
-        const orderId = generatedOrderId;
-        const dateStr = new Date().toLocaleString("en-IN");
-        const orderResult = { orderId, dateStr, items: liveItems, subtotal: liveSubtotal, discount: liveDiscount, total: liveTotal, coupon: liveCoupon };
-
-        // Dual order mode: save the order to Firestore first, then open WhatsApp.
-        // Admin Orders expects these field names.
-        const orderDoc = {
-          orderId,
+        const generatedOrderId = pendingPaymentOrder?.orderId || ("AM-" + new Date().getFullYear() + "-" + Array.from(trackingRandom, n => n.toString(16).padStart(8, "0")).join("").slice(0, 20).toUpperCase());
+        const dateStr = pendingPaymentOrder?.orderDate || new Date().toLocaleString("en-IN");
+        const advanceAmount = Math.round(liveTotal * (paymentMode === "Online" ? 1 : 0.20));
+        const remainingAmount = liveTotal - advanceAmount;
+        const paymentPayload = {
+          orderId: generatedOrderId,
           customerName: name,
           customerPhone: phone,
           address: addr,
           addressDetails,
           deliveryLocation: deliveryLocation ? { ...deliveryLocation } : null,
-          items: liveItems.map(item => ({ id: item.id, productId: item.productId || item.id, name: item.name, qty: item.qty, size: item.size || "N/A", color: item.color || "Standard", price: item.price })),
-          subtotal: liveSubtotal,
-          discountApplied: liveDiscount,
-          couponUsed: liveCoupon,
-          totalAmount: liveTotal,
-          paymentMode,
-          orderDate: dateStr,
-          status: "Pending",
-          statusHistory: { Pending: dateStr },
-          createdAt: serverTimestamp(),
-          orderSource: "website"
-        };
-        const advanceAmount = Math.round(liveTotal * (paymentMode === "Online" ? 1 : 0.20));
-        const remainingAmount = liveTotal - advanceAmount;
-        orderDoc.paymentMethod = "UPI";
-        orderDoc.paymentStatus = "Awaiting UPI";
-        orderDoc.paymentAmount = advanceAmount;
-        orderDoc.remainingAmount = remainingAmount;
-        // This path runs only for a new checkout. A saved pending order is routed back to payment below,
-        // because the current production Firestore rules correctly reserve order updates for admins.
-        const savedOrderRef = await addDoc(collection(db, "orders"), orderDoc);
-        // Public tracking record contains no customer PII, address or full item details.
-        // Only non-sensitive order/payment totals are exposed for the customer's tracking page.
-        await setDoc(doc(db, "orderTracking", orderId), {
-          orderId,
-          status: "Pending",
-          orderDate: dateStr,
-          statusHistory: { Pending: dateStr },
-          paymentStatus: "Awaiting UPI",
-          totalAmount: liveTotal,
-          paymentAmount: advanceAmount,
-          remainingAmount,
-          paymentMode,
-          // Keep only the product identifiers/names needed for the delivered-order review prompt.
-          reviewProducts: orderDoc.items.map(item => ({
-            productId: String(item.productId || item.id || ""),
-            productName: String(item.name || "Product")
-          })).filter(item => item.productId),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        // Store full customer-facing order details locally for the My Orders page.
-        // Use a plain string timestamp in localStorage; Firestore serverTimestamp() is not a browser-storage value.
-        saveOrderAsPendingPayment({ ...orderDoc, createdAt: dateStr, orderId, orderDate: dateStr, totalAmount: liveTotal, items: orderDoc.items });
-        // Remember only the customer's delivery form fields for convenient autofill on the next new order.
-        saveCustomerProfile();
-
-        // Keep the existing Firestore order. Payment details are sent by the customer through WhatsApp;
-        // no Firebase Storage upload is used. COD pays 20% advance; Online pays 100%.
-        const paymentPayload = {
-          firestoreOrderId: savedOrderRef.id,
-          orderId,
-          customerName: name,
-          customerPhone: phone,
-          address: addr,
           paymentMode,
           subtotal: liveSubtotal,
           discount: liveDiscount,
+          coupon: liveCoupon,
           total: liveTotal,
           paymentAmount: advanceAmount,
           remainingAmount,
-          products: orderDoc.items,
-          orderDate: dateStr
+          products: liveItems.map(item => ({...item, image: latestProducts.get(item.id)?.image || "", isPerKg: Boolean(latestProducts.get(item.id)?.isPerKg), basePrice: Number(latestProducts.get(item.id)?.price || item.price)})),
+          orderDate: dateStr,
+          expiresAt: Date.now() + 30 * 60 * 1000,
+          draftVersion: 2,
+          orderCreated: false
         };
         sessionStorage.setItem("am_payment_order", JSON.stringify(paymentPayload));
-        // Keep cart until the customer confirms the WhatsApp hand-off on payment.html.
+        saveCustomerProfile();
+        saveCheckoutDraft();
         window.location.href = "payment.html";
         return;
       } catch (err) {
