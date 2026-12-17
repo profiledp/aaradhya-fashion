@@ -205,10 +205,11 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
     <div class="pay-form">
       <label for="payer">Name shown in UPI app *</label>
       <input id="payer" type="text" maxlength="80" autocomplete="name" placeholder="Enter payer name">
-      <button class="pay-send" id="sendBtn" type="button">SEND PAYMENT DETAILS ON WHATSAPP <span>↗</span></button>
+      <button class="pay-send" id="sendBtn" type="button">SUBMIT ORDER &amp; SEND PAYMENT DETAILS <span>↗</span></button>
       <p class="pay-error" id="error"></p>
+      <p id="submissionStatus" role="status" style="display:none;margin:10px 0;color:#137547;font-size:13px;font-weight:700">Order submitted successfully. Admin can now see it as Payment Pending. Please send the WhatsApp message with your screenshot.</p>
     </div>
-    <p class="pay-footnote">Your checkout is a temporary draft until you press Send Payment Details. The order is created once, then payment remains pending until Aaradhya Mart verifies the actual credit. Attach your payment screenshot in WhatsApp before sending.</p>
+    <p class="pay-footnote">Your checkout is only a temporary draft. Your order is submitted to Aaradhya Mart when you press “SUBMIT ORDER”. It will appear in the Admin Panel as Payment Pending. Payment is not verified until Aaradhya Mart checks the actual credit. Attach your payment screenshot in WhatsApp and press Send.</p>
     <div id="newOrderActions" style="display:none;margin:16px 0;text-align:center">
       <p style="font-size:12px;color:#64748b;margin-bottom:10px">WhatsApp पर payment details भेजने के बाद नया order शुरू करें।</p>
       <button type="button" id="startNewOrderBtn" class="pay-send" style="background:#12834a">START A NEW ORDER</button>
@@ -314,7 +315,7 @@ import { getFirestore, collection, addDoc, setDoc, doc, serverTimestamp } from "
     const waWindow = window.open("about:blank", "_blank");
     const sendButton = document.getElementById("sendBtn");
     sendButton.disabled = true;
-    sendButton.textContent = "SAVING ORDER…";
+    sendButton.textContent = "SUBMITTING ORDER…";
     try {
       const dateStr = order.orderDate || new Date().toLocaleString("en-IN");
       const items = (order.products || []).map(p => ({
@@ -387,14 +388,16 @@ import { getFirestore, collection, addDoc, setDoc, doc, serverTimestamp } from "
       const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
       if (waWindow) waWindow.location.href = whatsappUrl; else window.location.href = whatsappUrl;
       error.style.display = "none";
-      sendButton.textContent = "WHATSAPP OPENED — SEND YOUR MESSAGE";
+      const submissionStatus = document.getElementById("submissionStatus");
+      if (submissionStatus) submissionStatus.style.display = "block";
+      sendButton.textContent = "ORDER SUBMITTED — WHATSAPP OPENED";
       document.getElementById("newOrderActions").style.display = "block";
     } catch (err) {
       if (waWindow && !waWindow.closed) waWindow.close();
       error.textContent = err?.message || "Could not save your order. Please try again.";
       error.style.display = "block";
       sendButton.disabled = false;
-      sendButton.textContent = "SEND PAYMENT DETAILS ON WHATSAPP ↗";
+      sendButton.textContent = "SUBMIT ORDER & SEND PAYMENT DETAILS ↗";
     }
   });
 
