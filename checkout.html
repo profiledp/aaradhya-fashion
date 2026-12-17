@@ -373,6 +373,7 @@
     window.addEventListener("pageshow", applyPendingOrderReviewMode);
 
     document.addEventListener("DOMContentLoaded", async () => {
+      try {
       // Existing-order review restores its own draft. A NEW order gets the last saved customer profile.
       if (isPaymentReview) restoreCheckoutDraft();
       else restoreCustomerProfile();
@@ -400,8 +401,10 @@
       const productImageTag = (rawImage, altText) => {
         const imageUrl = String(rawImage || "").split(",")[0].trim();
         const safeAlt = String(altText || "Product").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
-        const fallback = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#eef2f7"/><path d="M35 42h50v38H35z" fill="none" stroke="#94a3b8" stroke-width="4"/><circle cx="48" cy="53" r="5" fill="#94a3b8"/><path d="m38 74 17-16 11 10 8-8 10 14" fill="none" stroke="#94a3b8" stroke-width="4"/><text x="60" y="100" font-size="9" text-anchor="middle" fill="#64748b">Image unavailable</text></svg>");
-        return `<img src="${imageUrl.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" alt="${safeAlt}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">`;
+        const fallbackSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#eef2f7"/><path d="M35 42h50v38H35z" fill="none" stroke="#94a3b8" stroke-width="4"/><circle cx="48" cy="53" r="5" fill="#94a3b8"/><path d="m38 74 17-16 11 10 8-8 10 14" fill="none" stroke="#94a3b8" stroke-width="4"/><text x="60" y="100" font-size="9" text-anchor="middle" fill="#64748b">Image unavailable</text></svg>';
+        const fallback = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(fallbackSvg);
+        const safeSrc = imageUrl.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+        return '<img src="' + safeSrc + '" alt="' + safeAlt + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + fallback + '\'">';
       };
 
       const cSnap = await getDocs(collection(db, "coupons"));
@@ -455,6 +458,12 @@
       if (restoredCheckoutDraft?.appliedCoupon) {
         document.getElementById("couponCodeInput").value = restoredCheckoutDraft.appliedCoupon;
         document.getElementById("applyCouponBtn").click();
+      }
+      } catch (loadError) {
+        console.error("Checkout initialization failed:", loadError);
+        const summaryEl = document.getElementById("productSummary");
+        if (summaryEl) summaryEl.textContent = "Products could not be loaded. Please refresh the page or return to the shop and try again.";
+        showToast("Checkout could not load products. Please refresh and try again.", "error");
       }
     });
 
