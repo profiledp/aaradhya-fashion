@@ -284,18 +284,18 @@
       }, 3500);
     }
 
-    // My Orders history is stored locally in this browser to reduce Firestore usage.
-    function saveOrderToLocal(orderDoc) {
-      const key = "aaradhyaMyOrders";
-      let myOrders = [];
-      try { myOrders = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { myOrders = []; }
-      if (!Array.isArray(myOrders)) myOrders = [];
-      const orderId = orderDoc.orderId;
-      const existingIndex = myOrders.findIndex(o => (typeof o === "string" ? o : o?.orderId) === orderId);
-      const localOrder = { ...orderDoc, localSavedAt: new Date().toISOString(), localOnlyHistory: true };
-      if (existingIndex >= 0) myOrders[existingIndex] = localOrder;
-      else myOrders.unshift(localOrder);
-      localStorage.setItem(key, JSON.stringify(myOrders));
+    // Keep unverified orders in a separate local queue. My Orders only shows
+    // orders after orderTracking confirms paymentStatus as Verified/Paid.
+    function saveOrderAsPendingPayment(orderDoc) {
+      const key = "am_pending_payment_orders_v1";
+      let pending = [];
+      try { pending = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { pending = []; }
+      if (!Array.isArray(pending)) pending = [];
+      const localOrder = { ...orderDoc, paymentStatus: "Awaiting UPI", localSavedAt: new Date().toISOString(), pendingPaymentOnly: true };
+      const index = pending.findIndex(o => o && o.orderId === orderDoc.orderId);
+      if (index >= 0) pending[index] = localOrder;
+      else pending.unshift(localOrder);
+      localStorage.setItem(key, JSON.stringify(pending));
     }
 
     // Restore a saved payment order ONLY when the customer explicitly clicks
@@ -712,7 +712,7 @@
         }, { merge: true });
         // Store full customer-facing order details locally for the My Orders page.
         // Use a plain string timestamp in localStorage; Firestore serverTimestamp() is not a browser-storage value.
-        saveOrderToLocal({ ...orderDoc, createdAt: dateStr, orderId, orderDate: dateStr, totalAmount: liveTotal, items: orderDoc.items });
+        saveOrderAsPendingPayment({ ...orderDoc, createdAt: dateStr, orderId, orderDate: dateStr, totalAmount: liveTotal, items: orderDoc.items });
         // Remember only the customer's delivery form fields for convenient autofill on the next new order.
         saveCustomerProfile();
 
