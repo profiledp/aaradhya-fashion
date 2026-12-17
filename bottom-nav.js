@@ -76,10 +76,30 @@
   function mount() {
     if (!document.body) return;
     if (!document.getElementById("amBottomNav")) document.body.appendChild(nav);
-    if (!document.getElementById("amSupportWrap")) document.body.appendChild(support);
+
+    // Homepage already has dedicated Track, Call, WhatsApp and Ask Aaradhya
+    // controls. Hide the duplicate "Need Help? Contact Us" bubble there.
+    const hasHomeAssistant = !!document.getElementById("openAaradhyaAI");
+    if (!hasHomeAssistant && !document.getElementById("amSupportWrap")) {
+      document.body.appendChild(support);
+    }
+
     updateCartCount();
     positionIndicator();
   }
+
+  // If the assistant exists on a page, opening it closes the support popup.
+  document.addEventListener("click", function (event) {
+    if (event.target.closest("#openAaradhyaAI")) {
+      support.classList.remove("is-open");
+      const toggle = support.querySelector(".am-support-toggle");
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open customer support");
+        toggle.textContent = "?";
+      }
+    }
+  });
 
   support.addEventListener("click", function (event) {
     const toggle = event.target.closest(".am-support-toggle");
