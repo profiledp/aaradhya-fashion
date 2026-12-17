@@ -208,7 +208,7 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
       <button class="pay-send" id="sendBtn" type="button">SEND PAYMENT DETAILS ON WHATSAPP <span>↗</span></button>
       <p class="pay-error" id="error"></p>
     </div>
-    <p class="pay-footnote">Your order is saved on the website. Payment remains pending until Aaradhya Mart verifies the actual credit. Attach your payment screenshot in WhatsApp before sending. You do not need to return here to confirm.</p>
+    <p class="pay-footnote">Your checkout is a temporary draft until you press Send Payment Details. The order is created once, then payment remains pending until Aaradhya Mart verifies the actual credit. Attach your payment screenshot in WhatsApp before sending.</p>
     <div id="newOrderActions" style="display:none;margin:16px 0;text-align:center">
       <p style="font-size:12px;color:#64748b;margin-bottom:10px">WhatsApp पर payment details भेजने के बाद नया order शुरू करें।</p>
       <button type="button" id="startNewOrderBtn" class="pay-send" style="background:#12834a">START A NEW ORDER</button>
@@ -222,27 +222,28 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
   </section>
 </main>
 <footer class="pay-footer">Aaradhya Mart · Thank you for shopping with us</footer>
-<div id="paymentHandoffOverlay" role="dialog" aria-modal="true" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(10,25,45,.72);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:20px;">
-  <div style="width:min(440px,100%);background:#fff;border-radius:22px;padding:30px 26px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.28);">
-    <div style="width:58px;height:58px;border-radius:50%;background:#e8f8ef;color:#12834a;display:grid;place-items:center;font-size:30px;font-weight:800;margin:0 auto 14px;">✓</div>
-    <h2 style="margin:0 0 10px;color:#142d4b;font-size:25px;">Order Request Submitted!</h2>
-    <p style="margin:0 0 14px;color:#526174;line-height:1.55;font-size:14px;">WhatsApp has opened with your order details. Please press <strong>Send</strong> in WhatsApp and attach your payment screenshot.</p>
-    <p style="margin:0 0 16px;color:#64748b;font-size:13px;">Order ID: <strong id="handoffOrderId" style="color:#142d4b;"></strong></p>
-    <div style="background:#f1f5f9;border-radius:12px;padding:12px;color:#334155;font-size:14px;">Returning to Home in <strong id="handoffCountdown" style="font-size:22px;color:#142d4b;">10</strong> seconds</div>
-    <button id="handoffHomeNow" type="button" style="margin-top:16px;border:0;border-radius:10px;padding:12px 20px;background:#142d4b;color:white;font-weight:700;cursor:pointer;">Go to Home Now</button>
-  </div>
-</div>
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, setDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-<script>
 (() => {
-  // Review Order uses the checkout.html link; checkout restores the saved form draft.
-
+  const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const db = getFirestore(app);
   const WHATSAPP_NUMBER = "918931911428";
   const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
   let order = null;
   try { order = JSON.parse(sessionStorage.getItem("am_payment_order") || "null"); } catch (_) {}
   const summary = document.getElementById("orderSummary");
   const error = document.getElementById("error");
+  const reviewLink = document.getElementById("reviewOrderBack");
+  if (reviewLink) reviewLink.addEventListener("click", (event) => {
+    if (order?.orderCreated === true) {
+      event.preventDefault();
+      error.textContent = "This order has already been submitted. For changes, please contact Aaradhya Mart on WhatsApp. You can start a separate new order.";
+      error.style.display = "block";
+    }
+  });
   if (!order || !order.orderId) {
     summary.textContent = "Order details are not available here. Please open this payment page from your checkout confirmation.";
     document.getElementById("sendBtn").disabled = true;
@@ -304,71 +305,97 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
-  document.getElementById("sendBtn").addEventListener("click", () => {
+  document.getElementById("sendBtn").addEventListener("click", async () => {
     const payer = document.getElementById("payer").value.trim();
-    if (payer.length < 2) {
-      error.textContent = "Please enter the name shown in your UPI app.";
-      error.style.display = "block";
-      return;
-    }
-    const itemLines = (order.products || []).map(p =>
-      `- ${p.name} | ${p.size || "N/A"} | ${p.color || "N/A"} | Qty: ${p.qty} | ${money(Number(p.price) * Number(p.qty))}`
-    ).join("\n");
-    const message = [
-      "*AARADHYA MART – PAYMENT DETAILS*",
-      "Order ID: " + order.orderId,
-      "Customer: " + (order.customerName || ""),
-      "Phone: " + (order.customerPhone || ""),
-      "Order total: " + money(order.total),
-      "Paid now (claimed): " + money(order.paymentAmount),
-      "Remaining on delivery: " + money(order.remainingAmount),
-      "Payment mode: " + (order.paymentMode === "Online" ? "100% UPI" : "20% UPI advance + COD balance"),
-      "Payer name: " + payer,
-      "",
-      "*Items:*",
-      itemLines || "Order items are in the website order record.",
-      "",
-      "I am attaching my payment screenshot. Please verify the payment."
-    ].join("\n");
-    const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
-    // Open WhatsApp synchronously from the click; if blocked, do not start the countdown.
-    const whatsappWindow = window.open(whatsappUrl, "_blank");
-    if (!whatsappWindow) {
-      error.textContent = "WhatsApp could not be opened. Please allow pop-ups for this website and try again.";
-      error.style.display = "block";
-      return;
-    }
+    if (payer.length < 2) { error.textContent = "Please enter the name shown in your UPI app."; error.style.display = "block"; return; }
+    if (Number(order.expiresAt || 0) && Date.now() > Number(order.expiresAt)) { error.textContent = "Your 30-minute checkout draft has expired. Please return to Home and place a new order."; error.style.display = "block"; return; }
 
-    error.style.display = "none";
+    // Open a blank tab synchronously to avoid popup blockers while Firestore saves the order.
+    const waWindow = window.open("about:blank", "_blank");
     const sendButton = document.getElementById("sendBtn");
     sendButton.disabled = true;
-    sendButton.textContent = "WHATSAPP OPENED — SEND YOUR MESSAGE";
-
-    // Keep the order unverified; My Orders will show it only after Admin marks payment Verified.
-    try { localStorage.removeItem("aaradhyaMartCart"); } catch (_) {}
-    try { sessionStorage.removeItem("am_payment_order"); } catch (_) {}
-    try { sessionStorage.removeItem("am_checkout_draft"); } catch (_) {}
-
-    const overlay = document.getElementById("paymentHandoffOverlay");
-    const countdownEl = document.getElementById("handoffCountdown");
-    document.getElementById("handoffOrderId").textContent = order.orderId;
-    overlay.style.display = "flex";
-    overlay.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    let secondsLeft = 10;
-    countdownEl.textContent = String(secondsLeft);
-    const countdownTimer = window.setInterval(() => {
-      secondsLeft -= 1;
-      countdownEl.textContent = String(Math.max(0, secondsLeft));
-      if (secondsLeft <= 0) {
-        window.clearInterval(countdownTimer);
-        window.location.href = "index.html";
+    sendButton.textContent = "SAVING ORDER…";
+    try {
+      const dateStr = order.orderDate || new Date().toLocaleString("en-IN");
+      const items = (order.products || []).map(p => ({
+        id: String(p.id || p.productId || ""), productId: String(p.productId || p.id || ""),
+        name: String(p.name || "Product"), qty: Number(p.qty || 1),
+        size: String(p.size || "N/A"), color: String(p.color || "Standard"), price: Number(p.price || 0)
+      }));
+      if (!items.length || items.some(p => !p.id || !Number.isInteger(p.qty) || p.qty < 1 || !Number.isFinite(p.price) || p.price < 0)) throw new Error("Order items are invalid. Please return to Checkout and review your cart.");
+      const orderDoc = {
+        orderId: order.orderId,
+        customerName: String(order.customerName || ""), customerPhone: String(order.customerPhone || ""),
+        address: String(order.address || ""), addressDetails: order.addressDetails || {},
+        deliveryLocation: order.deliveryLocation || null, items,
+        subtotal: Number(order.subtotal || 0), discountApplied: Number(order.discount || 0),
+        couponUsed: String(order.coupon || ""), totalAmount: Number(order.total || 0),
+        paymentMode: order.paymentMode === "Online" ? "Online" : "COD", orderDate: dateStr,
+        status: "Pending", statusHistory: { Pending: dateStr }, createdAt: serverTimestamp(), orderSource: "website",
+        paymentMethod: "UPI", paymentStatus: "Awaiting UPI",
+        paymentAmount: Number(order.paymentAmount || 0), remainingAmount: Number(order.remainingAmount || 0)
+      };
+      if (order.orderCreated !== true) {
+        const savedOrderRef = await addDoc(collection(db, "orders"), orderDoc);
+        order.firestoreOrderId = savedOrderRef.id;
+        order.orderCreated = true;
+        order.trackingCreated = false;
+        order.orderDate = dateStr;
+        sessionStorage.setItem("am_payment_order", JSON.stringify(order));
       }
-    }, 1000);
-    document.getElementById("handoffHomeNow").addEventListener("click", () => {
-      window.clearInterval(countdownTimer);
-      window.location.href = "index.html";
-    }, { once: true });
+      if (order.trackingCreated !== true) {
+        await setDoc(doc(db, "orderTracking", order.orderId), {
+          orderId: order.orderId, status: "Pending", orderDate: dateStr,
+          statusHistory: { Pending: dateStr }, paymentStatus: "Awaiting UPI",
+          totalAmount: Number(order.total || 0), paymentAmount: Number(order.paymentAmount || 0),
+          remainingAmount: Number(order.remainingAmount || 0), paymentMode: order.paymentMode === "Online" ? "Online" : "COD",
+          reviewProducts: items.map(item => ({ productId: item.productId, productName: item.name })),
+          updatedAt: serverTimestamp()
+        });
+        order.trackingCreated = true;
+        sessionStorage.setItem("am_payment_order", JSON.stringify(order));
+      }
+      const pendingKey = "am_pending_payment_orders_v1";
+      let pendingOrders = [];
+      try { pendingOrders = JSON.parse(localStorage.getItem(pendingKey) || "[]"); } catch (_) {}
+      if (!Array.isArray(pendingOrders)) pendingOrders = [];
+      const localOrder = {
+        orderId: order.orderId, customerName: order.customerName, customerPhone: order.customerPhone,
+        address: order.address, addressDetails: order.addressDetails, deliveryLocation: order.deliveryLocation || null,
+        items, subtotal: Number(order.subtotal || 0), discountApplied: Number(order.discount || 0), couponUsed: String(order.coupon || ""),
+        totalAmount: Number(order.total || 0), paymentMode: order.paymentMode === "Online" ? "Online" : "COD",
+        orderDate: dateStr, status: "Pending", statusHistory: { Pending: dateStr },
+        paymentMethod: "UPI", paymentStatus: "Awaiting UPI", paymentAmount: Number(order.paymentAmount || 0),
+        remainingAmount: Number(order.remainingAmount || 0), localSavedAt: new Date().toISOString()
+      };
+      const existing = pendingOrders.findIndex(x => x?.orderId === order.orderId);
+      if (existing >= 0) pendingOrders[existing] = localOrder; else pendingOrders.unshift(localOrder);
+      localStorage.setItem(pendingKey, JSON.stringify(pendingOrders));
+      localStorage.removeItem("aaradhyaMartCart");
+      sessionStorage.removeItem("am_checkout_draft");
+
+      const itemLines = (order.products || []).map(p => `- ${p.name} | ${p.size || "N/A"} | ${p.color || "N/A"} | Qty: ${p.qty} | ${money(Number(p.price) * Number(p.qty))}`).join("\n");
+      const message = [
+        "*AARADHYA MART – PAYMENT DETAILS*", "Order ID: " + order.orderId,
+        "Customer: " + (order.customerName || ""), "Phone: " + (order.customerPhone || ""),
+        "Order total: " + money(order.total), "Paid now (claimed): " + money(order.paymentAmount),
+        "Remaining on delivery: " + money(order.remainingAmount),
+        "Payment mode: " + (order.paymentMode === "Online" ? "100% UPI" : "20% UPI advance + COD balance"),
+        "Payer name: " + payer, "", "*Items:*", itemLines || "Order items are in the website order record.", "",
+        "I am attaching my payment screenshot. Please verify the payment."
+      ].join("\n");
+      const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+      if (waWindow) waWindow.location.href = whatsappUrl; else window.location.href = whatsappUrl;
+      error.style.display = "none";
+      sendButton.textContent = "WHATSAPP OPENED — SEND YOUR MESSAGE";
+      document.getElementById("newOrderActions").style.display = "block";
+    } catch (err) {
+      if (waWindow && !waWindow.closed) waWindow.close();
+      error.textContent = err?.message || "Could not save your order. Please try again.";
+      error.style.display = "block";
+      sendButton.disabled = false;
+      sendButton.textContent = "SEND PAYMENT DETAILS ON WHATSAPP ↗";
+    }
   });
 
   document.getElementById("startNewOrderBtn").addEventListener("click", () => {
@@ -376,6 +403,7 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
     sessionStorage.removeItem("am_checkout_draft");
     sessionStorage.removeItem("am_checkout_details");
     sessionStorage.removeItem("am_retry_payment_order");
+    sessionStorage.removeItem("am_checkout_draft");
     localStorage.removeItem("aaradhyaMartCart");
     window.location.href = "index.html";
   });
