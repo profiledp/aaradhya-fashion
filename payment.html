@@ -222,6 +222,17 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
   </section>
 </main>
 <footer class="pay-footer">Aaradhya Mart · Thank you for shopping with us</footer>
+<div id="paymentHandoffOverlay" role="dialog" aria-modal="true" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(10,25,45,.72);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:20px;">
+  <div style="width:min(440px,100%);background:#fff;border-radius:22px;padding:30px 26px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.28);">
+    <div style="width:58px;height:58px;border-radius:50%;background:#e8f8ef;color:#12834a;display:grid;place-items:center;font-size:30px;font-weight:800;margin:0 auto 14px;">✓</div>
+    <h2 style="margin:0 0 10px;color:#142d4b;font-size:25px;">Order Request Submitted!</h2>
+    <p style="margin:0 0 14px;color:#526174;line-height:1.55;font-size:14px;">WhatsApp has opened with your order details. Please press <strong>Send</strong> in WhatsApp and attach your payment screenshot.</p>
+    <p style="margin:0 0 16px;color:#64748b;font-size:13px;">Order ID: <strong id="handoffOrderId" style="color:#142d4b;"></strong></p>
+    <div style="background:#f1f5f9;border-radius:12px;padding:12px;color:#334155;font-size:14px;">Returning to Home in <strong id="handoffCountdown" style="font-size:22px;color:#142d4b;">10</strong> seconds</div>
+    <button id="handoffHomeNow" type="button" style="margin-top:16px;border:0;border-radius:10px;padding:12px 20px;background:#142d4b;color:white;font-weight:700;cursor:pointer;">Go to Home Now</button>
+  </div>
+</div>
+
 <script>
 (() => {
   // Review Order uses the checkout.html link; checkout restores the saved form draft.
@@ -320,10 +331,44 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
       "I am attaching my payment screenshot. Please verify the payment."
     ].join("\n");
     const whatsappUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
-    window.open(whatsappUrl, "_blank");
+    // Open WhatsApp synchronously from the click; if blocked, do not start the countdown.
+    const whatsappWindow = window.open(whatsappUrl, "_blank");
+    if (!whatsappWindow) {
+      error.textContent = "WhatsApp could not be opened. Please allow pop-ups for this website and try again.";
+      error.style.display = "block";
+      return;
+    }
+
     error.style.display = "none";
-    document.getElementById("sendBtn").textContent = "WHATSAPP OPENED — SEND YOUR MESSAGE";
-    document.getElementById("newOrderActions").style.display = "block";
+    const sendButton = document.getElementById("sendBtn");
+    sendButton.disabled = true;
+    sendButton.textContent = "WHATSAPP OPENED — SEND YOUR MESSAGE";
+
+    // Keep the order unverified; My Orders will show it only after Admin marks payment Verified.
+    try { localStorage.removeItem("aaradhyaMartCart"); } catch (_) {}
+    try { sessionStorage.removeItem("am_payment_order"); } catch (_) {}
+    try { sessionStorage.removeItem("am_checkout_draft"); } catch (_) {}
+
+    const overlay = document.getElementById("paymentHandoffOverlay");
+    const countdownEl = document.getElementById("handoffCountdown");
+    document.getElementById("handoffOrderId").textContent = order.orderId;
+    overlay.style.display = "flex";
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    let secondsLeft = 10;
+    countdownEl.textContent = String(secondsLeft);
+    const countdownTimer = window.setInterval(() => {
+      secondsLeft -= 1;
+      countdownEl.textContent = String(Math.max(0, secondsLeft));
+      if (secondsLeft <= 0) {
+        window.clearInterval(countdownTimer);
+        window.location.href = "index.html";
+      }
+    }, 1000);
+    document.getElementById("handoffHomeNow").addEventListener("click", () => {
+      window.clearInterval(countdownTimer);
+      window.location.href = "index.html";
+    }, { once: true });
   });
 
   document.getElementById("startNewOrderBtn").addEventListener("click", () => {
