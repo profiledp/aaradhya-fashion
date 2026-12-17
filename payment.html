@@ -156,7 +156,7 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
 <body>
 <header class="pay-header">
   <a class="pay-brand" href="index.html"><span class="pay-logo">AM</span><span>AARADHYA MART<small>PAYMENT CHECKOUT</small></span></a>
-  <a class="pay-back" id="reviewOrderBack" href="checkout.html?review=1">← <span>Review Order</span></a>
+  <div class="pay-header-actions" style="display:flex;align-items:center;gap:10px"><a class="pay-back" id="reviewOrderBack" href="checkout.html?review=1">← <span>Review Order</span></a><a class="pay-back" id="trackOrderLink" href="track.html" style="display:none">Track Your Order →</a></div>
 </header>
 
 <main class="pay-wrap">
@@ -238,13 +238,27 @@ import { getFirestore, collection, addDoc, setDoc, doc, serverTimestamp } from "
   const summary = document.getElementById("orderSummary");
   const error = document.getElementById("error");
   const reviewLink = document.getElementById("reviewOrderBack");
-  if (reviewLink) reviewLink.addEventListener("click", (event) => {
-    if (order?.orderCreated === true) {
-      event.preventDefault();
-      error.textContent = "This order has already been submitted. For changes, please contact Aaradhya Mart on WhatsApp. You can start a separate new order.";
-      error.style.display = "block";
+  const trackLink = document.getElementById("trackOrderLink");
+  // A submitted order is final: hide Review Order and offer tracking instead.
+  // orderCreated is persisted in sessionStorage after the Firestore write succeeds.
+  if (order?.orderCreated === true) {
+    if (reviewLink) reviewLink.style.display = "none";
+    if (trackLink) {
+      trackLink.style.display = "inline-flex";
+      trackLink.href = "track.html?orderId=" + encodeURIComponent(order.orderId || "");
     }
-  });
+    const sendButton = document.getElementById("sendBtn");
+    if (sendButton) {
+      sendButton.disabled = true;
+      sendButton.textContent = "ORDER ALREADY SUBMITTED";
+    }
+    const payerInput = document.getElementById("payer");
+    if (payerInput) payerInput.disabled = true;
+    const status = document.getElementById("submissionStatus");
+    if (status) status.style.display = "block";
+    const newActions = document.getElementById("newOrderActions");
+    if (newActions) newActions.style.display = "block";
+  }
   if (!order || !order.orderId) {
     summary.textContent = "Order details are not available here. Please open this payment page from your checkout confirmation.";
     document.getElementById("sendBtn").disabled = true;
@@ -391,6 +405,16 @@ import { getFirestore, collection, addDoc, setDoc, doc, serverTimestamp } from "
       const submissionStatus = document.getElementById("submissionStatus");
       if (submissionStatus) submissionStatus.style.display = "block";
       sendButton.textContent = "ORDER SUBMITTED — WHATSAPP OPENED";
+      sendButton.disabled = true;
+      const payerField = document.getElementById("payer");
+      if (payerField) payerField.disabled = true;
+      const backLink = document.getElementById("reviewOrderBack");
+      if (backLink) backLink.style.display = "none";
+      const trackingLink = document.getElementById("trackOrderLink");
+      if (trackingLink) {
+        trackingLink.style.display = "inline-flex";
+        trackingLink.href = "track.html?orderId=" + encodeURIComponent(order.orderId || "");
+      }
       document.getElementById("newOrderActions").style.display = "block";
     } catch (err) {
       if (waWindow && !waWindow.closed) waWindow.close();
