@@ -223,6 +223,19 @@ body{display:block!important;width:100%;min-height:100vh;margin:0;background:rad
   </section>
 </main>
 <footer class="pay-footer">Aaradhya Mart · Thank you for shopping with us</footer>
+<div id="orderSuccessCountdown" role="dialog" aria-modal="true" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(8,22,40,.72);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px">
+  <div style="width:min(440px,100%);background:#fff;border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.28)">
+    <div style="width:58px;height:58px;border-radius:50%;background:#e8f8ef;color:#12834a;display:grid;place-items:center;font-size:30px;font-weight:800;margin:0 auto 14px">✓</div>
+    <h2 style="margin:0 0 9px;color:#142d4b;font-size:25px">Order Submitted Successfully!</h2>
+    <p style="margin:0 0 12px;color:#526174;line-height:1.55;font-size:14px">Your order has been saved. WhatsApp has opened with your payment details. Please send the message and attach your payment screenshot.</p>
+    <p style="margin:0 0 14px;color:#64748b;font-size:13px">Order ID: <strong id="successCountdownOrderId" style="color:#142d4b"></strong></p>
+    <div style="background:#f1f5f9;border-radius:12px;padding:12px;color:#334155;font-size:14px">Returning to Home in <strong id="successCountdownValue" style="font-size:23px;color:#142d4b">10</strong> seconds</div>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <a id="successTrackNow" href="track.html" style="flex:1;min-width:130px;text-decoration:none;border-radius:10px;padding:13px 16px;background:#142d4b;color:#fff;font-weight:700;font-size:13px">TRACK ORDER</a>
+      <button id="successHomeNow" type="button" style="flex:1;min-width:130px;border:1px solid #dbe3ec;border-radius:10px;padding:13px 16px;background:#fff;color:#142d4b;font-weight:700;cursor:pointer">GO TO HOME</button>
+    </div>
+  </div>
+</div>
 <script type="module">
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getFirestore, collection, addDoc, setDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -285,6 +298,34 @@ import { getFirestore, collection, addDoc, setDoc, doc, serverTimestamp } from "
     "<strong>Payment type:</strong> " + (order.paymentMode === "Online" ? "100% UPI" : "20% UPI advance (COD)");
   function escapeHtml(v) {
     return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  let successCountdownTimer = null;
+  function showOrderSuccessCountdown() {
+    const overlay = document.getElementById("orderSuccessCountdown");
+    const countEl = document.getElementById("successCountdownValue");
+    const orderIdEl = document.getElementById("successCountdownOrderId");
+    const trackNow = document.getElementById("successTrackNow");
+    if (!overlay || !countEl) return;
+    let seconds = 10;
+    orderIdEl.textContent = order.orderId || "";
+    const trackingUrl = "track.html?orderId=" + encodeURIComponent(order.orderId || "");
+    trackNow.href = trackingUrl;
+    overlay.style.display = "flex";
+    overlay.setAttribute("aria-hidden", "false");
+    countEl.textContent = String(seconds);
+    if (successCountdownTimer) clearInterval(successCountdownTimer);
+    successCountdownTimer = setInterval(() => {
+      seconds -= 1;
+      countEl.textContent = String(Math.max(seconds, 0));
+      if (seconds <= 0) {
+        clearInterval(successCountdownTimer);
+        window.location.href = "index.html";
+      }
+    }, 1000);
+    document.getElementById("successHomeNow").onclick = () => {
+      if (successCountdownTimer) clearInterval(successCountdownTimer);
+      window.location.href = "index.html";
+    };
   }
   // Render a printable order slip from the checkout payload.
   document.getElementById("receiptOrderId").textContent = "Order ID: " + order.orderId;
@@ -416,6 +457,7 @@ import { getFirestore, collection, addDoc, setDoc, doc, serverTimestamp } from "
         trackingLink.href = "track.html?orderId=" + encodeURIComponent(order.orderId || "");
       }
       document.getElementById("newOrderActions").style.display = "block";
+      showOrderSuccessCountdown();
     } catch (err) {
       if (waWindow && !waWindow.closed) waWindow.close();
       error.textContent = err?.message || "Could not save your order. Please try again.";
