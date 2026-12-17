@@ -314,7 +314,30 @@
     // Preserve checkout form values when the customer returns from Payment to review details.
     const checkoutDraftKey = "am_checkout_draft";
     const checkoutDraftFields = ["custName", "custPhone", "custAddress", "custVillage", "custLandmark", "custCity", "custPincode", "couponCodeInput"];
+    const customerProfileKey = "am_customer_profile_v1";
+    const customerProfileFields = ["custName", "custPhone", "custAddress", "custVillage", "custLandmark", "custCity", "custPincode"];
     let restoredCheckoutDraft = null;
+
+    // Reuse the customer's last successfully submitted delivery details on a NEW order.
+    // This is convenience-only browser storage; customers can edit every field before placing an order.
+    function restoreCustomerProfile() {
+      if (isPaymentReview) return;
+      let profile = null;
+      try { profile = JSON.parse(localStorage.getItem(customerProfileKey) || "null"); } catch (_) {}
+      if (!profile || typeof profile !== "object") return;
+      customerProfileFields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !String(el.value || "").trim() && typeof profile[id] === "string") el.value = profile[id];
+      });
+    }
+    function saveCustomerProfile() {
+      const profile = {};
+      customerProfileFields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) profile[id] = String(el.value || "").trim();
+      });
+      try { localStorage.setItem(customerProfileKey, JSON.stringify(profile)); } catch (_) {}
+    }
     function saveCheckoutDraft() {
       const draft = {};
       checkoutDraftFields.forEach(id => { const el = document.getElementById(id); if (el) draft[id] = el.value; });
@@ -350,12 +373,13 @@
     window.addEventListener("pageshow", applyPendingOrderReviewMode);
 
     document.addEventListener("DOMContentLoaded", async () => {
-      // Old customer details are restored only for the explicit review flow.
+      // Existing-order review restores its own draft. A NEW order gets the last saved customer profile.
       if (isPaymentReview) restoreCheckoutDraft();
+      else restoreCustomerProfile();
       if (pendingPaymentOrder?.orderId) {
         const notice = document.createElement("p");
         notice.className = "checkout-review-notice";
-        notice.textContent = "This order is already saved. Review the details below. To correct customer or delivery details, contact Aaradhya Mart on WhatsApp. Continue to Payment will reopen this same order without creating a duplicate.";
+        notice.textContent = "This order is already saved. Its details are shown for review. To change an already-saved order, please contact Aaradhya Mart on WhatsApp; this page will not create a duplicate order.";
         checkoutForm?.parentNode?.insertBefore(notice, checkoutForm);
         applyPendingOrderReviewMode();
       }
@@ -373,6 +397,12 @@
 
       const snap = await getDocs(collection(db, "products"));
       const allProducts = []; snap.forEach(d => allProducts.push({ id: d.id, ...d.data() }));
+      const productImageTag = (rawImage, altText) => {
+        const imageUrl = String(rawImage || "").split(",")[0].trim();
+        const safeAlt = String(altText || "Product").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+        const fallback = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#eef2f7"/><path d="M35 42h50v38H35z" fill="none" stroke="#94a3b8" stroke-width="4"/><circle cx="48" cy="53" r="5" fill="#94a3b8"/><path d="m38 74 17-16 11 10 8-8 10 14" fill="none" stroke="#94a3b8" stroke-width="4"/><text x="60" y="100" font-size="9" text-anchor="middle" fill="#64748b">Image unavailable</text></svg>");
+        return `<img src="${imageUrl.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" alt="${safeAlt}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">`;
+      };
 
       const cSnap = await getDocs(collection(db, "coupons"));
       if(!cSnap.empty) {
@@ -400,7 +430,7 @@
         currentDiscount = Number(pendingPaymentOrder.discount || 0);
         finalTotal = Number(pendingPaymentOrder.total || Math.max(0, currentSubtotal - currentDiscount));
         document.getElementById("productSummary").innerHTML = savedProducts.map(p =>
-          `<div class="product-item-row"><img src="${String(p.image || '').split(',')[0]}" alt="${p.name || 'Product'}"><div class="product-item-info"><h4>${p.name || 'Product'}</h4><p>Size: ${p.selectedSize || p.size || 'N/A'} | Colour: ${p.selectedColor || p.color || 'Standard'} | Qty: ${Number(p.selectedQty ?? p.qty ?? 1)}</p></div><div class="product-item-price">₹${Number(p.finalItemPrice ?? p.price ?? 0) * Number(p.selectedQty ?? p.qty ?? 1)}</div></div>`
+          `<div class="product-item-row">${productImageTag(p.image, p.name || 'Product')}<div class="product-item-info"><h4>${p.name || 'Product'}</h4><p>Size: ${p.selectedSize || p.size || 'N/A'} | Colour: ${p.selectedColor || p.color || 'Standard'} | Qty: ${Number(p.selectedQty ?? p.qty ?? 1)}</p></div><div class="product-item-price">₹${Number(p.finalItemPrice ?? p.price ?? 0) * Number(p.selectedQty ?? p.qty ?? 1)}</div></div>`
         ).join("") || `<p>Order ${pendingPaymentOrder.orderId} is saved. Continue to its payment page.</p>`;
         updateTotals();
       } else if (!productId) {
@@ -411,7 +441,7 @@
           const itemPrice = calculateUnitPrice(p, item.size);
           orderProducts.push({ ...p, selectedSize: item.size, selectedColor: item.color || 'Standard', selectedQty: item.qty, finalItemPrice: itemPrice }); 
           currentSubtotal += (itemPrice * item.qty);
-          return `<div class="product-item-row"><img src="${p.image.split(',')[0]}" alt="${p.name}"><div class="product-item-info"><h4>${p.name}</h4><p>Size: ${item.size} | Colour: ${item.color || 'Standard'} | Qty: ${item.qty}</p></div><div class="product-item-price">₹${itemPrice * item.qty}</div></div>`;
+          return `<div class="product-item-row">${productImageTag(p.image, p.name)}<div class="product-item-info"><h4>${p.name}</h4><p>Size: ${item.size} | Colour: ${item.color || 'Standard'} | Qty: ${item.qty}</p></div><div class="product-item-price">₹${itemPrice * item.qty}</div></div>`;
         }).join("");
       } else {
         const p = allProducts.find(x => x.id === productId);
@@ -419,7 +449,7 @@
         const finalPrice = calculateUnitPrice(p, size);
         orderProducts.push({ ...p, selectedSize: size, selectedColor: color, selectedQty: 1, finalItemPrice: finalPrice }); 
         currentSubtotal = finalPrice;
-        document.getElementById("productSummary").innerHTML = `<div class="product-item-row"><img src="${p.image.split(',')[0]}" alt="${p.name}"><div class="product-item-info"><h4>${p.name}</h4><p>Size: ${size} | Colour: ${color} | Qty: 1</p></div><div class="product-item-price">₹${finalPrice}</div></div>`;
+        document.getElementById("productSummary").innerHTML = `<div class="product-item-row">${productImageTag(p.image, p.name)}<div class="product-item-info"><h4>${p.name}</h4><p>Size: ${size} | Colour: ${color} | Qty: 1</p></div><div class="product-item-price">₹${finalPrice}</div></div>`;
       }
       updateTotals();
       if (restoredCheckoutDraft?.appliedCoupon) {
@@ -502,10 +532,19 @@
       locationStatusEl.textContent = "Please allow location access in your browser.";
       locationStatusEl.className = "location-status";
       navigator.geolocation.getCurrentPosition(position => {
+        const accuracy = Math.round(Number(position.coords.accuracy || 0));
+        if (!Number.isFinite(accuracy) || accuracy <= 0 || accuracy > 100) {
+          deliveryLocation = null;
+          locationStatusEl.textContent = `GPS accuracy is too low (about ${Number.isFinite(accuracy) ? accuracy : "unknown"} metres). Please try again outdoors, or continue using your written delivery address. Poor GPS data will not be saved.`;
+          locationStatusEl.className = "location-status error";
+          locationBtn.disabled = false;
+          locationBtn.textContent = "📍 Try Again";
+          return;
+        }
         const lat = Number(position.coords.latitude.toFixed(6));
         const lng = Number(position.coords.longitude.toFixed(6));
-        deliveryLocation = { latitude: lat, longitude: lng, accuracyMeters: Math.round(position.coords.accuracy), mapsUrl: `https://www.google.com/maps?q=${lat},${lng}` };
-        locationStatusEl.textContent = `Location shared successfully. GPS accuracy: approximately ${deliveryLocation.accuracyMeters} metres.`;
+        deliveryLocation = { latitude: lat, longitude: lng, accuracyMeters: accuracy, mapsUrl: `https://www.google.com/maps?q=${lat},${lng}` };
+        locationStatusEl.textContent = `Accurate location shared (about ${accuracy} metres).`;
         locationStatusEl.className = "location-status success";
         locationMapLinkEl.href = deliveryLocation.mapsUrl;
         locationMapLinkEl.style.display = "inline-block";
@@ -520,7 +559,7 @@
         locationStatusEl.className = "location-status error";
         locationBtn.disabled = false;
         locationBtn.textContent = "📍 Try Again";
-      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+      }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
     });
     document.getElementById("clearLocationBtn").addEventListener("click", () => {
       deliveryLocation = null;
@@ -665,6 +704,8 @@
         // Store full customer-facing order details locally for the My Orders page.
         // Use a plain string timestamp in localStorage; Firestore serverTimestamp() is not a browser-storage value.
         saveOrderToLocal({ ...orderDoc, createdAt: dateStr, orderId, orderDate: dateStr, totalAmount: liveTotal, items: orderDoc.items });
+        // Remember only the customer's delivery form fields for convenient autofill on the next new order.
+        saveCustomerProfile();
 
         // Keep the existing Firestore order. Payment details are sent by the customer through WhatsApp;
         // no Firebase Storage upload is used. COD pays 20% advance; Online pays 100%.
