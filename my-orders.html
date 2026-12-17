@@ -95,7 +95,7 @@
     <h1 class="page-title">📦 My Orders</h1>
     <div style="background:#fff7e6;border:1px solid #f1d28a;border-radius:10px;padding:14px;margin:0 0 20px;color:#735b23;font-size:13px;line-height:1.6;">
       <strong>📌 Order History Notice</strong><br>
-      Your order history is saved only in this browser on this device to help reduce online data storage. If you clear browser data, use Incognito/Private mode, switch browser, or change your device, your saved order history may not be available. Please keep your WhatsApp order confirmation for reference.
+      Orders placed from this browser are listed here, including orders with payment awaiting verification. Payment status and delivery status are shown separately. If you clear browser data or switch devices, locally saved guest order history may not be available.
     </div>
     <div id="ordersContainer"></div>
   </main>
@@ -145,35 +145,80 @@
         } catch (err) { console.warn("Could not sync order", order.orderId, err); }
       }));
     }
+    function paymentLabel(order) {
+      const raw = String(order.paymentStatus || "").trim();
+      if (isPaymentVerified(raw)) return "Verified";
+      const value = raw.toLowerCase();
+      if (value.includes("reject")) return "Rejected";
+      if (value.includes("await")) return "Awaiting Verification";
+      if (value.includes("pending")) return "Pending";
+      if (String(order.paymentMode || "").toLowerCase() === "cod") return "COD / Advance Pending";
+      return raw || "Pending";
+    }
+
     async function renderMyOrders() {
       const container = document.getElementById("ordersContainer");
       const candidates = getCandidateOrders();
+
       if (!candidates.length) {
-        container.innerHTML = `<div class="empty-orders"><h3>No verified orders yet</h3><p>Your order will appear here after Aaradhya Mart verifies your UPI payment.</p><a href="index.html" class="btn-shop">Start Shopping 🛍️</a></div>`;
+        container.innerHTML = `<div class="empty-orders"><h3>No orders yet</h3><p>Your placed orders will appear here. Start shopping to place your first order.</p><a href="index.html" class="btn-shop">Start Shopping 🛍️</a></div>`;
         return;
       }
-      container.innerHTML = `<p style="text-align:center;color:#777;font-size:13px;padding:10px;">Checking payment verification…</p>`;
+
+      container.innerHTML = `<p style="text-align:center;color:#777;font-size:13px;padding:10px;">Loading your orders…</p>`;
       await syncOrderStatuses(candidates);
 
-      // Only verified/paid orders are moved into the visible My Orders history.
-      const verifiedOrders = candidates.filter(o => isPaymentVerified(o.paymentStatus));
-      const waitingOrders = candidates.filter(o => !isPaymentVerified(o.paymentStatus));
-      try {
-        localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(verifiedOrders));
-        localStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify(waitingOrders));
-      } catch (err) { console.warn("Could not update local order history", err); }
+      // Standard e-commerce behavior: show every placed order, regardless of payment state.
+      // Keep payment status separate from the order fulfilment status.
+      const allOrders = candidates.sort((a,b) =>
+        new Date(b.localSavedAt || b.orderDate || 0) - new Date(a.localSavedAt || a.orderDate || 0)
+      );
+      const waitingOrders = allOrders.filter(o => !isPaymentVerified(o.paymentStatus));
 
-      if (!verifiedOrders.length) {
-        container.innerHTML = `<div class="empty-orders"><h3>No verified orders yet</h3><p>Your order has been received, but payment is still awaiting verification. It will appear here after Aaradhya Mart confirms the payment.</p><a href="index.html" class="btn-shop">Continue Shopping 🛍️</a></div>`;
-        return;
+      try {
+        localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(allOrders));
+        localStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify(waitingOrders));
+      } catch (err) {
+        console.warn("Could not update local order history", err);
       }
-      verifiedOrders.sort((a,b) => new Date(b.localSavedAt || b.orderDate || 0) - new Date(a.localSavedAt || a.orderDate || 0));
-      container.innerHTML = verifiedOrders.map(o => {
-        const itemsStr = (o.items || []).map(i => `${escapeHTML(i.name || "Product")} (x${escapeHTML(i.qty || 1)})`).join(", ");
+
+      container.innerHTML = allOrders.map(o => {
+        const items = Array.isArray(o.items) ? o.items : (Array.isArray(o.products) ? o.products : []);
+        const itemsStr = items.map(i =>
+          `${escapeHTML(i.name || i.productName || "Product")} (x${escapeHTML(i.qty || i.quantity || 1)})`
+        ).join(", ");
         const status = canonicalStatus(o.status);
         const orderId = String(o.orderId || "");
         const trackUrl = `track.html?order=${encodeURIComponent(orderId)}`;
-        return `<div class="order-card"><div class="order-header"><div><h3 class="order-id">Order #${escapeHTML(orderId)}</h3><p class="order-date">Placed on: ${escapeHTML(o.orderDate || o.dateStr || "—")}</p></div><span class="status-badge ${statusClass(status)}">${escapeHTML(status)}</span></div><p style="font-size:12px;margin:6px 0;color:#64748b;"><strong>Payment:</strong> ${escapeHTML(o.paymentStatus || "Verified")}</p><div class="order-items-list"><strong>Items:</strong> ${itemsStr || "Order details unavailable"}</div><div class="order-footer"><div class="order-total">₹${Number(o.totalAmount ?? o.total ?? 0).toLocaleString("en-IN")} <span>total</span></div><a class="btn-track-now" href="${trackUrl}" aria-label="Track order ${escapeHTML(orderId)}"><span class="track-icon" aria-hidden="true">🚚</span> Track Your Order <span aria-hidden="true">→</span></a><span class="order-footer-note">Payment verified · Live status synced with tracking</span></div></div>`;
+        const payment = paymentLabel(o);
+        const verified = isPaymentVerified(o.paymentStatus);
+        const rejected = payment.toLowerCase().includes("reject");
+        const note = verified
+          ? "Payment verified · Order status updates appear here"
+          : rejected
+            ? "Payment rejected · Please contact Aaradhya Mart to retry"
+            : "Order placed · Payment verification pending";
+        const total = Number(o.totalAmount ?? o.total ?? 0);
+
+        return `<div class="order-card">
+          <div class="order-header">
+            <div>
+              <h3 class="order-id">Order #${escapeHTML(orderId)}</h3>
+              <p class="order-date">Placed on: ${escapeHTML(o.orderDate || o.dateStr || "—")}</p>
+            </div>
+            <span class="status-badge ${statusClass(status)}">${escapeHTML(status)}</span>
+          </div>
+          <p style="font-size:12px;margin:6px 0;color:#64748b;">
+            <strong>Payment:</strong>
+            <span style="font-weight:700;color:${verified ? "#15803d" : rejected ? "#b91c1c" : "#a16207"}">${escapeHTML(payment)}</span>
+          </p>
+          <div class="order-items-list"><strong>Items:</strong> ${itemsStr || "Order details unavailable"}</div>
+          <div class="order-footer">
+            <div class="order-total">₹${total.toLocaleString("en-IN")} <span>total</span></div>
+            <a class="btn-track-now" href="${trackUrl}" aria-label="Track order ${escapeHTML(orderId)}"><span class="track-icon" aria-hidden="true">🚚</span> Track Your Order <span aria-hidden="true">→</span></a>
+            <span class="order-footer-note">${note}</span>
+          </div>
+        </div>`;
       }).join("");
     }
     document.addEventListener("DOMContentLoaded", renderMyOrders);
