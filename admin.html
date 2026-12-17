@@ -270,7 +270,41 @@
 
   </style>
   <link rel="stylesheet" href="redesign.css?v=2">
-<style>*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style>
+
+  <style id="am-classic-admin-theme">
+    :root{--am-ink:#172337;--am-navy:#10243b;--am-blue:#203d5c;--am-gold:#c6a45a;--am-paper:#f4f2ed;--am-line:#e7e1d5}
+    body{background:radial-gradient(circle at 8% 0%,#fff 0,#f6f5f1 42%,#edf1f5 100%);color:var(--am-ink)}
+    .admin-shell{max-width:1440px;margin:0 auto;padding:28px clamp(14px,3vw,38px) 60px;animation:amFadeUp .55s ease both}
+    .am-admin-header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 26px;margin:0 0 22px;border:1px solid rgba(198,164,90,.42);border-radius:18px;background:linear-gradient(118deg,#0d2036 0%,#183653 58%,#294663 100%);color:#fff;box-shadow:0 16px 38px rgba(16,36,59,.16);overflow:hidden}
+    .am-admin-header:after{content:"AM";position:absolute;right:19%;top:-55px;font: bold 190px Georgia,serif;color:rgba(255,255,255,.035);pointer-events:none}
+    .am-admin-brand{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+    .am-admin-mark{width:58px;height:58px;display:grid;place-items:center;flex:none;border:1px solid var(--am-gold);border-radius:13px;color:#f1d99b;font:26px Georgia,serif;box-shadow:inset 0 0 0 4px rgba(255,255,255,.035),0 6px 18px rgba(0,0,0,.16)}
+    .am-admin-kicker{font-size:9px;letter-spacing:2.1px;color:#e4c985;font-weight:800;margin-bottom:5px}
+    .am-admin-header h1{margin:0;color:#fff;font:normal clamp(23px,3vw,31px) Georgia,serif;letter-spacing:.2px}
+    .am-admin-header p{margin:5px 0 0;color:#c8d3df;font-size:12px}
+    .am-admin-header-actions{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+    .am-live-indicator{font-size:11px;color:#e5edf5;white-space:nowrap;display:flex;align-items:center;gap:8px}
+    .am-live-indicator i{width:7px;height:7px;border-radius:50%;background:#65d6a4;box-shadow:0 0 0 4px rgba(101,214,164,.13);animation:amPulse 2s infinite}
+    #logoutButton{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);border-radius:9px;padding:10px 15px;letter-spacing:.5px;font-size:11px;transition:transform .2s,background .2s}
+    #logoutButton:hover{transform:translateY(-2px);background:rgba(255,255,255,.19)}
+    .main-tabs{position:sticky;top:8px;z-index:100;display:flex;gap:5px;margin:0 0 24px;padding:7px;border:1px solid #e7e4dc;border-radius:13px;background:rgba(255,255,255,.91);backdrop-filter:blur(14px);box-shadow:0 7px 22px rgba(25,39,56,.07);border-bottom:1px solid #e7e4dc}
+    .main-tab-btn{position:relative;border-radius:9px;padding:11px 14px;color:#657184;font-size:12px;transition:color .22s,background .22s,transform .22s;white-space:nowrap}
+    .main-tab-btn:hover{background:#f4f1e9;color:var(--am-navy);transform:translateY(-1px)}
+    .main-tab-btn.active{background:linear-gradient(135deg,#142b45,#294765);color:#fff;border:1px solid #c6a45a;box-shadow:0 5px 13px rgba(16,36,59,.16)}
+    .admin-panel{border:1px solid var(--am-line);border-radius:15px;box-shadow:0 8px 24px rgba(28,39,53,.055);transition:box-shadow .22s,border-color .22s}
+    .admin-panel:hover{box-shadow:0 12px 30px rgba(28,39,53,.08);border-color:#d9cfba}
+    .tab-content.active{animation:amFadeUp .32s ease both}
+    .btn,.btn-outline,.admin-tab{transition:transform .18s,box-shadow .18s,background .18s}
+    .btn:hover,.btn-outline:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(16,36,59,.12)}
+    input,select,textarea{transition:border-color .18s,box-shadow .18s}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:#b99a58!important;box-shadow:0 0 0 3px rgba(198,164,90,.15)}
+    @keyframes amFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes amPulse{0%,100%{box-shadow:0 0 0 4px rgba(101,214,164,.13)}50%{box-shadow:0 0 0 7px rgba(101,214,164,.04)}}
+    @media(max-width:760px){.admin-shell{padding:14px 12px 42px}.am-admin-header{padding:17px;border-radius:14px;align-items:flex-start}.am-admin-mark{width:46px;height:46px;font-size:21px}.am-admin-header p{max-width:210px;line-height:1.4}.am-admin-header-actions{flex-direction:column;align-items:flex-end;gap:9px}.am-live-indicator{font-size:9px}.main-tabs{top:4px;overflow-x:auto;flex-wrap:nowrap;padding:6px;scrollbar-width:thin}.main-tab-btn{font-size:11px;padding:10px 12px}.main-tab-btn.active{flex:none}}
+    @media(max-width:420px){.am-admin-header{gap:8px}.am-admin-kicker{font-size:7px;letter-spacing:1.2px}.am-admin-header h1{font-size:21px}.am-admin-header p{font-size:10px}.am-admin-header-actions{gap:7px}#logoutButton{padding:8px 10px;font-size:9px}}
+    @media(prefers-reduced-motion:reduce){.admin-shell,.tab-content.active,.am-live-indicator i{animation:none!important}*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+
 </head>
 <body>
 
@@ -299,10 +333,13 @@
   </div>
 
   <div id="adminView" class="admin-shell">
-    <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
-      <h1>Stock Manager</h1>
-      <button class="btn btn-danger" id="logoutButton">LOG OUT</button>
-    </div>
+    <header class="am-admin-header">
+      <div class="am-admin-brand">
+        <div class="am-admin-mark">AM</div>
+        <div><div class="am-admin-kicker">AARADHYA MART · CONTROL CENTRE</div><h1>Admin Dashboard</h1><p>Manage your store with clarity and control.</p></div>
+      </div>
+      <div class="am-admin-header-actions"><span class="am-live-indicator"><i></i> Admin Workspace</span><button class="btn btn-danger" id="logoutButton">↗ LOG OUT</button></div>
+    </header>
 
     <div class="main-tabs">
       <button class="main-tab-btn" onclick="switchMainTab('dashboard', this)">📊 Dashboard</button>
