@@ -23,7 +23,9 @@
     .product-item-info p { margin: 0; font-size: 12px; color: var(--muted); }
     .product-item-price { font-weight: bold; font-size: 14px; color: var(--navy); }
     .draft-item-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
-    .draft-item-controls input{width:74px;padding:6px;border:1px solid var(--line);border-radius:6px;font-size:12px}
+    .draft-item-controls input,.draft-item-controls select{width:auto;min-width:66px;max-width:112px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px;background:#fff;color:var(--navy)}
+    .draft-item-controls label{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+    .draft-item-controls .variant-static{font-size:12px;color:var(--muted);padding:5px 7px;background:#fff;border:1px solid var(--line);border-radius:7px}
     .draft-item-controls button{border:1px solid #cbd5e1;background:#fff;color:var(--navy);padding:7px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer}
     .draft-item-controls .remove-draft-item{color:#b91c1c;border-color:#fecaca}
     .draft-choice-overlay{position:fixed;inset:0;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;padding:18px;z-index:9999}
@@ -384,14 +386,59 @@
     checkoutForm?.addEventListener("input", saveCheckoutDraft);
     checkoutForm?.addEventListener("change", saveCheckoutDraft);
 
+    function variantOptions(product, key) {
+      const raw = key === "size"
+        ? (product?.sizes ?? product?.sizeOptions ?? product?.availableSizes ?? product?.size)
+        : (product?.colors ?? product?.colorOptions ?? product?.availableColors ?? product?.color);
+      if (Array.isArray(raw)) return [...new Set(raw.map(v => String(v).trim()).filter(Boolean))];
+      if (typeof raw === "string" && /[,|]/.test(raw)) return [...new Set(raw.split(/[,|]/).map(v => v.trim()).filter(Boolean))];
+      return [];
+    }
+    function escapeCheckoutText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
     function renderEditableProducts(imageTag) {
-      const host=document.getElementById("productSummary");
-      host.innerHTML=orderProducts.map((p,i)=>`<div class="product-item-row" data-draft-index="${i}">${imageTag(p.image,p.name)}<div class="product-item-info"><h4>${String(p.name||"Product").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}</h4><div class="draft-item-controls"><label>Size <input data-field="size" value="${String(p.selectedSize||"N/A").replace(/"/g,"&quot;")}" maxlength="30"></label><label>Color <input data-field="color" value="${String(p.selectedColor||"Standard").replace(/"/g,"&quot;")}" maxlength="40"></label><label>Qty <input data-field="qty" type="number" min="1" max="20" value="${Number(p.selectedQty||1)}"></label><button type="button" class="remove-draft-item" data-remove="${i}">Remove</button></div></div><div class="product-item-price">₹${Number(p.finalItemPrice||p.price||0)*Number(p.selectedQty||1)}</div></div>`).join("") || `<p>Your cart is empty. <a href="index.html">Continue shopping</a>.</p>`;
-      const recalc=()=>{currentSubtotal=orderProducts.reduce((sum,item)=>sum+(Number(item.finalItemPrice ?? item.price ?? 0)*Number(item.selectedQty||1)),0);host.querySelectorAll("[data-draft-index]").forEach(row=>{const item=orderProducts[Number(row.dataset.draftIndex)];const price=row.querySelector(".product-item-price");if(price&&item)price.textContent="₹"+(Number(item.finalItemPrice ?? item.price ?? 0)*Number(item.selectedQty||1));});updateTotals();};
-      host.querySelectorAll("[data-field]").forEach(el=>el.addEventListener("change",()=>{const row=el.closest("[data-draft-index]");const item=orderProducts[Number(row.dataset.draftIndex)];if(el.dataset.field==="qty")item.selectedQty=Math.max(1,Math.min(20,Number(el.value)||1));if(el.dataset.field==="size"){item.selectedSize=el.value.trim()||"N/A";item.finalItemPrice=calculateUnitPrice({...item,price:Number(item.basePrice ?? item.price)},item.selectedSize);}if(el.dataset.field==="color")item.selectedColor=el.value.trim()||"Standard";recalc();}));
-      host.querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{orderProducts.splice(Number(btn.dataset.remove),1);renderEditableProducts(imageTag);recalc();}));
+      const host = document.getElementById("productSummary");
+      const optionMarkup = (product, key, selected, label) => {
+        const options = variantOptions(product, key);
+        if (!options.length) return "";
+        const current = String(selected || options[0]);
+        const values = [...new Set([...options, ...(options.includes(current) ? [] : [current])])];
+        return `<label>${label} <select data-field="${key}">${values.map(v => `<option value="${escapeCheckoutText(v)}" ${v === current ? "selected" : ""}>${escapeCheckoutText(v)}</option>`).join("")}</select></label>`;
+      };
+      host.innerHTML = orderProducts.map((p, i) => {
+        const image = p.image || p.imageUrl || p.imageURL || (Array.isArray(p.images) ? p.images[0] : "");
+        const sizeText = variantOptions(p, "size").length ? "" : (p.selectedSize && p.selectedSize !== "N/A" ? `<span class="variant-static">${escapeCheckoutText(p.selectedSize)}</span>` : "");
+        const colorText = variantOptions(p, "color").length ? "" : (p.selectedColor && p.selectedColor !== "Standard" ? `<span class="variant-static">${escapeCheckoutText(p.selectedColor)}</span>` : "");
+        return `<div class="product-item-row" data-draft-index="${i}">${imageTag(image, p.name)}<div class="product-item-info"><h4>${escapeCheckoutText(p.name || "Product")}</h4><div class="draft-item-controls">${optionMarkup(p,"size",p.selectedSize,"Size")}${optionMarkup(p,"color",p.selectedColor,"Color")}${sizeText}${colorText}<label>Qty <input data-field="qty" type="number" min="1" max="20" value="${Math.max(1,Number(p.selectedQty||1))}"></label><button type="button" class="remove-draft-item" data-remove="${i}">Remove</button></div></div><div class="product-item-price">₹${Number(p.finalItemPrice ?? p.price ?? 0)*Number(p.selectedQty||1)}</div></div>`;
+      }).join("") || `<p>Your cart is empty. <a href="index.html">Continue shopping</a>.</p>`;
+      const recalc = () => {
+        currentSubtotal = orderProducts.reduce((sum,item) => sum + Number(item.finalItemPrice ?? item.price ?? 0) * Number(item.selectedQty || 1), 0);
+        host.querySelectorAll("[data-draft-index]").forEach(row => {
+          const item = orderProducts[Number(row.dataset.draftIndex)];
+          const price = row.querySelector(".product-item-price");
+          if (price && item) price.textContent = "₹" + (Number(item.finalItemPrice ?? item.price ?? 0) * Number(item.selectedQty || 1));
+        });
+        updateTotals();
+      };
+      host.querySelectorAll("[data-field]").forEach(el => el.addEventListener("change", () => {
+        const row = el.closest("[data-draft-index]");
+        const item = orderProducts[Number(row.dataset.draftIndex)];
+        if (el.dataset.field === "qty") item.selectedQty = Math.max(1, Math.min(20, Number(el.value) || 1));
+        if (el.dataset.field === "size") {
+          item.selectedSize = el.value;
+          item.finalItemPrice = calculateUnitPrice({...item, price:Number(item.basePrice ?? item.price)}, item.selectedSize);
+        }
+        if (el.dataset.field === "color") item.selectedColor = el.value;
+        recalc();
+      }));
+      host.querySelectorAll("[data-remove]").forEach(btn => btn.addEventListener("click", () => {
+        orderProducts.splice(Number(btn.dataset.remove), 1);
+        renderEditableProducts(imageTag);
+      }));
       recalc();
     }
+
 
     document.addEventListener("DOMContentLoaded", async () => {
       try {
@@ -461,7 +508,11 @@
 
       if (pendingPaymentOrder?.orderId) {
         const savedProducts = Array.isArray(pendingPaymentOrder.products) ? pendingPaymentOrder.products : [];
-        orderProducts = savedProducts.map(p => ({...p, id:p.id || p.productId, selectedSize:p.selectedSize || p.size || "N/A", selectedColor:p.selectedColor || p.color || "Standard", selectedQty:Number(p.selectedQty ?? p.qty ?? 1), finalItemPrice:Number(p.finalItemPrice ?? p.price ?? 0)}));
+        orderProducts = savedProducts.map(saved => {
+          const live = allProducts.find(x => x.id === (saved.id || saved.productId)) || {};
+          const merged = {...saved, ...live, id:live.id || saved.id || saved.productId};
+          return {...merged, image:merged.image || merged.imageUrl || merged.imageURL || (Array.isArray(merged.images) ? merged.images[0] : ""), selectedSize:saved.selectedSize || saved.size || "N/A", selectedColor:saved.selectedColor || saved.color || "Standard", selectedQty:Number(saved.selectedQty ?? saved.qty ?? 1), finalItemPrice:Number(saved.finalItemPrice ?? saved.price ?? merged.price ?? 0)};
+        });
         currentDiscount = Number(pendingPaymentOrder.discount || 0);
         appliedCoupon = String(pendingPaymentOrder.coupon || "");
         document.getElementById("couponCodeInput").value = appliedCoupon;
