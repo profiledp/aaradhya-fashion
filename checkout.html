@@ -132,7 +132,88 @@
   </style>
   <link rel="stylesheet" href="./bottom-nav.css">
   <link rel="stylesheet" href="redesign.css?v=2">
-<style>*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style>
+  <style id="checkout-mobile-polish">
+    /* Checkout page responsive refinement: presentation only; checkout logic unchanged. */
+    .checkout-container { width: min(600px, calc(100% - 32px)); box-sizing: border-box; }
+    .product-item-row { min-width: 0; }
+    .product-item-info { min-width: 0; }
+    .product-item-info h4, .product-item-info p { overflow-wrap: anywhere; }
+    .draft-item-controls { min-width: 0; }
+    .form-group input, .form-group textarea, .coupon-box input { min-width: 0; font: inherit; }
+    .place-order-btn { min-height: 52px; }
+    @media (max-width: 600px) {
+      body { overflow-x: hidden; }
+      .site-header { padding-left: 16px; padding-right: 16px; }
+      .checkout-container {
+        width: calc(100% - 24px); max-width: none; margin: 14px auto 28px;
+        padding: 20px 15px; border-radius: 20px; box-shadow: 0 8px 28px rgba(16,36,59,.07);
+      }
+      .checkout-container h2 { font-size: clamp(27px, 7vw, 34px); line-height: 1.15; margin-bottom: 20px; }
+      .product-summary { padding: 12px; margin-bottom: 18px; border-radius: 14px; }
+      .product-item-row {
+        display: grid; grid-template-columns: 68px minmax(0,1fr) auto; gap: 10px;
+        align-items: start; padding: 4px 0 13px; margin-bottom: 13px;
+      }
+      .product-item-row img { width: 68px; height: 68px; box-sizing: border-box; }
+      .product-item-info { display: contents; }
+      .product-item-info h4 { grid-column: 2; grid-row: 1; align-self: center; font-size: 15px; line-height: 1.3; }
+      .product-item-info p { grid-column: 2 / 4; font-size: 12px; line-height: 1.45; }
+      .product-item-info .draft-item-controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 9px 10px; align-items: center; margin-top: 3px; }
+      .draft-item-controls label { display: inline-flex; gap: 5px; font-size: 12px; white-space: nowrap; }
+      .draft-item-controls input, .draft-item-controls select {
+        min-width: 76px; max-width: 132px; min-height: 42px; padding: 8px 10px;
+        font-size: 14px; border-radius: 10px; box-sizing: border-box;
+      }
+      .draft-item-controls input[data-field="qty"] { width: 68px; min-width: 68px; }
+      .draft-item-controls button { min-height: 40px; padding: 9px 13px; font-size: 12px; border-radius: 9px; }
+      .product-item-price { grid-column: 3; grid-row: 1; align-self: center; font-size: 15px; white-space: nowrap; }
+      .advance-notice { align-items: flex-start; line-height: 1.55; padding: 12px; border-radius: 10px; }
+      .form-group { margin-bottom: 17px; }
+      .form-group label { font-size: 13px; margin-bottom: 7px; }
+      .form-group input, .form-group textarea, .address-section input {
+        width: 100%; min-height: 48px; padding: 12px 13px; font-size: 16px;
+        border-radius: 12px; box-sizing: border-box;
+      }
+      .form-group textarea { min-height: 100px; }
+      .address-section { padding: 15px 13px; margin: 18px 0; border-radius: 14px; }
+      .address-section h3 { font-size: 18px; }
+      .address-help { font-size: 12px; line-height: 1.55; }
+      .address-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+      .location-box { padding: 12px; border-radius: 12px; }
+      .location-actions { display: grid; grid-template-columns: 1fr; }
+      .location-actions .location-btn { width: 100%; min-height: 46px; font-size: 13px; }
+      .payment-options { gap: 10px; }
+      .payment-option { min-height: 50px; display: flex; justify-content: center; align-items: center; padding: 10px; border-radius: 11px; }
+      .coupon-box { gap: 8px; }
+      .coupon-box input { min-height: 46px; padding: 10px 11px; font-size: 14px; }
+      .coupon-box button { min-height: 46px; padding: 10px 14px; border-radius: 9px; }
+      .coupon-card { min-height: 92px; }
+      .coupon-left { min-width: 78px; padding: 12px 9px; }
+      .coupon-left h3 { font-size: 22px; }
+      .coupon-right { padding: 10px 12px; min-width: 0; }
+      .coupon-right h4 { font-size: 13px; }
+      .coupon-right p { line-height: 1.4; }
+      .coupon-code-box { flex-wrap: wrap; }
+      .place-order-btn { min-height: 54px; margin-top: 16px; border-radius: 12px; font-size: 14px; position: relative; }
+      #checkoutForm > div[style*="text-align:right"] { padding: 15px !important; border-radius: 12px !important; }
+      .slip-modal-overlay { padding: 10px; }
+      .slip-box { max-height: 88dvh; border-radius: 14px; }
+    }
+    @media (max-width: 380px) {
+      .checkout-container { width: calc(100% - 16px); padding: 17px 11px; }
+      .product-item-row { grid-template-columns: 58px minmax(0,1fr) auto; gap: 8px; }
+      .product-item-row img { width: 58px; height: 58px; }
+      .draft-item-controls { gap: 8px; }
+      .draft-item-controls input, .draft-item-controls select { min-width: 68px; max-width: 112px; }
+      .draft-item-controls input[data-field="qty"] { width: 60px; min-width: 60px; }
+      .product-item-price { font-size: 14px; }
+      .coupon-left { min-width: 68px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+
 </head>
 <body>
   <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>AARADHYA MART</strong><small>CHECKOUT</small></span></a></header>
