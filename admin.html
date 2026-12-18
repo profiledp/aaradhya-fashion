@@ -1515,7 +1515,16 @@
         if (order.deliveryOtpHash) throw new Error("OTP is already generated for this order. Use the existing OTP; it cannot be replaced.");
         const otp = String(Math.floor(100000 + Math.random() * 900000));
         const hash = await deliveryOtpHash(otp);
-        await updateDoc(orderRef, { deliveryOtpHash: hash, deliveryOtpCreatedAt: new Date().toISOString(), deliveryOtpVerified: false });
+        const createdAt = new Date().toISOString();
+        await updateDoc(orderRef, { deliveryOtpHash: hash, deliveryOtpCreatedAt: createdAt, deliveryOtpVerified: false });
+        // Store a customer-visible copy only in the public tracking document.
+        // Anyone who knows the Order ID may be able to view this code; see the warning in the UI.
+        const publicOrderId = String(order.orderId || orderDocId);
+        await setDoc(doc(db, "orderTracking", publicOrderId), {
+          orderId: publicOrderId,
+          deliveryOtpForCustomer: otp,
+          deliveryOtpCreatedAt: createdAt
+        }, { merge: true });
         const phone = String(order.customerPhone || "").replace(/\D/g, "");
         const orderId = String(order.orderId || orderDocId);
         const message = `Aaradhya Mart delivery OTP for Order ${orderId} is ${otp}. Please share this OTP only when receiving your parcel.`;
@@ -1687,6 +1696,7 @@
             if (newStatus === "Delivered") {
               trackingUpdates.deliveryOtpVerified = true;
               trackingUpdates.deliveredAt = timeStr;
+              trackingUpdates.deliveryOtpForCustomer = "";
             }
             if (newStatus === "Cancelled" && cancellation) {
               trackingUpdates.cancellationReason = cancellation.reason;
