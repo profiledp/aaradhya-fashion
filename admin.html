@@ -1188,6 +1188,7 @@
             <p><strong>Address:</strong> ${o.address}</p>
             <p><strong>Products:</strong><br> ${itemsStr}</p>
             <p><strong>Total:</strong> ₹${o.totalAmount} | <strong>Payment:</strong> ${o.paymentMode}</p>
+            ${o.status === 'Out for Delivery' ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:9px;"><strong style="width:100%;font-size:12px;color:#5b21b6;">🚚 Delivery OTP</strong>${o.deliveryOtpHash ? `<span style="font-size:12px;color:#166534;">OTP generated — waiting for customer verification.</span><button class="btn" style="padding:7px 11px;font-size:11px;background:#6d28d9;" onclick="verifyDeliveryOtp('${d.id}')">✓ Verify OTP & Deliver</button>` : `<button class="btn" style="padding:7px 11px;font-size:11px;background:#6d28d9;" onclick="setDeliveryOtp('${d.id}')">Generate OTP & WhatsApp</button>`}</div>` : (o.status === 'Delivered' && o.deliveryOtpVerified ? `<p style="font-size:12px;color:#15803d;font-weight:700;">✓ Delivery OTP Verified</p>` : '')}
             <p><strong>UPI status:</strong> <span style="font-weight:700;color:${o.paymentStatus === 'Verified' ? '#15803d' : o.paymentStatus === 'Rejected' ? '#dc2626' : '#b45309'}">${o.paymentStatus || 'Not submitted'}</span>
               ${o.paymentAmount != null ? ` | <strong>Paid now:</strong> ₹${Number(o.paymentAmount).toLocaleString('en-IN')}` : ""}
               ${o.remainingAmount != null ? ` | <strong>Balance:</strong> ₹${Number(o.remainingAmount).toLocaleString('en-IN')}` : ""}
@@ -1385,6 +1386,10 @@
         }
         return;
       }
+      if (nextStatus === "Delivered") {
+        await window.verifyDeliveryOtp(id, select);
+        return;
+      }
       await updateOrder(id, nextStatus, select);
       select.dataset.previousStatus = nextStatus;
     };
@@ -1426,10 +1431,43 @@
       }
     });
 
+    // Delivery OTP: generated once per order; remains valid until successful delivery.
+    async function deliveryOtpHash(code) {
+      const bytes = new TextEncoder().encode(String(code));
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    }
+    window.setDeliveryOtp = async function(orderDocId) {
+      try {
+        const orderRef = doc(db, "orders", orderDocId);
+        const snap = await getDoc(orderRef);
+        if (!snap.exists()) throw new Error("Order not found.");
+        const order = snap.data();
+        if (order.status !== "Out for Delivery") throw new Error("First set order status to Out for Delivery.");
+        if (order.deliveryOtpHash) throw new Error("OTP is already generated for this order. Use the existing OTP; it cannot be replaced.");
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        const hash = await deliveryOtpHash(otp);
+        await updateDoc(orderRef, { deliveryOtpHash: hash, deliveryOtpCreatedAt: new Date().toISOString(), deliveryOtpVerified: false });
+        const phone = String(order.customerPhone || "").replace(/\D/g, "");
+        const orderId = String(order.orderId || orderDocId);
+        const message = `Aaradhya Mart delivery OTP for Order ${orderId} is ${otp}. Please share this OTP only when receiving your parcel.`;
+        alert(`Delivery OTP for ${orderId}: ${otp}\n\nPlease send it to the customer on WhatsApp. Keep this OTP safely; it cannot be recovered from Firebase.`);
+        if (phone) window.open(`https://wa.me/${phone.length === 10 ? "91" : ""}${phone}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+        else alert("Customer phone number is missing. Share the OTP manually.");
+        if (typeof loadOrders === "function") loadOrders();
+      } catch (error) { showToast(error.message || "Could not generate delivery OTP.", "error"); }
+    };
+    window.verifyDeliveryOtp = async function(orderDocId, selectElement = null) {
+      const entered = prompt("Enter the 6-digit OTP shared by the customer:");
+      if (entered === null) { if (selectElement) selectElement.value = selectElement.dataset.previousStatus || "Out for Delivery"; return; }
+      if (!/^\d{6}$/.test(entered.trim())) { showToast("Please enter a valid 6-digit OTP.", "error"); if (selectElement) selectElement.value = selectElement.dataset.previousStatus || "Out for Delivery"; return; }
+      await updateOrder(orderDocId, "Delivered", selectElement || { dataset: { previousStatus: "Out for Delivery" }, set disabled(v) {}, set className(v) {}, set value(v) {} }, null, entered.trim());
+    };
+
     // Stock is deducted exactly once when an order moves to Confirmed.
     // A cancellation restores stock only if this order previously deducted it.
     // All product stock updates and the order flag/status are committed atomically.
-    window.updateOrder = async (id, newStatus, sel, cancellation = null) => {
+    window.updateOrder = async (id, newStatus, sel, cancellation = null, deliveryOtpInput = null) => {
       const previousValue = sel.dataset.previousStatus || "Pending";
       try {
         sel.disabled = true;
@@ -1440,6 +1478,14 @@
           const orderData = orderSnap.data();
           const oldStatus = orderData.status || "Pending";
           if (oldStatus === newStatus) return;
+          let otpVerifiedHash = null;
+          if (newStatus === "Delivered") {
+            if (oldStatus !== "Out for Delivery") throw new Error("Order must be Out for Delivery before it can be marked Delivered.");
+            if (!orderData.deliveryOtpHash) throw new Error("Generate the delivery OTP first.");
+            if (!deliveryOtpInput || !/^\d{6}$/.test(String(deliveryOtpInput))) throw new Error("A valid 6-digit delivery OTP is required.");
+            otpVerifiedHash = await deliveryOtpHash(deliveryOtpInput);
+            if (otpVerifiedHash !== orderData.deliveryOtpHash) throw new Error("Incorrect OTP. Order is still Out for Delivery.");
+          }
 
           // Keep public order-tracking record synchronized with Admin status.
           const trackingRef = orderData.orderId ? doc(db, "orderTracking", orderData.orderId) : null;
@@ -1495,11 +1541,21 @@
           }
           if (shouldDeduct) updates.stockDeducted = true;
           if (shouldRestock) updates.stockDeducted = false;
+          if (newStatus === "Delivered") {
+            updates.deliveryOtpVerified = true;
+            updates.deliveryOtpVerifiedAt = timeStr;
+            updates.deliveredAt = timeStr;
+            updates.deliveryOtpHash = "";
+          }
           transaction.update(orderRef, updates);
           if (trackingRef) {
             const trackingData = trackingSnap && trackingSnap.exists() ? trackingSnap.data() : {};
             const trackingHistory = { ...(trackingData.statusHistory || orderData.statusHistory || {}), [newStatus]: timeStr };
             const trackingUpdates = { orderId: orderData.orderId, status: newStatus, statusHistory: trackingHistory };
+            if (newStatus === "Delivered") {
+              trackingUpdates.deliveryOtpVerified = true;
+              trackingUpdates.deliveredAt = timeStr;
+            }
             if (newStatus === "Cancelled" && cancellation) {
               trackingUpdates.cancellationReason = cancellation.reason;
               trackingUpdates.cancellationDetails = cancellation.details || "";
