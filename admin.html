@@ -268,6 +268,23 @@
     #amConfirmDialog #amConfirmOk:hover { background:#10243b; }
     @media(max-width:600px){ #tab-dashboard #dashboardCards{grid-template-columns:repeat(2,minmax(0,1fr));} #tab-dashboard .admin-panel h2{font-size:18px;} }
 
+
+    /* Premium Delivery OTP modal */
+    .am-otp-overlay{position:fixed;inset:0;z-index:99999;background:rgba(10,20,35,.66);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+    .am-otp-modal{width:min(100%,430px);background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.28);font-family:Arial,sans-serif;animation:amOtpIn .2s ease-out}
+    .am-otp-head{background:linear-gradient(135deg,#10243b,#1e3a5f);color:#fff;padding:22px 24px;position:relative}
+    .am-otp-mark{width:42px;height:42px;border:1px solid #d4af37;border-radius:12px;display:grid;place-items:center;color:#e3c66b;font: bold 17px Georgia,serif;margin-bottom:13px}
+    .am-otp-head h3{margin:0;font-size:19px;letter-spacing:.1px}.am-otp-head p{margin:7px 0 0;color:#dbe4ef;font-size:12px;line-height:1.5}
+    .am-otp-body{padding:23px 24px 24px}.am-otp-label{text-align:center;color:#64748b;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+    .am-otp-code{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 8px}.am-otp-code strong{font-size:34px;letter-spacing:7px;color:#10243b;font-variant-numeric:tabular-nums}
+    .am-otp-copy{border:1px solid #d7dee8;background:#f8fafc;border-radius:9px;padding:9px 11px;font-weight:700;color:#243b58;cursor:pointer}
+    .am-otp-order{font-size:11px;color:#64748b;text-align:center;overflow-wrap:anywhere;margin:0 0 18px}
+    .am-otp-note{display:flex;gap:10px;background:#fff8e6;border:1px solid #f2dfaa;color:#765719;padding:12px;border-radius:11px;font-size:12px;line-height:1.5;margin:16px 0 19px}
+    .am-otp-actions{display:flex;gap:10px}.am-otp-actions button{flex:1;border:0;border-radius:10px;padding:13px 10px;font-size:13px;font-weight:700;cursor:pointer}
+    .am-otp-send{background:#10243b;color:#fff}.am-otp-close{background:#f1f4f8;color:#334155}.am-otp-actions button:focus-visible,.am-otp-copy:focus-visible{outline:3px solid #d4af37;outline-offset:2px}
+    @keyframes amOtpIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(max-width:420px){.am-otp-body{padding:20px 17px}.am-otp-head{padding:19px}.am-otp-code strong{font-size:29px;letter-spacing:5px}.am-otp-actions{flex-direction:column}}
+
   </style>
   <link rel="stylesheet" href="redesign.css?v=2">
 
@@ -1437,6 +1454,49 @@
       const digest = await crypto.subtle.digest("SHA-256", bytes);
       return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
     }
+
+    function showDeliveryOtpModal({ orderId, otp, phone, message }) {
+      const overlay = document.createElement("div");
+      overlay.className = "am-otp-overlay";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-labelledby", "amOtpTitle");
+      const hasPhone = Boolean(phone);
+      overlay.innerHTML = `
+        <section class="am-otp-modal">
+          <header class="am-otp-head"><div class="am-otp-mark">AM</div><h3 id="amOtpTitle">Delivery OTP Generated</h3><p>A secure delivery code has been created for this order.</p></header>
+          <div class="am-otp-body">
+            <div class="am-otp-label">Customer delivery code</div>
+            <div class="am-otp-code"><strong id="amOtpValue"></strong><button type="button" class="am-otp-copy" id="amOtpCopy">Copy</button></div>
+            <p class="am-otp-order" id="amOtpOrder"></p>
+            <div class="am-otp-note"><span aria-hidden="true">⚠</span><span>Share this OTP with the customer on WhatsApp. Keep it safe: it is shown only once and cannot be recovered from Firebase.</span></div>
+            <div class="am-otp-actions"><button type="button" class="am-otp-close" id="amOtpClose">Close</button><button type="button" class="am-otp-send" id="amOtpSend">${hasPhone ? "Open WhatsApp" : "Copy OTP & Close"}</button></div>
+          </div>
+        </section>`;
+      document.body.appendChild(overlay);
+      overlay.querySelector("#amOtpValue").textContent = otp;
+      overlay.querySelector("#amOtpOrder").textContent = `Order ID: ${orderId}`;
+      const close = () => overlay.remove();
+      overlay.querySelector("#amOtpCopy").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(otp); showToast("Delivery OTP copied.", "success"); }
+        catch (_) { showToast("Copy not available. Please note the OTP manually.", "error"); }
+      });
+      overlay.querySelector("#amOtpClose").addEventListener("click", close);
+      overlay.querySelector("#amOtpSend").addEventListener("click", async () => {
+        if (hasPhone) {
+          window.open(`https://wa.me/${phone.length === 10 ? "91" : ""}${phone}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+        } else {
+          try { await navigator.clipboard.writeText(otp); showToast("OTP copied. Share it with the customer manually.", "success"); }
+          catch (_) { showToast("Please note the OTP and share it manually.", "error"); }
+        }
+        close();
+      });
+      overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+      const onKey = e => { if (e.key === "Escape") { close(); document.removeEventListener("keydown", onKey); } };
+      document.addEventListener("keydown", onKey);
+      overlay.querySelector("#amOtpClose").focus();
+    }
+
     window.setDeliveryOtp = async function(orderDocId) {
       try {
         const orderRef = doc(db, "orders", orderDocId);
@@ -1451,9 +1511,7 @@
         const phone = String(order.customerPhone || "").replace(/\D/g, "");
         const orderId = String(order.orderId || orderDocId);
         const message = `Aaradhya Mart delivery OTP for Order ${orderId} is ${otp}. Please share this OTP only when receiving your parcel.`;
-        alert(`Delivery OTP for ${orderId}: ${otp}\n\nPlease send it to the customer on WhatsApp. Keep this OTP safely; it cannot be recovered from Firebase.`);
-        if (phone) window.open(`https://wa.me/${phone.length === 10 ? "91" : ""}${phone}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
-        else alert("Customer phone number is missing. Share the OTP manually.");
+        showDeliveryOtpModal({ orderId, otp, phone, message });
         if (typeof loadOrders === "function") loadOrders();
       } catch (error) { showToast(error.message || "Could not generate delivery OTP.", "error"); }
     };
