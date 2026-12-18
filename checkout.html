@@ -227,6 +227,36 @@
     }
   </style>
 
+<style id="cod-notice-highlight">
+  .advance-notice {
+    display:block !important; margin:0 0 18px; padding:14px 15px;
+    background:linear-gradient(135deg,#fff7df 0%,#fffaf0 100%);
+    border:1px solid #f2c66d; border-left:5px solid #d97706;
+    border-radius:12px; color:#78350f; box-shadow:0 4px 13px rgba(180,83,9,.10);
+    font-size:13px; line-height:1.5;
+  }
+  .advance-notice-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .advance-notice-icon { font-size:19px; line-height:1; }
+  .advance-notice-heading > strong { color:#713f12; font-size:15px; }
+  .advance-required-badge {
+    display:inline-flex; align-items:center; border-radius:6px; padding:5px 8px;
+    background:#b45309; color:#fff; font-size:10px; font-weight:800; letter-spacing:.35px;
+  }
+  .advance-notice > p { margin:10px 0; color:#854d0e; }
+  .advance-notice > p strong { color:#7c2d12; }
+  .draft-validity {
+    display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:8px 10px;
+    background:rgba(255,255,255,.75); border:1px dashed #e7b75c;
+    border-radius:8px; color:#854d0e; font-size:12px;
+  }
+  .draft-validity strong { color:#7c2d12; }
+  .advance-notice[hidden] { display:none !important; }
+  @media(max-width:600px) {
+    .advance-notice { padding:12px; }
+    .advance-notice-heading > strong { font-size:14px; }
+    .advance-required-badge { font-size:9px; }
+  }
+</style>
 </head>
 <body>
   <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>AARADHYA MART</strong><small>CHECKOUT</small></span></a></header>
@@ -254,10 +284,13 @@
       </section>
 
       <div class="advance-notice" id="codAdvanceNotice" role="note">
-        <span class="advance-notice-icon" aria-hidden="true">⚠️</span>
-        <span><strong>Cash on Delivery (COD) – 20% Advance Required</strong>
-          <small>COD order confirm karne ke liye 20% advance payment dena hoga. Checkout draft sirf 30 minutes tak valid rahega.</small>
-        </span>
+        <div class="advance-notice-heading">
+          <span class="advance-notice-icon" aria-hidden="true">⚠️</span>
+          <strong>Cash on Delivery (COD)</strong>
+          <span class="advance-required-badge">20% ADVANCE REQUIRED</span>
+        </div>
+        <p>Order confirm karne ke liye total order amount ka <strong>20% advance payment</strong> dena hoga.</p>
+        <div class="draft-validity"><span aria-hidden="true">⏱️</span> Checkout draft sirf <strong>30 minutes</strong> tak valid rahega.</div>
       </div>
 
       <form id="checkoutForm">
