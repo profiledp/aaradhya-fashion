@@ -716,9 +716,28 @@ function stockBadgeHtml(p) {
     }
 
     function addToCart(id, unit, color) {
-      let cart = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]"); 
-      cart.push({ id: id, size: unit, color: color, qty: 1 });
-      localStorage.setItem("aaradhyaMartCart", JSON.stringify(cart)); showToast(); updateGlobalCart();
+      const product = products.find(p => String(p.id) === String(id));
+      if (!product) { showToast("Product not found. Please refresh the page."); return false; }
+      const rawStock = product.stock;
+      const stockKnown = rawStock !== undefined && rawStock !== null && rawStock !== "" && Number.isFinite(Number(rawStock));
+      const stock = stockKnown ? Math.max(0, Number(rawStock)) : Infinity;
+      if (stockKnown && stock <= 0) { showToast("This product is out of stock."); return false; }
+
+      let cart = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]");
+        cart = Array.isArray(saved) ? saved : [];
+      } catch (error) { cart = []; }
+      const selectedSize = unit || "Standard";
+      const selectedColor = color || "Standard";
+      const existing = cart.find(item => String(item.id) === String(id) && (item.size || "Standard") === selectedSize && (item.color || "Standard") === selectedColor);
+      const currentQty = existing ? Math.max(0, Number(existing.qty) || 0) : 0;
+      if (currentQty + 1 > stock) { showToast(`Only ${stock} item(s) available.`); return false; }
+      if (existing) existing.qty = currentQty + 1;
+      else cart.push({ id, size: selectedSize, color: selectedColor, qty: 1 });
+      localStorage.setItem("aaradhyaMartCart", JSON.stringify(cart));
+      showToast(); updateGlobalCart();
+      return true;
     }
 
     function showToast() {
