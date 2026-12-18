@@ -216,7 +216,8 @@
       const idx = Math.max(0, STATUS_ORDER.indexOf(status));
       const progress = idx * 25;
       const delivered = status === "Delivered";
-      return `<div class="tracker-wrap ${delivered ? "is-delivered" : ""}" style="--track-progress:${progress}%"><div class="tracker-steps"><div class="tracker-progress-line" style="width:${progress}%"></div><div class="tracker-delivery-truck" aria-hidden="true" title="Current order status">🚚</div>${LABELS.map((label,i)=>`<div class="step ${i <= idx ? "active" : ""} ${i === idx ? "current" : ""}"><div class="step-icon">${i < idx ? "✓" : i === idx ? (delivered ? "✓" : "●") : "○"}</div><div class="step-label">${label}</div>${history[label] ? `<div class="step-time">${safeText(history[label])}</div>` : ""}</div>`).join("")}</div></div>`;
+      const deliveryProof = delivered && record.deliveryOtpVerified === true ? `<div style="margin:14px 0;padding:12px 14px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;color:#166534;font-size:13px;font-weight:700;">✓ Delivery OTP Verified — your order delivery has been confirmed.</div>` : "";
+      return `${deliveryProof}<div class="tracker-wrap ${delivered ? "is-delivered" : ""}" style="--track-progress:${progress}%"><div class="tracker-steps"><div class="tracker-progress-line" style="width:${progress}%"></div><div class="tracker-delivery-truck" aria-hidden="true" title="Current order status">🚚</div>${LABELS.map((label,i)=>`<div class="step ${i <= idx ? "active" : ""} ${i === idx ? "current" : ""}"><div class="step-icon">${i < idx ? "✓" : i === idx ? (delivered ? "✓" : "●") : "○"}</div><div class="step-label">${label}</div>${history[label] ? `<div class="step-time">${safeText(history[label])}</div>` : ""}</div>`).join("")}</div></div>`;
     }
     const resultsDiv = document.getElementById("orderResults");
     const errorMsg = document.getElementById("errorMsg");
