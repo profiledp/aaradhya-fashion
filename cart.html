@@ -35,6 +35,14 @@
       .cart-page-title { font-size: 24px; }
     }
   </style>
+
+  <style>
+    .qty-box button{width:32px;height:34px;border:0;background:#f1f5f9;color:#10243b;font-size:18px;font-weight:700;cursor:pointer}
+    .qty-box button:disabled{opacity:.35;cursor:not-allowed}
+    .qty-box input{width:42px;height:34px;box-sizing:border-box}
+    .cart-summary button:disabled{pointer-events:none}
+    @media(max-width:650px){.cart-page-wrap{margin:22px auto;padding:0 12px}.cart-item{gap:12px}.cart-item-details{width:100%}.cart-item-actions{gap:12px}.qty-box button{width:36px;height:38px}.qty-box input{height:38px}}
+  </style>
   <link rel="stylesheet" href="./bottom-nav.css">
   <link rel="stylesheet" href="redesign.css?v=2">
 </head>
@@ -80,83 +88,123 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-    const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
+    const firebaseConfig = { apiKey: "AIzaSyAffhI69-bpiezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
     const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+    const CART_KEY = "aaradhyaMartCart";
     let allProducts = []; let cartData = [];
+    const money = value => Number(value || 0).toLocaleString("en-IN");
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const readCart = () => { try { const value = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); return Array.isArray(value) ? value : []; } catch { return []; } };
+    const saveCart = () => localStorage.setItem(CART_KEY, JSON.stringify(cartData));
 
     async function initCart() {
       try {
-        const savedCart = localStorage.getItem("aaradhyaMartCart"); cartData = savedCart ? JSON.parse(savedCart) : [];
+        cartData = readCart();
         const querySnapshot = await getDocs(collection(db, "products"));
-        allProducts = []; querySnapshot.forEach((doc) => { allProducts.push({ id: doc.id, ...doc.data() }); });
-        
-        const initialLength = cartData.length;
-        cartData = cartData.filter(item => allProducts.some(p => String(p.id) === String(item.id)));
-        if(cartData.length !== initialLength) localStorage.setItem("aaradhyaMartCart", JSON.stringify(cartData));
-        
+        allProducts = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const before = cartData.length;
+        cartData = cartData.filter(item => item && allProducts.some(product => String(product.id) === String(item.id)));
+        if (cartData.length !== before) saveCart();
         renderCart();
       } catch (error) {
-        document.getElementById("loadingCart").innerHTML = "<span style='color:red'>Error loading cart.</span>";
+        console.error("Cart load failed:", error);
+        document.getElementById("loadingCart").innerHTML = "<span style='color:#b91c1c'>Unable to load your cart. Please refresh and try again.</span>";
       }
     }
 
     function renderCart() {
       document.getElementById("loadingCart").style.display = "none";
-      const container = document.getElementById("cartItemsList"); const summary = document.getElementById("cartSummary");
-      const empty = document.getElementById("emptyCart"); const clearBtn = document.getElementById("clearCartBtn");
-      
-      if (cartData.length === 0) { container.innerHTML = ""; summary.style.display = "none"; empty.style.display = "block"; clearBtn.style.display = "none"; return; }
-      
+      const container = document.getElementById("cartItemsList");
+      const summary = document.getElementById("cartSummary");
+      const empty = document.getElementById("emptyCart");
+      const clearBtn = document.getElementById("clearCartBtn");
+      if (!cartData.length) {
+        container.innerHTML = ""; summary.style.display = "none"; empty.style.display = "block"; clearBtn.style.display = "none";
+        return;
+      }
       empty.style.display = "none"; summary.style.display = "block"; clearBtn.style.display = "block";
-      let total = 0; let html = "";
-
-      cartData.forEach((item, index) => {
-        const p = allProducts.find(x => String(x.id) === String(item.id)); if (!p) return;
-        const priceToUse = item.price || p.price; // Use calculated price if exists
-        const itemTotal = Number(priceToUse) * Number(item.qty || 1); 
-        total += itemTotal;
-        const firstImg = p.image ? p.image.split(',')[0].trim() : 'https://placehold.co/100';
-
-        html += `
-          <div class="cart-item">
-            <img src="${firstImg}" class="cart-item-img" alt="${p.name}">
-            <div class="cart-item-details">
-              <h4>${p.name}</h4>
-              <p>Size: ${item.size} | Colour: ${item.color || 'Standard'}</p>
-              <p>Store: ${p.store}</p>
-              <div class="cart-item-price">₹${priceToUse}</div>
+      let total = 0; let hasUnavailable = false;
+      const html = cartData.map((item, index) => {
+        const product = allProducts.find(p => String(p.id) === String(item.id));
+        if (!product) return "";
+        const rawStock = product.stock;
+        const stockKnown = rawStock !== undefined && rawStock !== null && rawStock !== "" && Number.isFinite(Number(rawStock));
+        const stock = stockKnown ? Math.max(0, Number(rawStock)) : null;
+        const qty = Math.max(1, parseInt(item.qty, 10) || 1);
+        const unavailable = stockKnown && stock <= 0;
+        const overStock = stockKnown && qty > stock;
+        if (unavailable || overStock) hasUnavailable = true;
+        const price = Number(item.price ?? product.price ?? 0);
+        const lineTotal = price * qty; total += lineTotal;
+        const image = product.image ? String(product.image).split(",")[0].trim() : "https://placehold.co/100";
+        const stockText = unavailable ? "Out of stock — remove this item to continue" : overStock ? `Only ${stock} available — reduce quantity` : stockKnown && stock < 10 ? `Low stock: ${stock} left` : "";
+        return `<div class="cart-item">
+          <img src="${escapeHtml(image)}" class="cart-item-img" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/100'">
+          <div class="cart-item-details">
+            <h4>${escapeHtml(product.name || "Product")}</h4>
+            <p>Size/Unit: ${escapeHtml(item.size || "Standard")} | Colour: ${escapeHtml(item.color || "Standard")}</p>
+            <p>Store: ${escapeHtml(product.store || "Aaradhya Mart")}</p>
+            <div class="cart-item-price">₹${money(price)} × ${qty} = ₹${money(lineTotal)}</div>
+            ${stockText ? `<p style="color:${unavailable || overStock ? '#b91c1c' : '#986900'};font-weight:700;margin-top:6px">${stockText}</p>` : ""}
+          </div>
+          <div class="cart-item-actions">
+            <button class="btn-remove" type="button" onclick="removeFromCart(${index})">Remove</button>
+            <div class="qty-box" aria-label="Quantity controls">
+              <button type="button" aria-label="Decrease quantity" onclick="changeQty(${index},-1)" ${qty <= 1 || unavailable ? "disabled" : ""}>−</button>
+              <input type="number" value="${qty}" min="1" ${stockKnown ? `max="${stock}"` : ""} aria-label="Quantity" onchange="updateQty(${index},this.value)" ${unavailable ? "disabled" : ""}>
+              <button type="button" aria-label="Increase quantity" onclick="changeQty(${index},1)" ${unavailable || (stockKnown && qty >= stock) ? "disabled" : ""}>+</button>
             </div>
-            <div class="cart-item-actions">
-              <button class="btn-remove" onclick="removeFromCart(${index})">Remove</button>
-              <div class="qty-box"><input type="number" value="${item.qty}" min="1" max="${p.stock}" onchange="updateQty(${index}, this.value)"></div>
-            </div>
-          </div>`;
-      });
+          </div>
+        </div>`;
+      }).join("");
       container.innerHTML = html;
-      document.getElementById("cartTotal").textContent = total.toLocaleString("en-IN");
+      document.getElementById("cartTotal").textContent = money(total);
+      const checkoutButton = document.querySelector("#cartSummary button");
+      if (checkoutButton) {
+        checkoutButton.disabled = hasUnavailable;
+        checkoutButton.style.opacity = hasUnavailable ? ".55" : "1";
+        checkoutButton.style.cursor = hasUnavailable ? "not-allowed" : "pointer";
+        checkoutButton.textContent = hasUnavailable ? "UPDATE CART TO CONTINUE" : "PROCEED TO CHECKOUT ↗";
+      }
     }
 
     window.updateQty = function(index, newQty) {
-      let qty = parseInt(newQty); if (isNaN(qty) || qty < 1) qty = 1;
-      const p = allProducts.find(x => String(x.id) === String(cartData[index].id));
-      if (qty > Number(p.stock)) { showToast("Only "+p.stock+" items available!"); qty = p.stock; }
-      cartData[index].qty = qty; localStorage.setItem("aaradhyaMartCart", JSON.stringify(cartData)); renderCart();
-    }
-
-    window.removeFromCart = function(index) { cartData.splice(index, 1); localStorage.setItem("aaradhyaMartCart", JSON.stringify(cartData)); renderCart(); }
-    window.proceedToCheckout = function() { if(cartData.length > 0) window.location.href = "checkout.html"; }
-
+      const item = cartData[index]; if (!item) return;
+      const product = allProducts.find(p => String(p.id) === String(item.id)); if (!product) return;
+      let qty = Number.parseInt(newQty, 10);
+      if (!Number.isInteger(qty) || qty < 1) qty = 1;
+      const stockKnown = product.stock !== undefined && product.stock !== null && product.stock !== "" && Number.isFinite(Number(product.stock));
+      if (stockKnown && Number(product.stock) <= 0) { showToast("This product is out of stock. Please remove it."); renderCart(); return; }
+      if (stockKnown && qty > Number(product.stock)) { showToast(`Only ${Number(product.stock)} item(s) available.`); qty = Number(product.stock); }
+      item.qty = qty; saveCart(); renderCart();
+    };
+    window.changeQty = function(index, delta) {
+      const item = cartData[index]; if (!item) return;
+      window.updateQty(index, (Number(item.qty) || 1) + Number(delta));
+    };
+    window.removeFromCart = function(index) { cartData.splice(index, 1); saveCart(); renderCart(); };
+    window.proceedToCheckout = function() {
+      if (!cartData.length) return;
+      const invalid = cartData.some(item => {
+        const product = allProducts.find(p => String(p.id) === String(item.id));
+        if (!product) return true;
+        const known = product.stock !== undefined && product.stock !== null && product.stock !== "" && Number.isFinite(Number(product.stock));
+        return known && (Number(product.stock) <= 0 || Number(item.qty || 1) > Number(product.stock));
+      });
+      if (invalid) { showToast("Please check product stock and quantity before checkout."); renderCart(); return; }
+      window.location.href = "checkout.html";
+    };
     document.getElementById("clearCartBtn").onclick = () => { document.getElementById("clearCartModal").style.opacity = "1"; document.getElementById("clearCartModal").style.visibility = "visible"; };
-    window.closeClearModal = function() { document.getElementById("clearCartModal").style.opacity = "0"; document.getElementById("clearCartModal").style.visibility = "hidden"; }
-    window.confirmClearCart = function() { localStorage.removeItem("aaradhyaMartCart"); cartData = []; renderCart(); closeClearModal(); }
-
-    function showToast(msg) {
-      let t = document.querySelector('.toast-notification'); if(t) t.remove();
-      const toast = document.createElement('div'); toast.className='toast-notification'; toast.innerHTML = `<span class="toast-icon">⚠️</span> ${msg}`;
-      document.body.appendChild(toast); setTimeout(()=>toast.classList.add('show'),10);
-      setTimeout(()=>{toast.classList.remove('show'); setTimeout(()=>toast.remove(),400);},3000);
+    window.closeClearModal = function() { document.getElementById("clearCartModal").style.opacity = "0"; document.getElementById("clearCartModal").style.visibility = "hidden"; };
+    window.confirmClearCart = function() { localStorage.removeItem(CART_KEY); cartData = []; renderCart(); closeClearModal(); };
+    function showToast(message) {
+      let toast = document.querySelector(".toast-notification"); if (toast) toast.remove();
+      toast = document.createElement("div"); toast.className = "toast-notification";
+      const icon = document.createElement("span"); icon.className = "toast-icon"; icon.textContent = "⚠️";
+      toast.append(icon, document.createTextNode(" " + message)); document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add("show"), 10);
+      setTimeout(() => { toast.classList.remove("show"); setTimeout(() => toast.remove(), 400); }, 3000);
     }
-
     document.addEventListener("DOMContentLoaded", initCart);
   </script>
   <script src="./bottom-nav.js" defer></script>
