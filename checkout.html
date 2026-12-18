@@ -72,7 +72,14 @@
     .coupon-card::after { bottom: -8px; border-top-color: transparent; border-right-color: transparent; transform: rotate(45deg); }
 
     .place-order-btn { width: 100%; padding: 16px; background: var(--navy); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 20px; }
-    .advance-notice { background: #e0f2fe; border: 1px dashed #7dd3fc; color: #0369a1; padding: 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+    .delivery-estimate { display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:13px 14px; border:1px solid #bae6fd; border-radius:10px; background:#e0f2fe; color:#075985; font-size:13px; line-height:1.45; }
+    .delivery-estimate-icon { flex:0 0 auto; font-size:20px; }
+    #estDeliveryDate { color:#0c4a6e; }
+    .advance-notice { display:flex; align-items:flex-start; gap:10px; margin:0 0 18px; padding:13px 14px; border:1px solid #f5d58a; border-left:4px solid #d99a19; border-radius:10px; background:#fffbeb; color:#854d0e; font-size:12px; line-height:1.5; }
+    .advance-notice-icon { flex:0 0 auto; font-size:17px; }
+    .advance-notice strong { display:block; color:#78350f; font-size:13px; margin-bottom:3px; }
+    .advance-notice small { display:block; color:#92400e; font-size:12px; line-height:1.5; }
+    .advance-notice[hidden] { display:none !important; }
     
 
     /* Complete delivery address + optional GPS location */
@@ -167,7 +174,8 @@
       .draft-item-controls input[data-field="qty"] { width: 68px; min-width: 68px; }
       .draft-item-controls button { min-height: 40px; padding: 9px 13px; font-size: 12px; border-radius: 9px; }
       .product-item-price { grid-column: 3; grid-row: 1; align-self: center; font-size: 15px; white-space: nowrap; }
-      .advance-notice { align-items: flex-start; line-height: 1.55; padding: 12px; border-radius: 10px; }
+      .delivery-estimate, .advance-notice { align-items: flex-start; line-height: 1.55; padding: 12px; border-radius: 10px; }
+      .advance-notice strong { font-size: 12px; }
       .form-group { margin-bottom: 17px; }
       .form-group label { font-size: 13px; margin-bottom: 7px; }
       .form-group input, .form-group textarea, .address-section input {
@@ -223,12 +231,17 @@
       <h2>Complete Your Order</h2>
       <div class="product-summary" id="productSummary">Loading...</div>
 
-      <div style="background: #e0f2fe; color: #0369a1; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: bold; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; border: 1px solid #bae6fd;">
-        <span style="font-size: 18px;">🚚</span> 
-        <span>Estimated Delivery by: <span id="estDeliveryDate" style="color: #0c4a6e;"></span></span>
+      <div class="delivery-estimate" role="status" aria-live="polite">
+        <span class="delivery-estimate-icon" aria-hidden="true">🚚</span>
+        <span><strong>Estimated Delivery by:</strong> <strong id="estDeliveryDate"></strong></span>
       </div>
 
-      <div class="advance-notice">⚠️ Note: COD order ke liye <strong>20% Advance</strong> dena hoga. Checkout draft 30 minutes tak valid rahega.</div>
+      <div class="advance-notice" id="codAdvanceNotice" role="note">
+        <span class="advance-notice-icon" aria-hidden="true">⚠️</span>
+        <span><strong>Cash on Delivery (COD) – 20% Advance Required</strong>
+          <small>COD order confirm karne ke liye 20% advance payment dena hoga. Checkout draft sirf 30 minutes tak valid rahega.</small>
+        </span>
+      </div>
 
       <form id="checkoutForm">
         <div class="form-group"><label>Full Name *</label><input type="text" id="custName" required></div>
@@ -459,6 +472,12 @@
       }
     }
     const checkoutForm = document.getElementById("checkoutForm");
+    const codAdvanceNotice = document.getElementById("codAdvanceNotice");
+    function updatePaymentNotice() {
+      const selectedPayment = document.querySelector('input[name="payment"]:checked')?.value || "COD";
+      if (codAdvanceNotice) codAdvanceNotice.hidden = selectedPayment !== "COD";
+    }
+    document.querySelectorAll('input[name="payment"]').forEach(radio => radio.addEventListener("change", updatePaymentNotice));
     function applyPendingOrderReviewMode() {
       if (!pendingPaymentOrder?.orderId || !checkoutForm) return;
       const submit = checkoutForm.querySelector('button[type="submit"]');
@@ -552,6 +571,7 @@
           document.getElementById("newDraftBtn")?.addEventListener("click",()=>{ sessionStorage.removeItem("am_payment_order"); sessionStorage.removeItem("am_checkout_draft"); localStorage.removeItem("aaradhyaMartCart"); window.location.href="index.html"; });
         }
       }
+      updatePaymentNotice();
       const estDate = new Date();
       estDate.setDate(estDate.getDate() + 2);
       const options = { weekday: 'long', day: 'numeric', month: 'short' };
