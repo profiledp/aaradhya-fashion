@@ -282,6 +282,14 @@
     .am-otp-note{display:flex;gap:10px;background:#fff8e6;border:1px solid #f2dfaa;color:#765719;padding:12px;border-radius:11px;font-size:12px;line-height:1.5;margin:16px 0 19px}
     .am-otp-actions{display:flex;gap:10px}.am-otp-actions button{flex:1;border:0;border-radius:10px;padding:13px 10px;font-size:13px;font-weight:700;cursor:pointer}
     .am-otp-send{background:#10243b;color:#fff}.am-otp-close{background:#f1f4f8;color:#334155}.am-otp-actions button:focus-visible,.am-otp-copy:focus-visible{outline:3px solid #d4af37;outline-offset:2px}
+    .am-otp-verify-modal .am-otp-body{padding:22px 24px 24px}
+    .am-otp-verify-modal .am-otp-label{display:block;margin-bottom:11px;text-align:left}
+    .am-otp-verify-input{display:block;width:100%;box-sizing:border-box;min-height:52px;border:2px solid #d7dee8;border-radius:12px;padding:10px 14px;font-size:22px;font-weight:700;letter-spacing:7px;text-align:center;color:#10243b;background:#fff;outline:none}
+    .am-otp-verify-input:focus{border-color:#c6a45a;box-shadow:0 0 0 4px rgba(198,164,90,.16)}
+    .am-otp-verify-hint{margin:12px 0 0;color:#64748b;font-size:12px;line-height:1.5}
+    .am-otp-verify-error{margin:10px 0 0;color:#b91c1c;font-size:12px;font-weight:700}
+    .am-otp-verify-error[hidden]{display:none}
+    @media(max-width:420px){.am-otp-verify-modal .am-otp-body{padding:20px 17px}.am-otp-verify-input{font-size:20px;letter-spacing:5px}}
     @keyframes amOtpIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
     @media(max-width:420px){.am-otp-body{padding:20px 17px}.am-otp-head{padding:19px}.am-otp-code strong{font-size:29px;letter-spacing:5px}.am-otp-actions{flex-direction:column}}
 
@@ -1515,11 +1523,77 @@
         if (typeof loadOrders === "function") loadOrders();
       } catch (error) { showToast(error.message || "Could not generate delivery OTP.", "error"); }
     };
+    function showDeliveryOtpVerifyModal(orderDocId) {
+      return new Promise(resolve => {
+        const overlay = document.createElement("div");
+        overlay.className = "am-otp-overlay";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute("aria-labelledby", "amOtpVerifyTitle");
+        overlay.innerHTML = `
+          <section class="am-otp-modal am-otp-verify-modal">
+            <header class="am-otp-head">
+              <div class="am-otp-mark">AM</div>
+              <h3 id="amOtpVerifyTitle">Verify Delivery OTP</h3>
+              <p>Enter the 6-digit code shared by the customer to confirm delivery.</p>
+            </header>
+            <div class="am-otp-body">
+              <label class="am-otp-label" for="amOtpVerifyInput">Customer delivery code</label>
+              <input id="amOtpVerifyInput" class="am-otp-verify-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit OTP" aria-describedby="amOtpVerifyHint">
+              <p class="am-otp-order">Order ID: ${String(orderDocId).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</p>
+              <p id="amOtpVerifyHint" class="am-otp-verify-hint">Delivery will be confirmed only after the correct OTP is verified.</p>
+              <p class="am-otp-verify-error" id="amOtpVerifyError" role="alert" hidden></p>
+              <div class="am-otp-actions">
+                <button type="button" class="am-otp-close" id="amOtpVerifyCancel">Cancel</button>
+                <button type="button" class="am-otp-send" id="amOtpVerifySubmit">Verify & Deliver</button>
+              </div>
+            </div>
+          </section>`;
+        document.body.appendChild(overlay);
+        const input = overlay.querySelector("#amOtpVerifyInput");
+        const submit = overlay.querySelector("#amOtpVerifySubmit");
+        const error = overlay.querySelector("#amOtpVerifyError");
+        let settled = false;
+        const finish = value => {
+          if (settled) return;
+          settled = true;
+          document.removeEventListener("keydown", onKey);
+          overlay.remove();
+          resolve(value);
+        };
+        const onKey = event => {
+          if (event.key === "Escape") finish(null);
+          if (event.key === "Enter") submit.click();
+        };
+        const verify = () => {
+          const value = input.value.trim();
+          if (!/^\d{6}$/.test(value)) {
+            error.textContent = "Please enter a valid 6-digit OTP.";
+            error.hidden = false;
+            input.focus();
+            return;
+          }
+          finish(value);
+        };
+        submit.addEventListener("click", verify);
+        overlay.querySelector("#amOtpVerifyCancel").addEventListener("click", () => finish(null));
+        overlay.addEventListener("click", event => { if (event.target === overlay) finish(null); });
+        input.addEventListener("input", () => {
+          input.value = input.value.replace(/\D/g, "").slice(0, 6);
+          error.hidden = true;
+        });
+        document.addEventListener("keydown", onKey);
+        requestAnimationFrame(() => input.focus());
+      });
+    }
+
     window.verifyDeliveryOtp = async function(orderDocId, selectElement = null) {
-      const entered = prompt("Enter the 6-digit OTP shared by the customer:");
-      if (entered === null) { if (selectElement) selectElement.value = selectElement.dataset.previousStatus || "Out for Delivery"; return; }
-      if (!/^\d{6}$/.test(entered.trim())) { showToast("Please enter a valid 6-digit OTP.", "error"); if (selectElement) selectElement.value = selectElement.dataset.previousStatus || "Out for Delivery"; return; }
-      await updateOrder(orderDocId, "Delivered", selectElement || { dataset: { previousStatus: "Out for Delivery" }, set disabled(v) {}, set className(v) {}, set value(v) {} }, null, entered.trim());
+      const entered = await showDeliveryOtpVerifyModal(orderDocId);
+      if (entered === null) {
+        if (selectElement) selectElement.value = selectElement.dataset.previousStatus || "Out for Delivery";
+        return;
+      }
+      await updateOrder(orderDocId, "Delivered", selectElement || { dataset: { previousStatus: "Out for Delivery" }, set disabled(v) {}, set className(v) {}, set value(v) {} }, null, entered);
     };
 
     // Stock is deducted exactly once when an order moves to Confirmed.
