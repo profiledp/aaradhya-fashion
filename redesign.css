@@ -198,3 +198,36 @@ dialog.product-dialog button#dialogClose,
   top: 12px !important;
   right: 12px !important;
 }
+
+
+/* PHASE 1 FIX: keep the existing product search available on mobile.
+   Reuses the original input/results IDs and search logic; no duplicate controls. */
+@media (max-width: 900px) {
+  .site-header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    gap: 10px 12px !important;
+  }
+  .site-header .brand { grid-column: 1 !important; grid-row: 1 !important; min-width: 0; }
+  .site-header .header-actions { grid-column: 2 !important; grid-row: 1 !important; min-width: 0; }
+  .site-header .header-search-container {
+    display: block !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0;
+    margin: 0 !important;
+  }
+  .site-header .header-search-input { min-height: 44px; box-sizing: border-box; }
+  .site-header .header-search-results { max-height: min(55vh, 360px); }
+}
+@media (max-width: 390px) {
+  .site-header { gap: 8px !important; padding-left: 10px !important; padding-right: 10px !important; }
+  .site-header .brand strong { font-size: 12px !important; }
+  .site-header .header-actions { gap: 5px !important; }
+  .site-header .header-actions .header-wa,
+  .site-header .header-actions .header-cart-btn { padding-left: 8px !important; padding-right: 8px !important; }
+}
