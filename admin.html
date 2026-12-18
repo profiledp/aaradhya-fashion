@@ -1245,7 +1245,7 @@
         const orderSnap = await getDoc(orderRef);
         if (!orderSnap.exists()) throw new Error("Order not found.");
         const orderData = orderSnap.data();
-        const trackingRef = doc(db, "orderTracking", String(orderData.orderId || ""));
+        const trackingRef = doc(db, "orderTracking", String(orderData.orderId || "").trim().toUpperCase());
         const trackingSnap = await getDoc(trackingRef);
         const verifiedAt = paymentStatus === "Verified" ? new Date().toISOString() : null;
         const batch = writeBatch(db);
@@ -1508,29 +1508,81 @@
     window.setDeliveryOtp = async function(orderDocId) {
       try {
         const orderRef = doc(db, "orders", orderDocId);
-        const snap = await getDoc(orderRef);
-        if (!snap.exists()) throw new Error("Order not found.");
-        const order = snap.data();
-        if (order.status !== "Out for Delivery") throw new Error("First set order status to Out for Delivery.");
-        if (order.deliveryOtpHash) throw new Error("OTP is already generated for this order. Use the existing OTP; it cannot be replaced.");
-        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        const firstSnap = await getDoc(orderRef);
+        if (!firstSnap.exists()) throw new Error("Order not found.");
+        const firstOrder = firstSnap.data();
+        if (firstOrder.status !== "Out for Delivery") throw new Error("First set order status to Out for Delivery.");
+
+        const publicOrderId = String(firstOrder.orderId || orderDocId).trim().toUpperCase();
+        const trackingRef = doc(db, "orderTracking", publicOrderId);
+        const existingTrackingSnap = await getDoc(trackingRef);
+        const existingPublicOtp = existingTrackingSnap.exists()
+          ? String(existingTrackingSnap.data().deliveryOtpForCustomer || "")
+          : "";
+
+        // If both records already contain the OTP, reuse it (never create a duplicate).
+        if (firstOrder.deliveryOtpHash && /^\d{6}$/.test(existingPublicOtp)) {
+          const phone = String(firstOrder.customerPhone || "").replace(/\D/g, "");
+          const message = `Aaradhya Mart delivery OTP for Order ${publicOrderId} is ${existingPublicOtp}. Please share this OTP only when receiving your parcel.`;
+          showDeliveryOtpModal({ orderId: publicOrderId, otp: existingPublicOtp, phone, message });
+          return;
+        }
+
+        // Recover an interrupted older save (hash written, public OTP missing).
+        // This explicitly replaces the unusable old hash; the newly generated code becomes the only valid OTP.
+        if (firstOrder.deliveryOtpHash) {
+          const confirmed = await showAdminConfirm(
+            "Repair missing customer OTP?",
+            "This order has an OTP hash but no customer-visible OTP in tracking. Generate a replacement code? Any previously shared code will stop working.",
+            "Generate Replacement OTP",
+            "default"
+          );
+          if (!confirmed) return;
+        }
+
+        const randomBytes = new Uint32Array(1);
+        crypto.getRandomValues(randomBytes);
+        const otp = String(100000 + (randomBytes[0] % 900000));
         const hash = await deliveryOtpHash(otp);
         const createdAt = new Date().toISOString();
-        await updateDoc(orderRef, { deliveryOtpHash: hash, deliveryOtpCreatedAt: createdAt, deliveryOtpVerified: false });
-        // Store a customer-visible copy only in the public tracking document.
-        // Anyone who knows the Order ID may be able to view this code; see the warning in the UI.
-        const publicOrderId = String(order.orderId || orderDocId);
-        await setDoc(doc(db, "orderTracking", publicOrderId), {
-          orderId: publicOrderId,
-          deliveryOtpForCustomer: otp,
-          deliveryOtpCreatedAt: createdAt
-        }, { merge: true });
-        const phone = String(order.customerPhone || "").replace(/\D/g, "");
-        const orderId = String(order.orderId || orderDocId);
-        const message = `Aaradhya Mart delivery OTP for Order ${orderId} is ${otp}. Please share this OTP only when receiving your parcel.`;
-        showDeliveryOtpModal({ orderId, otp, phone, message });
+
+        // Save the private verification hash and customer-visible tracking OTP atomically.
+        // Public tracking is readable by anyone who knows the Order ID; do not treat it as private.
+        await runTransaction(db, async transaction => {
+          const orderSnap = await transaction.get(orderRef);
+          const trackingSnap = await transaction.get(trackingRef);
+          if (!orderSnap.exists()) throw new Error("Order not found.");
+          const currentOrder = orderSnap.data();
+          if (currentOrder.status !== "Out for Delivery") throw new Error("Order status changed. Set it to Out for Delivery and try again.");
+
+          const currentPublicOtp = trackingSnap.exists()
+            ? String(trackingSnap.data().deliveryOtpForCustomer || "")
+            : "";
+          if (currentOrder.deliveryOtpHash && /^\d{6}$/.test(currentPublicOtp)) {
+            throw new Error("An OTP has already been generated. Refresh the order list and use the existing OTP.");
+          }
+
+          transaction.update(orderRef, {
+            deliveryOtpHash: hash,
+            deliveryOtpCreatedAt: createdAt,
+            deliveryOtpVerified: false
+          });
+          transaction.set(trackingRef, {
+            orderId: publicOrderId,
+            deliveryOtpForCustomer: otp,
+            deliveryOtpCreatedAt: createdAt,
+            deliveryOtpVerified: false
+          }, { merge: true });
+        });
+
+        const phone = String(firstOrder.customerPhone || "").replace(/\D/g, "");
+        const message = `Aaradhya Mart delivery OTP for Order ${publicOrderId} is ${otp}. Please share this OTP only when receiving your parcel.`;
+        showDeliveryOtpModal({ orderId: publicOrderId, otp, phone, message });
         if (typeof loadOrders === "function") loadOrders();
-      } catch (error) { showToast(error.message || "Could not generate delivery OTP.", "error"); }
+      } catch (error) {
+        console.error("Delivery OTP generation/save failed:", error);
+        showToast(error.message || "Could not generate delivery OTP. Check Firestore Rules and Admin access.", "error");
+      }
     };
     function showDeliveryOtpVerifyModal(orderDocId) {
       return new Promise(resolve => {
@@ -1629,7 +1681,7 @@
           }
 
           // Keep public order-tracking record synchronized with Admin status.
-          const trackingRef = orderData.orderId ? doc(db, "orderTracking", orderData.orderId) : null;
+          const trackingRef = orderData.orderId ? doc(db, "orderTracking", String(orderData.orderId || "").trim().toUpperCase()) : null;
           const trackingSnap = trackingRef ? await transaction.get(trackingRef) : null;
 
           const items = Array.isArray(orderData.items) ? orderData.items : [];
