@@ -240,7 +240,7 @@
       const delivered = status === "Delivered";
       const otpVerified = delivered && record.deliveryOtpVerified === true;
       const customerOtp = String(record.deliveryOtpForCustomer || "");
-      const hasCustomerOtp = status === "Out for Delivery" && /^\d{6}$/.test(customerOtp);
+      const hasCustomerOtp = String(status).trim().toLowerCase() === "out for delivery" && /^\d{6}$/.test(customerOtp);
       const deliveryGuidance = status === "Out for Delivery"
         ? `<section class="am-delivery-status" aria-label="Delivery OTP instructions"><div class="am-delivery-icon" aria-hidden="true">🔐</div><div><strong>Delivery OTP Verification</strong><p>Keep your delivery code ready. Share it with the delivery partner only after you have received your parcel. Never share the OTP in advance.</p></div></section>
           <section class="am-customer-otp" aria-label="Customer delivery OTP"><div class="am-customer-otp-head"><span class="am-customer-otp-icon">🔑</span><span>Your Delivery OTP</span></div><p>${hasCustomerOtp ? "Your delivery code is ready. Tap below to view it." : "Your delivery code has not been generated yet. Please check again later or contact Aaradhya Mart."}</p>${hasCustomerOtp ? `<div class="am-customer-otp-code" id="customerDeliveryOtpCode"><strong>${safeText(customerOtp)}</strong><span class="am-customer-otp-warning">Show this code only after receiving your parcel.</span></div><div class="am-customer-otp-actions"><button type="button" class="am-customer-otp-btn" id="viewCustomerDeliveryOtp">View Delivery OTP</button><button type="button" class="am-customer-otp-btn secondary" id="copyCustomerDeliveryOtp" hidden>Copy OTP</button></div>` : ""}</section>`
