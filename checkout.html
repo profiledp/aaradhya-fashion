@@ -72,14 +72,19 @@
     .coupon-card::after { bottom: -8px; border-top-color: transparent; border-right-color: transparent; transform: rotate(45deg); }
 
     .place-order-btn { width: 100%; padding: 16px; background: var(--navy); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 20px; }
-    .delivery-estimate { display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:13px 14px; border:1px solid #bae6fd; border-radius:10px; background:#e0f2fe; color:#075985; font-size:13px; line-height:1.45; }
-    .delivery-estimate-icon { flex:0 0 auto; font-size:20px; }
-    #estDeliveryDate { color:#0c4a6e; }
-    .advance-notice { display:flex; align-items:flex-start; gap:10px; margin:0 0 18px; padding:13px 14px; border:1px solid #f5d58a; border-left:4px solid #d99a19; border-radius:10px; background:#fffbeb; color:#854d0e; font-size:12px; line-height:1.5; }
-    .advance-notice-icon { flex:0 0 auto; font-size:17px; }
-    .advance-notice strong { display:block; color:#78350f; font-size:13px; margin-bottom:3px; }
-    .advance-notice small { display:block; color:#92400e; font-size:12px; line-height:1.5; }
-    .advance-notice[hidden] { display:none !important; }
+    .delivery-info { display:grid; gap:10px; margin:0 0 15px; }
+    .delivery-info-card {
+      display:flex; align-items:flex-start; gap:11px; padding:13px 14px;
+      border:1px solid; border-radius:10px; font-size:12px; line-height:1.5;
+    }
+    .delivery-info-icon { flex:0 0 auto; font-size:20px; line-height:1.3; }
+    .delivery-info-card strong { display:block; font-size:13px; margin-bottom:3px; }
+    .delivery-info-card p { margin:0; font-size:12px; font-weight:500; }
+    .local-delivery { background:#effaf3; border-color:#b7e4c7; color:#17633b; }
+    .local-delivery strong { color:#14532d; }
+    .courier-delivery { background:#eff6ff; border-color:#bfdbfe; color:#1e40af; }
+    .courier-delivery strong { color:#1e3a8a; }
+
     
 
     /* Complete delivery address + optional GPS location */
@@ -174,7 +179,7 @@
       .draft-item-controls input[data-field="qty"] { width: 68px; min-width: 68px; }
       .draft-item-controls button { min-height: 40px; padding: 9px 13px; font-size: 12px; border-radius: 9px; }
       .product-item-price { grid-column: 3; grid-row: 1; align-self: center; font-size: 15px; white-space: nowrap; }
-      .delivery-estimate, .advance-notice { align-items: flex-start; line-height: 1.55; padding: 12px; border-radius: 10px; }
+      .delivery-info-card, .advance-notice { align-items: flex-start; line-height: 1.55; padding: 12px; border-radius: 10px; }
       .advance-notice strong { font-size: 12px; }
       .form-group { margin-bottom: 17px; }
       .form-group label { font-size: 13px; margin-bottom: 7px; }
@@ -231,10 +236,22 @@
       <h2>Complete Your Order</h2>
       <div class="product-summary" id="productSummary">Loading...</div>
 
-      <div class="delivery-estimate" role="status" aria-live="polite">
-        <span class="delivery-estimate-icon" aria-hidden="true">🚚</span>
-        <span><strong>Estimated Delivery by:</strong> <strong id="estDeliveryDate"></strong></span>
-      </div>
+      <section class="delivery-info" aria-label="Delivery information">
+        <div class="delivery-info-card local-delivery">
+          <span class="delivery-info-icon" aria-hidden="true">🚚</span>
+          <div>
+            <strong>Local Delivery – Usually 1–2 Hours</strong>
+            <p>Nearby village aur local area mein delivery aam taur par 1–2 ghante mein hoti hai. Delivery order confirmation aur product availability par depend karegi.</p>
+          </div>
+        </div>
+        <div class="delivery-info-card courier-delivery">
+          <span class="delivery-info-icon" aria-hidden="true">📦</span>
+          <div>
+            <strong>Outside Area – Courier Delivery</strong>
+            <p>Local area ke bahar orders courier partner ke through bheje jayenge. Delivery time destination, courier partner aur shipment status par depend karega.</p>
+          </div>
+        </div>
+      </section>
 
       <div class="advance-notice" id="codAdvanceNotice" role="note">
         <span class="advance-notice-icon" aria-hidden="true">⚠️</span>
@@ -572,11 +589,6 @@
         }
       }
       updatePaymentNotice();
-      const estDate = new Date();
-      estDate.setDate(estDate.getDate() + 2);
-      const options = { weekday: 'long', day: 'numeric', month: 'short' };
-      document.getElementById("estDeliveryDate").textContent = estDate.toLocaleDateString("en-IN", options);
-
       const urlParams = new URLSearchParams(window.location.search);
       const productId = urlParams.get('id'); 
       const size = urlParams.get('size') || "N/A";
