@@ -1167,6 +1167,30 @@
     
     let allProductsForSearch = [];
 
+    // Reuse one homepage catalogue read for search, featured and recently viewed.
+    // Failed reads are not cached, so a later interaction can retry safely.
+    let homepageProductsPromise = null;
+    async function getHomepageProducts() {
+      if (!homepageProductsPromise) {
+        homepageProductsPromise = getDocs(collection(db, "products"))
+          .then((snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+          .catch((error) => {
+            homepageProductsPromise = null;
+            throw error;
+          });
+      }
+      return homepageProductsPromise;
+    }
+
+    // Handle missing/unknown store fields without breaking homepage product cards.
+    function homepageStoreSlug(store) {
+      const value = String(store || "").trim().toLowerCase();
+      if (value.includes("fashion")) return "fashion";
+      if (value.includes("kirana") || value.includes("grocery")) return "kirana";
+      if (value.includes("print")) return "print";
+      return "index";
+    }
+
     /* ============ CART ============ */
     function updateGlobalCart() {
       try {
@@ -1217,8 +1241,7 @@
         if (productsLoaded) return;
         if (loadingPromise) return loadingPromise;
         loadingPromise = (async () => {
-          const snap = await getDocs(collection(db, "products"));
-          allProductsForSearch = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          allProductsForSearch = await getHomepageProducts();
           window.allProductsForSearch = allProductsForSearch;
           productsLoaded = true;
         })();
@@ -1512,9 +1535,7 @@
     /* ============ FEATURED PRODUCTS ============ */
     async function loadFeatured() {
       try {
-        const snap = await getDocs(collection(db, "products"));
-        const all = [];
-        snap.forEach(d => all.push({ id: d.id, ...d.data() }));
+        const all = await getHomepageProducts();
 
         const featured = all.filter(p => Number(p.stock) > 0).slice(0, 8);
 
@@ -1526,7 +1547,7 @@
 
         grid.innerHTML = featured.map(p => {
           const img = p.image ? p.image.split(',')[0].trim() : 'https://placehold.co/400';
-          const storeFile = p.store.toLowerCase();
+          const storeFile = homepageStoreSlug(p.store);
           
           let discountHtml = '';
           if (Number(p.originalPrice) > Number(p.price) && p.originalPrice > 0) {
@@ -1565,9 +1586,7 @@
         const recentIds = JSON.parse(localStorage.getItem("aaradhyaRecent") || "[]");
         if(recentIds.length === 0) return;
 
-        const snap = await getDocs(collection(db, "products"));
-        const allProducts = [];
-        snap.forEach(d => allProducts.push({ id: d.id, ...d.data() }));
+        const allProducts = await getHomepageProducts();
 
         const recentProducts = recentIds.map(id => allProducts.find(p => p.id === id)).filter(Boolean);
 
@@ -1576,10 +1595,13 @@
         }
 
         if(recentProducts.length > 0) {
-          document.getElementById("recentlyViewedSection").style.display = "block";
-          document.getElementById("recentGrid").innerHTML = recentProducts.map(p => {
+          const recentSection = document.getElementById("recentlyViewedSection");
+          const recentGrid = document.getElementById("recentGrid");
+          if (!recentSection || !recentGrid) return;
+          recentSection.style.display = "block";
+          recentGrid.innerHTML = recentProducts.map(p => {
             const img = p.image ? p.image.split(',')[0].trim() : 'https://placehold.co/400';
-            const storeFile = p.store.toLowerCase();
+            const storeFile = homepageStoreSlug(p.store);
             
             let discountHtml = '';
             if (Number(p.originalPrice) > Number(p.price) && p.originalPrice > 0) {
