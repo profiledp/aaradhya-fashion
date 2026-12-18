@@ -550,6 +550,7 @@
 .am-home-banner-slide:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,25,48,.97) 0%,rgba(13,43,76,.91) 48%,rgba(13,43,76,.18) 100%);z-index:1}
 .am-home-banner-slide picture{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0}
 .am-home-banner-slide picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.am-home-banner-slide.is-default .am-default-hero-picture img{object-position:center center}
 .am-home-banner-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .am-home-banner-copy{position:relative;z-index:2;width:min(650px,62%);padding:42px 6%;color:#fff}
 .am-home-banner-kicker{display:block;font-size:11px;letter-spacing:2.2px;font-weight:900;color:#ffe18a;text-transform:uppercase;margin-bottom:15px}
@@ -844,6 +845,17 @@
     <section class="am-home-banner" id="amHomeBanner" aria-label="Aaradhya Mart promotional banners">
       <div class="am-home-banner-track" id="amHomeBannerTrack">
         <article class="am-home-banner-slide is-active is-default">
+          <picture class="am-default-hero-picture">
+            <source id="amDefaultHeroMobileSource" media="(max-width: 700px)" srcset="">
+            <img
+              id="amDefaultHeroDesktopImage"
+              src="assets/images/aaradhya-mart-default-hero-desktop.jpg"
+              alt="Aaradhya Mart homepage banner"
+              loading="eager"
+              fetchpriority="high"
+              onerror="this.onerror=null;this.src='https://placehold.co/1600x600/102b4e/ffffff?text=Aaradhya+Mart';"
+            >
+          </picture>
           <div class="am-home-banner-copy">
             <span class="am-home-banner-kicker">AARADHYA MART · BONGARIYA BAZAR</span>
             <span class="am-home-banner-badge">WELCOME OFFER</span>
