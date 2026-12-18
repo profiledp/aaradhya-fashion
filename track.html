@@ -61,6 +61,18 @@
     .am-delivery-status.is-verified .am-delivery-icon{background:#dcfce7;color:#15803d}
     .am-delivery-status.is-verified strong{color:#166534}
     @media(max-width:480px){.am-delivery-status{padding:12px}.am-delivery-status p{font-size:12px}}
+    .am-customer-otp{margin:12px 0 16px;padding:16px;border:1px solid #e6d6a3;border-radius:13px;background:linear-gradient(145deg,#fffdf5,#fff);box-shadow:0 7px 20px rgba(16,36,59,.06)}
+    .am-customer-otp-head{display:flex;align-items:center;gap:10px;color:#10243b;font-weight:800;font-size:14px}
+    .am-customer-otp-head .am-customer-otp-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#10243b;color:#e6c66e;font-size:18px}
+    .am-customer-otp p{margin:8px 0 12px;color:#64748b;font-size:12px;line-height:1.55}
+    .am-customer-otp-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .am-customer-otp-btn{flex:1;min-width:135px;min-height:42px;padding:10px 13px;border:0;border-radius:9px;background:#10243b;color:#fff;font-weight:800;cursor:pointer}
+    .am-customer-otp-btn.secondary{background:#f1f5f9;color:#10243b;border:1px solid #dbe2ea}
+    .am-customer-otp-code{display:none;margin:12px 0;padding:12px;border:1px dashed #d8bd70;border-radius:10px;background:#fff9e8;text-align:center}
+    .am-customer-otp-code.is-visible{display:block}
+    .am-customer-otp-code strong{display:block;color:#10243b;font-size:28px;letter-spacing:7px;font-weight:900}
+    .am-customer-otp-warning{font-size:11px!important;color:#8a6414!important;margin-bottom:0!important}
+    @media(max-width:480px){.am-customer-otp{padding:13px}.am-customer-otp-code strong{font-size:25px;letter-spacing:5px}}
 
     #reviewModal > div { box-sizing:border-box; max-height:90vh; overflow:auto; }
     #reviewModal input,#reviewModal select,#reviewModal textarea{font:inherit}
@@ -227,8 +239,11 @@
       const progress = idx * 25;
       const delivered = status === "Delivered";
       const otpVerified = delivered && record.deliveryOtpVerified === true;
+      const customerOtp = String(record.deliveryOtpForCustomer || "");
+      const hasCustomerOtp = status === "Out for Delivery" && /^\d{6}$/.test(customerOtp);
       const deliveryGuidance = status === "Out for Delivery"
-        ? `<section class="am-delivery-status" aria-label="Delivery OTP instructions"><div class="am-delivery-icon" aria-hidden="true">🔐</div><div><strong>Delivery OTP Verification</strong><p>Please keep the delivery OTP received from Aaradhya Mart on WhatsApp ready. Share it with the delivery partner only after you have received your parcel. Never share the OTP in advance.</p></div></section>`
+        ? `<section class="am-delivery-status" aria-label="Delivery OTP instructions"><div class="am-delivery-icon" aria-hidden="true">🔐</div><div><strong>Delivery OTP Verification</strong><p>Keep your delivery code ready. Share it with the delivery partner only after you have received your parcel. Never share the OTP in advance.</p></div></section>
+          <section class="am-customer-otp" aria-label="Customer delivery OTP"><div class="am-customer-otp-head"><span class="am-customer-otp-icon">🔑</span><span>Your Delivery OTP</span></div><p>${hasCustomerOtp ? "Your delivery code is ready. Tap below to view it." : "Your delivery code has not been generated yet. Please check again later or contact Aaradhya Mart."}</p>${hasCustomerOtp ? `<div class="am-customer-otp-code" id="customerDeliveryOtpCode"><strong>${safeText(customerOtp)}</strong><span class="am-customer-otp-warning">Show this code only after receiving your parcel.</span></div><div class="am-customer-otp-actions"><button type="button" class="am-customer-otp-btn" id="viewCustomerDeliveryOtp">View Delivery OTP</button><button type="button" class="am-customer-otp-btn secondary" id="copyCustomerDeliveryOtp" hidden>Copy OTP</button></div>` : ""}</section>`
         : otpVerified
           ? `<section class="am-delivery-status is-verified" aria-label="Delivery OTP verified"><div class="am-delivery-icon" aria-hidden="true">✓</div><div><strong>Delivery OTP Verified</strong><p>Your delivery has been successfully confirmed using the delivery OTP.</p></div></section>`
           : "";
@@ -384,6 +399,26 @@
         if (!snap.exists()) { errorMsg.textContent = "Tracking record not found. Check the Order ID."; errorMsg.style.display = "block"; return; }
         const record = snap.data();
         resultsDiv.innerHTML = `<div class="result-box" style="display:block;"><h3>Order ID: ${safeText(record.orderId || orderId)}</h3><p><strong>Order Date:</strong> ${safeText(record.orderDate || "—")}</p><p><strong>Current Status:</strong> ${safeText(record.status || "Pending")}</p><p><strong>Payment Status:</strong> ${safeText(record.paymentStatus || "Awaiting UPI verification")}</p>${record.paymentStatus === "Rejected" ? '<p style="color:#b91c1c;font-size:12px;">Payment could not be verified. Please contact Aaradhya Mart on WhatsApp.</p>' : record.paymentStatus === "Verified" ? '<p style="color:#15803d;font-size:12px;">Your UPI payment has been verified by Aaradhya Mart.</p>' : '<p style="color:#9a6700;font-size:12px;">Payment is awaiting verification by Aaradhya Mart.</p>'}${renderDeliveryEstimate(record)}${renderTracker(record)}${renderPaymentSummary(record)}${renderPublicOrderSummary(record)}${reviewButtons(record, orderId)}<p style="font-size:12px;color:#666;margin-top:16px;">For order details or help, contact Aaradhya Mart.</p><a class="action-btn" href="https://wa.me/918931911428?text=${encodeURIComponent("Hello Aaradhya Mart, I need help tracking order " + orderId)}" target="_blank" rel="noopener">💬 Contact Support on WhatsApp</a></div>`;
+        const viewOtpBtn = resultsDiv.querySelector("#viewCustomerDeliveryOtp");
+        const otpCodeBox = resultsDiv.querySelector("#customerDeliveryOtpCode");
+        const copyOtpBtn = resultsDiv.querySelector("#copyCustomerDeliveryOtp");
+        if (viewOtpBtn && otpCodeBox && copyOtpBtn) {
+          viewOtpBtn.addEventListener("click", () => {
+            otpCodeBox.classList.add("is-visible");
+            viewOtpBtn.textContent = "OTP Visible";
+            viewOtpBtn.disabled = true;
+            copyOtpBtn.hidden = false;
+          });
+          copyOtpBtn.addEventListener("click", async () => {
+            const code = otpCodeBox.querySelector("strong")?.textContent || "";
+            try {
+              await navigator.clipboard.writeText(code);
+              showNotice("Delivery OTP copied. Share it only after receiving your parcel.", "success", "OTP Copied");
+            } catch (_) {
+              showNotice("Please select and copy the delivery code manually.", "info", "Copy Not Available");
+            }
+          });
+        }
         if (String(record.paymentStatus || "").toLowerCase() === "rejected") {
           const retryBtn = resultsDiv.querySelector("#openRetryPayment");
           if (retryBtn) retryBtn.addEventListener("click", () => openRetryPaymentModal(record, orderId));
