@@ -1657,3 +1657,19 @@ img { max-width: 100%; }
   .ai-fab{white-space:nowrap}
   .ai-drawer{left:0;right:0;bottom:0;width:100%;height:min(88dvh,780px);max-height:calc(100dvh - env(safe-area-inset-top, 0px));border-radius:20px 20px 0 0}
 }
+
+
+/* Accessibility: improve small-text contrast on light surfaces. */
+.product-category,
+.step-label,
+.step-time,
+.product-count-label,
+.header-search-results .search-result-item p {
+  color: #596574;
+}
+.brand small {
+  color: #80612e;
+}
+.eyebrow {
+  color: #80612e;
+}
