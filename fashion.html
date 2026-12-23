@@ -386,6 +386,183 @@
   </style>
   <link rel="stylesheet" href="./bottom-nav.css">
   <link rel="stylesheet" href="redesign.css?v=2">
+
+  <style id="aaradhya-fashion-layout-v2">
+    /* Fashion-only visual refresh. No product/Firebase/cart logic changed. */
+    body { background:#f7f8fb; }
+    .site-header { box-shadow:0 5px 24px rgba(16,36,59,.055); }
+    .fashion-editorial-hero {
+      min-height:360px;
+      grid-template-columns:minmax(0,1.12fr) minmax(240px,.88fr);
+      border-radius:22px;
+      background:
+        linear-gradient(90deg,rgba(7,23,42,.96) 0%,rgba(10,32,55,.84) 52%,rgba(10,32,55,.20) 100%),
+        url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=82') center 42%/cover;
+      box-shadow:0 18px 44px rgba(16,36,59,.15);
+    }
+    .fashion-editorial-hero:after {
+      background:radial-gradient(circle at 78% 40%,rgba(215,189,139,.24),transparent 34%);
+    }
+    .fashion-hero-art { min-height:230px; }
+    .fashion-hero-orbit {
+      width:clamp(170px,22vw,260px);height:clamp(170px,22vw,260px);
+      border:1px solid rgba(215,189,139,.55);border-radius:50%;
+      box-shadow:0 0 0 18px rgba(215,189,139,.045),0 0 0 38px rgba(215,189,139,.025);
+    }
+    .fashion-hero-monogram {
+      position:absolute;color:#d7bd8b;font:normal clamp(76px,10vw,132px)/1 Georgia,serif;
+      letter-spacing:-8px;text-shadow:0 8px 30px rgba(0,0,0,.18);
+    }
+    .fashion-hero-art-caption { position:absolute;bottom:12%;right:2%;color:#e7d3ae;font-size:8px;letter-spacing:3px; }
+    .fashion-hero-cta { border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.14); }
+    .shop-heading-row { align-items:end;margin-bottom:17px; }
+    .shop-heading-row h2 { color:#10243b;font:normal clamp(27px,3.2vw,39px)/1.15 Georgia,serif; }
+    .shop-controls { gap:12px; }
+    .search-field,.shop-controls select { border-radius:12px;min-height:48px;box-shadow:0 3px 12px rgba(16,36,59,.035); }
+    .category-nav {
+      display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+      gap:9px;padding:2px 2px 15px;margin:0 0 18px;
+      scrollbar-width:thin;overscroll-behavior-x:contain;
+    }
+    .category-nav::-webkit-scrollbar { height:4px; }
+    .cat-nav-btn { flex:0 0 auto;border-radius:999px;padding:10px 18px; }
+    .shop-trust-row { border-radius:13px; }
+    .product-grid { grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:18px; }
+    .product-card {
+      border:1px solid #e7ebf1;border-radius:17px;padding:11px;
+      box-shadow:0 5px 18px rgba(16,36,59,.045);
+    }
+    .product-image-wrap { aspect-ratio:4/5;background:#f3f5f8;border-radius:12px; }
+    .product-image-wrap img { padding:8px; }
+    .product-info h3 { font-size:14px;min-height:38px; }
+    .price-row .price-display { font-size:18px; }
+    .btn-add-cart,.btn-buy-now { min-height:39px;border-radius:9px;font-size:11px; }
+    .product-dialog { border-radius:18px; }
+    .fashion-floating-actions {
+      right:18px!important;bottom:22px!important;z-index:10001;
+      border-radius:999px;box-shadow:0 10px 28px rgba(16,36,59,.18);
+    }
+    @media(max-width:900px) {
+      .shop-section { padding-top:20px!important; }
+      .fashion-editorial-hero { min-height:330px; }
+      .product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
+    @media(max-width:650px) {
+      .site-header { padding:10px 14px!important;min-height:66px; }
+      .fashion-editorial-hero {
+        min-height:390px;display:flex;align-items:flex-end;
+        padding:26px 22px 30px;margin-bottom:30px;border-radius:18px;
+        background:
+          linear-gradient(0deg,rgba(6,22,41,.96) 0%,rgba(7,25,45,.78) 48%,rgba(7,25,45,.18) 100%),
+          url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=80') center/cover;
+      }
+      .fashion-hero-copy { max-width:100%; }
+      .fashion-hero-copy h1 { font-size:clamp(39px,11vw,52px);margin:13px 0 10px; }
+      .fashion-hero-copy p { font-size:12px;line-height:1.7; }
+      .fashion-hero-art { display:none; }
+      .fashion-hero-kicker { font-size:8px;letter-spacing:2px; }
+      .fashion-hero-cta { margin-top:18px;padding:12px 15px; }
+      .shop-heading-row { align-items:flex-start; }
+      .shop-heading-row h2 { font-size:29px; }
+      .product-count-label { font-size:10px;white-space:nowrap;padding-top:5px; }
+      .shop-controls { display:flex;flex-wrap:wrap; }
+      .search-field { flex:1 1 100%; }
+      .shop-controls select { flex:1 1 100%;width:100%; }
+      .category-nav { margin-left:-2px;margin-right:-2px;padding-bottom:12px; }
+      .cat-nav-btn { padding:9px 15px;font-size:11px; }
+      .shop-trust-row { display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;font-size:10px; }
+      .product-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important; }
+      .product-card { padding:8px!important;border-radius:14px; }
+      .product-image-wrap { aspect-ratio:4/5; }
+      .product-info h3 { font-size:12px!important;min-height:34px; }
+      .price-row .price-display { font-size:16px; }
+      .product-actions-modern { gap:5px; }
+      .btn-add-cart,.btn-buy-now { padding:9px 3px!important;font-size:10px!important; }
+      /* Keep floating shortcuts above the persistent bottom navigation. */
+      .fashion-floating-actions {
+        right:10px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;
+        gap:6px;padding:5px 6px!important;
+      }
+      .fashion-floating-actions .global-cart-btn { padding:8px 10px!important; }
+      .fashion-floating-actions .whatsapp-float-btn,
+      .fashion-floating-actions .track-float-btn { width:38px!important;height:38px!important;min-width:38px!important; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .product-card,.fashion-hero-cta,.fashion-hero-orbit { transition:none!important;animation:none!important; }
+    }
+  </style>
+
+
+  <style id="aaradhya-fashion-layout-v3">
+    /* Fashion page only: wider desktop canvas, richer mixed-category hero,
+       and larger product cards. Product/Firebase/Cart scripts are untouched. */
+    @media (min-width: 1201px) {
+      .shop-section {
+        width: min(1840px, 100%) !important;
+        max-width: 1840px !important;
+        padding-left: clamp(28px, 4vw, 76px) !important;
+        padding-right: clamp(28px, 4vw, 76px) !important;
+      }
+      .fashion-editorial-hero {
+        min-height: 410px !important;
+        grid-template-columns: minmax(0, 1fr) minmax(340px, .95fr) !important;
+        padding: clamp(42px, 4.5vw, 76px) !important;
+      }
+      .product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 24px !important;
+      }
+      .product-card { padding: 13px !important; }
+      .product-image-wrap { aspect-ratio: 3 / 4 !important; margin-bottom: 15px !important; }
+      .product-info h3 { font-size: 15px !important; min-height: 44px !important; }
+      .price-row .price-display { font-size: 20px !important; }
+      .btn-add-cart, .btn-buy-now { min-height: 43px !important; font-size: 11px !important; }
+    }
+
+    /* Combined Fashion identity: men, women and kids imagery in three visual panels. */
+    @media (min-width: 651px) {
+      .fashion-editorial-hero {
+        background-image:
+          linear-gradient(90deg, rgba(7,23,42,.98) 0%, rgba(10,32,55,.92) 38%, rgba(10,32,55,.48) 66%, rgba(10,32,55,.24) 100%),
+          url('https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=700&q=78'),
+          url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=78'),
+          url('https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=700&q=78') !important;
+        background-size: 100% 100%, 24% 100%, 24% 100%, 24% 100% !important;
+        background-position: center, right center, 76% center, 52% center !important;
+        background-repeat: no-repeat !important;
+      }
+    }
+    @media (max-width: 1200px) and (min-width: 901px) {
+      .shop-section { width:100% !important; max-width:1500px !important; padding-left:32px !important; padding-right:32px !important; }
+      .product-grid { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:18px !important; }
+      .product-card { padding:11px !important; }
+      .product-image-wrap { aspect-ratio:3/4 !important; }
+    }
+    @media (max-width: 900px) and (min-width: 651px) {
+      .shop-section { width:100% !important; padding-left:24px !important; padding-right:24px !important; }
+      .product-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:15px !important; }
+      .product-card { padding:10px !important; }
+      .product-image-wrap { aspect-ratio:3/4 !important; }
+    }
+    @media (max-width: 650px) {
+      .shop-section { width:100% !important; }
+      .fashion-editorial-hero {
+        min-height:360px !important;
+        background-image:
+          linear-gradient(0deg, rgba(6,22,41,.97) 0%, rgba(7,25,45,.72) 54%, rgba(7,25,45,.22) 100%),
+          url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=78') !important;
+        background-size:cover !important;
+        background-position:center 35% !important;
+      }
+      .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:14px 11px !important; }
+      .product-card { padding:9px !important; }
+      .product-image-wrap { aspect-ratio:3/4 !important; margin-bottom:11px !important; }
+      .product-info h3 { font-size:12px !important; min-height:36px !important; line-height:1.45 !important; }
+      .price-row .price-display { font-size:16px !important; }
+      .btn-add-cart, .btn-buy-now { min-height:36px !important; }
+    }
+  </style>
+
 </head>
 <body>
   <header class="site-header">
