@@ -3,7 +3,7 @@
 <head>
     <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2">
-    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=2">za
     <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=2">
 
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -654,6 +654,16 @@
     @media(prefers-reduced-motion:reduce){.product-card,.product-image-wrap img{transition:none!important}}
   </style>
 
+  <style id="aaradhya-marketplace-filter-enhancements">
+    .market-filter-panel .filter-group{scroll-margin-top:90px}
+    .market-filter-panel .filter-options label{cursor:pointer;min-height:24px}
+    .market-filter-panel input[type="checkbox"]{accent-color:#082644;cursor:pointer}
+    .market-filter-panel input[type="range"]{cursor:pointer;touch-action:pan-y}
+    .market-filter-panel .clear-market-filters{display:inline-flex;align-items:center;justify-content:center;padding:9px 0}
+    .market-filter-panel .filter-options label:focus-within,.size-filter-options button:focus-visible{outline:2px solid #d7b86f;outline-offset:2px}
+    @media(max-width:800px){.market-filter-panel{display:block!important}.market-filter-panel .filter-group{display:block!important}.market-filter-panel .filter-options{grid-template-columns:repeat(2,minmax(0,1fr))!important}.market-filter-panel .size-filter-options{display:flex!important}}
+  </style>
+
 </head>
 <body>
   <header class="site-header marketplace-header">
@@ -716,6 +726,8 @@
         <div class="filter-group"><h3>Category <span>⌃</span></h3><div id="marketCategoryFilters" class="filter-options"></div></div>
         <div class="filter-group"><h3>Price Range</h3><input id="marketPriceRange" type="range" min="0" max="10000" step="100" value="10000"><div class="price-range-labels"><span>₹0</span><strong id="marketPriceValue">₹10,000+</strong></div></div>
         <div class="filter-group"><h3>Size</h3><div class="size-filter-options" id="marketSizeFilters"><button type="button" data-size="S">S</button><button type="button" data-size="M">M</button><button type="button" data-size="L">L</button><button type="button" data-size="XL">XL</button><button type="button" data-size="XXL">XXL</button></div></div>
+        <div class="filter-group"><h3>Colour</h3><div id="marketColorFilters" class="filter-options"></div></div>
+        <div class="filter-group"><h3>Availability</h3><div class="filter-options"><label><input type="checkbox" id="marketInStockOnly"><span>In Stock only</span></label></div></div>
         <button type="button" class="clear-market-filters" id="clearMarketFilters">Clear all filters</button>
       </aside>
       <section class="market-results">
@@ -763,6 +775,13 @@
       
       const filterBox = document.getElementById("marketCategoryFilters");
       if (filterBox) filterBox.innerHTML = uniqueCats.map(c => `<label><input type="checkbox" class="market-cat-check" value="${c}"><span>${c}</span></label>`).join("");
+      const uniqueColors = [...new Set(products.filter(p => p.store === PAGE_STORE).flatMap(p => Array.isArray(p.colors) ? p.colors : (typeof p.colors === "string" ? p.colors.split(/[,|]/) : [])).map(c => String(c).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      const colorBox = document.getElementById("marketColorFilters");
+      if (colorBox) colorBox.innerHTML = uniqueColors.map(c => `<label><input type="checkbox" class="market-color-check" value="${c}"><span>${c}</span></label>`).join("") || `<small style="color:#77808c">Colour options not available</small>`;
+      const priceSlider = document.getElementById("marketPriceRange");
+      const highestPrice = Math.max(1000, ...products.filter(p => p.store === PAGE_STORE).map(p => Number(p.price)||0));
+      const priceCeiling = Math.ceil(highestPrice / 500) * 500;
+      if (priceSlider) { priceSlider.max = String(priceCeiling); priceSlider.value = String(priceCeiling); document.getElementById("marketPriceValue").textContent = money(priceCeiling) + "+"; }
       const catIcons = {"All":"▦","T-Shirt":"♧","Shirt":"♙","Trouser":"♜","Trousers":"♜","Jeans":"♜","Jacket":"♧","Hoodie":"♧","Suit":"♙","Saree":"❀","Kids Wear":"♧"};
       catNav.querySelectorAll(".cat-nav-btn").forEach(btn => {
         const label = btn.textContent.trim(); btn.innerHTML = `<span class="cat-tile-icon">${catIcons[label] || "✦"}</span><span>${label}</span>`;
@@ -770,6 +789,7 @@
           catNav.querySelectorAll(".cat-nav-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
           catSelect.value = btn.dataset.cat;
+          document.querySelectorAll(".market-cat-check").forEach(c => { c.checked = btn.dataset.cat !== "All" && c.value === btn.dataset.cat; });
           render();
         };
       });
@@ -804,13 +824,21 @@ function stockBadgeHtml(p) {
       const queryStr = document.getElementById("searchInput").value.toLowerCase();
       const cat = document.getElementById("categoryFilter").value;
       const sort = document.getElementById("sortFilter").value;
+      const selectedCats = [...document.querySelectorAll(".market-cat-check:checked")].map(c => c.value);
+      const selectedColors = [...document.querySelectorAll(".market-color-check:checked")].map(c => c.value.toLowerCase());
+      const selectedSizes = [...document.querySelectorAll("#marketSizeFilters button.active")].map(b => b.dataset.size);
+      const priceSlider = document.getElementById("marketPriceRange");
+      const maxPrice = Number(priceSlider?.value || priceSlider?.max || 10000);
+      const priceLimit = Number(priceSlider?.max || 10000);
+      const inStockOnly = !!document.getElementById("marketInStockOnly")?.checked;
       
       let list = products.filter(p => p.store === PAGE_STORE);
-      if (cat !== "All") list = list.filter(p => p.category === cat);
-      const maxPrice = Number(document.getElementById("marketPriceRange")?.value || 10000);
-      if (maxPrice < 10000) list = list.filter(p => Number(p.price || 0) <= maxPrice);
-      const selectedSizes = [...document.querySelectorAll("#marketSizeFilters button.active")].map(b => b.dataset.size);
-      if (selectedSizes.length) list = list.filter(p => !Array.isArray(p.sizes) || !p.sizes.length || selectedSizes.some(s => p.sizes.map(String).includes(s)));
+      if (selectedCats.length) list = list.filter(p => selectedCats.includes(String(p.category || "")));
+      else if (cat !== "All") list = list.filter(p => p.category === cat);
+      if (maxPrice < priceLimit) list = list.filter(p => Number(p.price || 0) <= maxPrice);
+      if (selectedSizes.length) list = list.filter(p => Array.isArray(p.sizes) && selectedSizes.some(s => p.sizes.map(String).includes(s)));
+      if (selectedColors.length) list = list.filter(p => { const colors = Array.isArray(p.colors) ? p.colors : (typeof p.colors === "string" ? p.colors.split(/[,|]/) : []); return colors.some(c => selectedColors.includes(String(c).trim().toLowerCase())); });
+      if (inStockOnly) list = list.filter(p => Number(p.stock) > 0);
       list = list.filter(p => [p.name, p.category, p.brand].join(" ").toLowerCase().includes(queryStr));
       if (sort === "low") list.sort((a,b)=>a.price-b.price);
       if (sort === "high") list.sort((a,b)=>b.price-a.price);
@@ -1077,10 +1105,12 @@ function stockBadgeHtml(p) {
       const topSearch = document.getElementById("marketSearchInput");
       if (topSearch) { topSearch.addEventListener("input", () => { document.getElementById("searchInput").value = topSearch.value; render(); }); }
       document.getElementById("marketSearchBtn")?.addEventListener("click", () => { document.getElementById("searchInput").value = topSearch?.value || ""; render(); });
-      document.getElementById("marketPriceRange")?.addEventListener("input", e => { document.getElementById("marketPriceValue").textContent = Number(e.target.value) >= 10000 ? "₹10,000+" : "Up to ₹" + Number(e.target.value).toLocaleString("en-IN"); render(); });
-      document.getElementById("marketCategoryFilters")?.addEventListener("change", e => { if (e.target.matches(".market-cat-check")) { document.querySelectorAll(".market-cat-check").forEach(c => { if (c !== e.target) c.checked = false; }); document.getElementById("categoryFilter").value = e.target.checked ? e.target.value : "All"; document.querySelectorAll(".cat-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === document.getElementById("categoryFilter").value)); render(); } });
+      document.getElementById("marketPriceRange")?.addEventListener("input", e => { const max=Number(e.target.max||10000); document.getElementById("marketPriceValue").textContent = Number(e.target.value) >= max ? money(max) + "+" : "Up to " + money(e.target.value); render(); });
+      document.getElementById("marketCategoryFilters")?.addEventListener("change", e => { if (e.target.matches(".market-cat-check")) { const selected=[...document.querySelectorAll(".market-cat-check:checked")].map(c=>c.value); document.getElementById("categoryFilter").value = selected.length===1 ? selected[0] : "All"; document.querySelectorAll(".cat-nav-btn").forEach(b => b.classList.toggle("active", selected.length===0 && b.dataset.cat === "All")); render(); } });
+      document.getElementById("marketColorFilters")?.addEventListener("change", e => { if (e.target.matches(".market-color-check")) render(); });
+      document.getElementById("marketInStockOnly")?.addEventListener("change", render);
       document.getElementById("marketSizeFilters")?.addEventListener("click", e => { const b=e.target.closest("button[data-size]"); if(b){ b.classList.toggle("active"); render(); } });
-      document.getElementById("clearMarketFilters")?.addEventListener("click", () => { document.getElementById("marketPriceRange").value=10000; document.getElementById("marketPriceValue").textContent="₹10,000+"; document.querySelectorAll(".market-cat-check").forEach(c=>c.checked=false); document.querySelectorAll("#marketSizeFilters button").forEach(b=>b.classList.remove("active")); document.getElementById("categoryFilter").value="All"; document.getElementById("searchInput").value=""; if(topSearch) topSearch.value=""; document.querySelectorAll(".cat-nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.cat==="All")); render(); });
+      document.getElementById("clearMarketFilters")?.addEventListener("click", () => { const price=document.getElementById("marketPriceRange"); price.value=price.max; document.getElementById("marketPriceValue").textContent=money(price.max)+"+"; document.querySelectorAll(".market-cat-check,.market-color-check").forEach(c=>c.checked=false); document.querySelectorAll("#marketSizeFilters button").forEach(b=>b.classList.remove("active")); document.getElementById("marketInStockOnly").checked=false; document.getElementById("categoryFilter").value="All"; document.getElementById("searchInput").value=""; if(topSearch) topSearch.value=""; document.querySelectorAll(".cat-nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.cat==="All")); render(); });
       document.getElementById("marketListView")?.addEventListener("click", () => { document.getElementById("productGrid")?.classList.toggle("market-list-view"); document.querySelectorAll(".market-view-toggle button").forEach(b=>b.classList.toggle("active",b.id==="marketListView")); });
       document.querySelector(".market-view-toggle button[aria-label=\"Grid view\"]")?.addEventListener("click", () => { document.getElementById("productGrid")?.classList.remove("market-list-view"); document.querySelectorAll(".market-view-toggle button").forEach(b=>b.classList.toggle("active",b.getAttribute("aria-label")==="Grid view")); });
       
