@@ -387,36 +387,6 @@
   <link rel="stylesheet" href="./bottom-nav.css">
   <link rel="stylesheet" href="redesign.css?v=2">
 
-  <style id="aaradhya-fashion-final-polish">
-    .fashion-load-message{margin:12px 0;padding:14px 16px;border:1px solid #e6eaf0;border-radius:12px;background:#fff;color:#526174;font-size:13px;text-align:center}
-    .fashion-load-message[hidden]{display:none!important}
-    .fashion-load-message.is-error{border-color:#f1c7c7;background:#fff7f7;color:#9f3030}
-    #emptyState{padding:32px 18px;text-align:center;color:#526174}
-    #emptyState h3{margin:8px 0;color:#10243b}
-    #emptyState p{margin:0;font-size:13px;line-height:1.6}
-    @media(min-width:1201px){
-      .shop-section{width:min(1500px,100%)!important;max-width:1500px!important;padding-left:clamp(28px,4vw,64px)!important;padding-right:clamp(28px,4vw,64px)!important}
-      .fashion-editorial-hero{min-height:350px!important;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr)!important;border-radius:18px!important}
-      .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:22px!important}
-    }
-    .fashion-editorial-hero{background-image:linear-gradient(90deg,rgba(8,26,45,.97) 0%,rgba(8,26,45,.84) 48%,rgba(8,26,45,.28) 100%),url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=82')!important;background-size:cover!important;background-position:center 42%!important}
-    .fashion-hero-art{background:radial-gradient(circle,rgba(16,36,59,.18),rgba(16,36,59,0) 70%);}
-    .fashion-hero-orbit{width:clamp(150px,18vw,230px)!important}
-    .fashion-hero-monogram{font-size:clamp(90px,11vw,145px)!important;letter-spacing:-8px!important;transform:none!important;text-shadow:0 5px 24px rgba(0,0,0,.3)!important}
-    @media(max-width:900px) and (min-width:651px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-    @media(max-width:650px){
-      .shop-section{padding:16px 14px 110px!important}
-      .fashion-editorial-hero{min-height:340px!important;border-radius:16px!important;background-position:58% center!important}
-      .fashion-hero-art{display:none!important}
-      .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
-      .product-card{min-width:0!important}
-      .product-image-wrap{aspect-ratio:4/5!important}
-      .product-info h3{height:auto!important;min-height:36px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-      .shop-trust-row{grid-template-columns:1fr 1fr!important}
-    }
-  </style>
-
-
   <style id="aaradhya-fashion-layout-v2">
     /* Fashion-only visual refresh. No product/Firebase/cart logic changed. */
     body { background:#f7f8fb; }
@@ -593,6 +563,75 @@
     }
   </style>
 
+
+  <style id="aaradhya-marketplace-listing">
+    /* Clean fashion marketplace listing inspired by the supplied reference. */
+    body { background:#fff !important; }
+    .fashion-editorial-hero { display:none !important; }
+    .shop-section { width:100% !important; max-width:1800px !important; padding:16px clamp(14px,2.2vw,34px) 110px !important; }
+    .shop-heading-row { margin:10px 0 12px !important; align-items:center !important; }
+    .shop-heading-row .eyebrow { display:none !important; }
+    .shop-heading-row h2 { font:700 clamp(22px,2.2vw,30px)/1.2 Arial,sans-serif !important; letter-spacing:-.5px !important; color:#172b40 !important; }
+    .product-count-label { font-size:12px !important; color:#687383 !important; }
+    .shop-controls { display:grid !important; grid-template-columns:minmax(220px,1fr) minmax(165px,220px) !important; gap:10px !important; margin:0 0 10px !important; }
+    .search-field { min-height:42px !important; height:42px !important; border:1px solid #e2e5e9 !important; border-radius:5px !important; box-shadow:none !important; background:#fff !important; }
+    .shop-controls select { height:42px !important; min-width:0 !important; border:1px solid #dfe3e8 !important; border-radius:5px !important; background:#fff !important; font-size:12px !important; }
+    .category-nav { display:flex !important; flex-wrap:nowrap !important; overflow-x:auto !important; overflow-y:hidden !important; gap:8px !important; padding:5px 0 13px !important; margin:0 0 12px !important; border-bottom:1px solid #edf0f2 !important; scrollbar-width:thin !important; }
+    .cat-nav-btn { flex:0 0 auto !important; border-radius:4px !important; padding:9px 14px !important; border:1px solid #e1e5e9 !important; background:#fff !important; color:#344255 !important; font-size:11px !important; font-weight:600 !important; letter-spacing:0 !important; text-transform:none !important; }
+    .cat-nav-btn.active { background:#142d4b !important; color:#fff !important; border-color:#142d4b !important; box-shadow:none !important; }
+    .shop-trust-row { display:none !important; }
+    .product-grid { display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important; gap:26px 22px !important; align-items:start !important; }
+    .product-card { min-width:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:#fff !important; box-shadow:none !important; overflow:hidden !important; }
+    .product-card:hover { transform:none !important; box-shadow:none !important; border-color:transparent !important; }
+    .product-image-wrap { width:100% !important; aspect-ratio:3/4 !important; margin:0 0 10px !important; border-radius:0 !important; background:#f4f4f4 !important; overflow:hidden !important; }
+    .product-image-wrap img { width:100% !important; height:100% !important; object-fit:cover !important; padding:0 !important; transition:transform .3s ease !important; }
+    .product-card:hover .product-image-wrap img { transform:scale(1.025) !important; }
+    .product-info { padding:0 1px 3px !important; }
+    .product-category { display:block !important; margin:0 0 4px !important; color:#687383 !important; font-size:11px !important; font-weight:700 !important; letter-spacing:.1px !important; text-transform:none !important; }
+    .product-info h3 { color:#253246 !important; font-size:13px !important; line-height:1.35 !important; height:auto !important; min-height:0 !important; margin:0 0 7px !important; font-weight:400 !important; display:-webkit-box !important; -webkit-line-clamp:2 !important; -webkit-box-orient:vertical !important; overflow:hidden !important; }
+    .fashion-rating { display:inline-flex; align-items:center; gap:4px; margin:0 0 7px; padding:3px 6px; background:#fff; border:1px solid #e5e7eb; color:#344255; font-size:10px; font-weight:700; }
+    .fashion-rating span { color:#16865b; }
+    .fashion-rating small { color:#7a8491; font-weight:400; }
+    .price-row { display:flex !important; flex-wrap:wrap !important; align-items:baseline !important; justify-content:flex-start !important; gap:5px !important; margin:0 0 8px !important; }
+    .price-row .price-display { color:#1f2937 !important; font-size:14px !important; font-weight:800 !important; letter-spacing:0 !important; }
+    .fashion-mrp { color:#858b94; font-size:11px; text-decoration:line-through; }
+    .fashion-discount { color:#d97757; font-size:10px; font-weight:600; }
+    .fashion-variant-row { margin:0 0 8px; }
+    .unit-pill,.unit-pill-full { width:100% !important; max-width:100% !important; min-height:32px !important; padding:5px 8px !important; border:1px solid #e0e4e8 !important; border-radius:4px !important; background:#fff !important; color:#344255 !important; font-size:11px !important; }
+    .product-actions-modern { display:grid !important; grid-template-columns:1fr 1fr !important; gap:7px !important; margin-top:8px !important; }
+    .btn-add-cart,.btn-buy-now { min-height:35px !important; padding:8px 5px !important; border-radius:4px !important; font-size:10px !important; letter-spacing:0 !important; font-weight:700 !important; }
+    .btn-add-cart { background:#fff !important; color:#172b40 !important; border:1px solid #cbd2da !important; }
+    .btn-buy-now { background:#172f4d !important; color:#fff !important; border:1px solid #172f4d !important; }
+    .coming-soon-card { border-radius:4px !important; }
+    .empty-state { padding:42px 16px !important; text-align:center !important; }
+    @media(max-width:1100px) { .product-grid { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:22px 16px !important; } }
+    @media(max-width:760px) {
+      .shop-section { padding:12px 14px calc(110px + env(safe-area-inset-bottom)) !important; }
+      .shop-heading-row { margin:8px 0 10px !important; }
+      .shop-heading-row h2 { font-size:22px !important; }
+      .shop-controls { grid-template-columns:minmax(0,1fr) 142px !important; gap:7px !important; }
+      .search-field { min-width:0 !important; }
+      .shop-controls select { font-size:11px !important; padding:0 7px !important; }
+      .category-nav { gap:7px !important; margin-bottom:10px !important; }
+      .cat-nav-btn { padding:8px 12px !important; font-size:10px !important; }
+      .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:20px 12px !important; }
+      .product-image-wrap { aspect-ratio:3/4 !important; margin-bottom:8px !important; }
+      .product-category { font-size:10px !important; }
+      .product-info h3 { font-size:12px !important; min-height:32px !important; }
+      .price-row .price-display { font-size:13px !important; }
+      .fashion-mrp { font-size:10px; } .fashion-discount { font-size:9px; }
+      .btn-add-cart,.btn-buy-now { min-height:33px !important; font-size:9px !important; }
+      .fashion-floating-actions { bottom:calc(86px + env(safe-area-inset-bottom)) !important; }
+    }
+    @media(max-width:370px) {
+      .shop-controls { grid-template-columns:1fr !important; }
+      .shop-controls select { width:100% !important; }
+      .product-grid { gap:16px 9px !important; }
+      .product-actions-modern { grid-template-columns:1fr !important; }
+    }
+    @media(prefers-reduced-motion:reduce) { .product-card,.product-image-wrap img { transition:none !important; } }
+  </style>
+
 </head>
 <body>
   <header class="site-header">
@@ -653,9 +692,8 @@
       <span><b>04</b> Shop Support</span>
     </div>
 
-    <div class="fashion-load-message" id="fashionLoadMessage" role="status" aria-live="polite">Loading fashion collection…</div>
     <div class="product-grid" id="productGrid"></div>
-    <div class="empty-state hidden" id="emptyState"><span>✧</span><h3 id="emptyStateTitle">No products found</h3><p id="emptyStateMessage">No matching products are available right now.</p></div>
+    <div class="empty-state hidden" id="emptyState"><span>✧</span><h3>No products found</h3></div>
   </main>
 
   <dialog class="product-dialog" id="productDialog">
@@ -680,64 +718,29 @@
 
     const PLACEHOLDER = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23f8f9fa'/><text x='200' y='200' font-size='52' font-family='Georgia' fill='%23c5a36b' text-anchor='middle' dominant-baseline='middle' opacity='0.5'>AM</text></svg>";
 
-    function isFashionProduct(product) {
-      // Store value is "Fashion" in Firestore. Normalize whitespace/case to avoid
-      // accidental misses caused by old records containing "fashion" or extra spaces.
-      return String(product?.store ?? "").trim().toLowerCase() === PAGE_STORE.toLowerCase();
-    }
-
     async function loadFirebaseProducts() {
-      const statusEl = document.getElementById("fashionLoadMessage");
-      const grid = document.getElementById("productGrid");
-      const emptyState = document.getElementById("emptyState");
-      if (statusEl) { statusEl.hidden = false; statusEl.textContent = "Loading fashion collection…"; }
-      if (grid) grid.innerHTML = "";
-      if (emptyState) emptyState.classList.add("hidden");
-
-      try {
-        const querySnapshot = await getDocs(collection(db, "products"));
-        products = [];
-        querySnapshot.forEach((doc) => products.push({ id: doc.id, ...doc.data() }));
-
-        const fashionProducts = products.filter(isFashionProduct);
-        const catSelect = document.getElementById("categoryFilter");
-        const catNav = document.getElementById("categoryNav");
-        const uniqueCats = [...new Set(fashionProducts.map(p => String(p.category || "").trim()).filter(Boolean))]
-          .sort((a, b) => a.localeCompare(b));
-
-        // Keep the hidden select in sync with category buttons so render() can filter correctly.
-        catSelect.innerHTML = `<option value="All">All Categories</option>` +
-          uniqueCats.map(c => `<option value="${c.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}">${c.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</option>`).join("");
-        catNav.innerHTML = `<button type="button" class="cat-nav-btn active" data-cat="All">All</button>` +
-          uniqueCats.map(c => `<button type="button" class="cat-nav-btn" data-cat="${c.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}">${c.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</button>`).join("");
-
-        catNav.querySelectorAll(".cat-nav-btn").forEach(btn => {
-          btn.onclick = () => {
-            catNav.querySelectorAll(".cat-nav-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            catSelect.value = btn.dataset.cat;
-            render();
-          };
-        });
-
-        if (statusEl) statusEl.hidden = true;
-        render();
-        if (fashionProducts.length === 0) {
-          const title = document.getElementById("emptyStateTitle");
-          const message = document.getElementById("emptyStateMessage");
-          if (title) title.textContent = "Fashion collection is being updated";
-          if (message) message.textContent = "No products with store = Fashion were returned from the products collection. Please check the product records and Firestore read permissions.";
-        }
-      } catch (error) {
-        console.error("Fashion products could not be loaded:", error);
-        if (statusEl) {
-          statusEl.hidden = false;
-          statusEl.textContent = "We couldn't load the fashion collection. Please refresh the page. If the issue continues, check Firebase Firestore read permissions and the browser console.";
-          statusEl.classList.add("is-error");
-        }
-        if (grid) grid.innerHTML = "";
-        if (emptyState) emptyState.classList.add("hidden");
-      }
+      const querySnapshot = await getDocs(collection(db, "products"));
+      products = []; querySnapshot.forEach((doc) => products.push({ id: doc.id, ...doc.data() }));
+      
+      const catSelect = document.getElementById("categoryFilter");
+      catSelect.innerHTML = `<option value="All">All Categories</option>`;
+      const uniqueCats = [...new Set(products.filter(p => p.store === PAGE_STORE).map(p => p.category).filter(Boolean))];
+      // Keep the hidden select in sync with category buttons so render() can filter correctly.
+      catSelect.innerHTML += uniqueCats.map(c => `<option value="${c}">${c}</option>`).join("");
+      const catNav = document.getElementById("categoryNav");
+      catNav.innerHTML = `<button class="cat-nav-btn active" data-cat="All">All</button>` +
+        uniqueCats.map(c => `<button class="cat-nav-btn" data-cat="${c}">${c}</button>`).join("");
+      
+      catNav.querySelectorAll(".cat-nav-btn").forEach(btn => {
+        btn.onclick = () => {
+          catNav.querySelectorAll(".cat-nav-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          catSelect.value = btn.dataset.cat;
+          render();
+        };
+      });
+      
+      render();
     }
 
     function money(v) { return "₹" + Number(v||0).toLocaleString("en-IN"); }
@@ -768,24 +771,20 @@ function stockBadgeHtml(p) {
       const cat = document.getElementById("categoryFilter").value;
       const sort = document.getElementById("sortFilter").value;
       
-      let list = products.filter(isFashionProduct);
-      if (cat !== "All") list = list.filter(p => String(p.category || "") === cat);
-      list = list.filter(p => [p.name || "", p.category || ""].join(" ").toLowerCase().includes(queryStr));
-      if (sort === "low") list.sort((a,b)=>(Number(a.price)||0)-(Number(b.price)||0));
-      if (sort === "high") list.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
+      let list = products.filter(p => p.store === PAGE_STORE);
+      if (cat !== "All") list = list.filter(p => p.category === cat);
+      list = list.filter(p => [p.name, p.category].join(" ").toLowerCase().includes(queryStr));
+      if (sort === "low") list.sort((a,b)=>a.price-b.price);
+      if (sort === "high") list.sort((a,b)=>b.price-a.price);
 
       document.getElementById("productCount").textContent = list.length;
 
       const grid = document.getElementById("productGrid"); 
       const emptyState = document.getElementById("emptyState");
       
-      if (list.length === 0) {
-        grid.innerHTML = "";
-        const title = document.getElementById("emptyStateTitle");
-        const message = document.getElementById("emptyStateMessage");
-        if (title) title.textContent = "No products found";
-        if (message) message.textContent = queryStr || cat !== "All" ? "Try another search or category." : "No Fashion products are currently available.";
-        emptyState.classList.remove("hidden");
+      if (list.length === 0) { 
+        grid.innerHTML = ""; 
+        emptyState.classList.remove("hidden"); 
         return;
       }
       emptyState.classList.add("hidden");
@@ -806,13 +805,14 @@ function stockBadgeHtml(p) {
             ${isOut ? `<span class="out-of-stock-tag">SOLD OUT</span>` : ''}
           </div>
           <div class="product-info">
-            <span class="product-category" data-open="${p.id}">${p.category || 'Fashion'}</span>
+            <span class="product-category" data-open="${p.id}">${p.brand || p.category || 'AARADHYA MART'}</span>
             <h3 data-open="${p.id}" style="cursor:pointer;">${p.name}</h3>
-            
+            ${Number(p.rating) > 0 ? `<div class="fashion-rating" aria-label="Rated ${Number(p.rating).toFixed(1)} out of 5">${Number(p.rating).toFixed(1)} <span>★</span>${Number(p.reviewCount) > 0 ? `<small> | ${Number(p.reviewCount).toLocaleString("en-IN")}</small>` : ''}</div>` : ''}
             <div class="price-row">
               <span class="price-display">${money(p.price)}</span>
-              ${!isOut ? `<select id="unit-${p.id}" class="unit-pill">${sizeOptions}</select>` : ''}
+              ${Number(p.originalPrice) > Number(p.price) ? `<span class="fashion-mrp">${money(p.originalPrice)}</span><span class="fashion-discount">${Math.round((Number(p.originalPrice)-Number(p.price))*100/Number(p.originalPrice))}% OFF</span>` : ''}
             </div>
+            ${!isOut ? `<div class="fashion-variant-row"><select id="unit-${p.id}" class="unit-pill">${sizeOptions}</select></div>` : ''}
             ${!isOut && p.colors?.length > 0 ? `<select id="color-${p.id}" class="unit-pill-full">${colorOptions}</select>` : ''}
             
             <div class="product-actions-modern">
