@@ -387,6 +387,36 @@
   <link rel="stylesheet" href="./bottom-nav.css">
   <link rel="stylesheet" href="redesign.css?v=2">
 
+  <style id="aaradhya-fashion-final-polish">
+    .fashion-load-message{margin:12px 0;padding:14px 16px;border:1px solid #e6eaf0;border-radius:12px;background:#fff;color:#526174;font-size:13px;text-align:center}
+    .fashion-load-message[hidden]{display:none!important}
+    .fashion-load-message.is-error{border-color:#f1c7c7;background:#fff7f7;color:#9f3030}
+    #emptyState{padding:32px 18px;text-align:center;color:#526174}
+    #emptyState h3{margin:8px 0;color:#10243b}
+    #emptyState p{margin:0;font-size:13px;line-height:1.6}
+    @media(min-width:1201px){
+      .shop-section{width:min(1500px,100%)!important;max-width:1500px!important;padding-left:clamp(28px,4vw,64px)!important;padding-right:clamp(28px,4vw,64px)!important}
+      .fashion-editorial-hero{min-height:350px!important;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr)!important;border-radius:18px!important}
+      .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:22px!important}
+    }
+    .fashion-editorial-hero{background-image:linear-gradient(90deg,rgba(8,26,45,.97) 0%,rgba(8,26,45,.84) 48%,rgba(8,26,45,.28) 100%),url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=82')!important;background-size:cover!important;background-position:center 42%!important}
+    .fashion-hero-art{background:radial-gradient(circle,rgba(16,36,59,.18),rgba(16,36,59,0) 70%);}
+    .fashion-hero-orbit{width:clamp(150px,18vw,230px)!important}
+    .fashion-hero-monogram{font-size:clamp(90px,11vw,145px)!important;letter-spacing:-8px!important;transform:none!important;text-shadow:0 5px 24px rgba(0,0,0,.3)!important}
+    @media(max-width:900px) and (min-width:651px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+    @media(max-width:650px){
+      .shop-section{padding:16px 14px 110px!important}
+      .fashion-editorial-hero{min-height:340px!important;border-radius:16px!important;background-position:58% center!important}
+      .fashion-hero-art{display:none!important}
+      .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+      .product-card{min-width:0!important}
+      .product-image-wrap{aspect-ratio:4/5!important}
+      .product-info h3{height:auto!important;min-height:36px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .shop-trust-row{grid-template-columns:1fr 1fr!important}
+    }
+  </style>
+
+
   <style id="aaradhya-fashion-layout-v2">
     /* Fashion-only visual refresh. No product/Firebase/cart logic changed. */
     body { background:#f7f8fb; }
@@ -623,8 +653,9 @@
       <span><b>04</b> Shop Support</span>
     </div>
 
+    <div class="fashion-load-message" id="fashionLoadMessage" role="status" aria-live="polite">Loading fashion collection…</div>
     <div class="product-grid" id="productGrid"></div>
-    <div class="empty-state hidden" id="emptyState"><span>✧</span><h3>No products found</h3></div>
+    <div class="empty-state hidden" id="emptyState"><span>✧</span><h3 id="emptyStateTitle">No products found</h3><p id="emptyStateMessage">No matching products are available right now.</p></div>
   </main>
 
   <dialog class="product-dialog" id="productDialog">
@@ -649,29 +680,64 @@
 
     const PLACEHOLDER = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23f8f9fa'/><text x='200' y='200' font-size='52' font-family='Georgia' fill='%23c5a36b' text-anchor='middle' dominant-baseline='middle' opacity='0.5'>AM</text></svg>";
 
+    function isFashionProduct(product) {
+      // Store value is "Fashion" in Firestore. Normalize whitespace/case to avoid
+      // accidental misses caused by old records containing "fashion" or extra spaces.
+      return String(product?.store ?? "").trim().toLowerCase() === PAGE_STORE.toLowerCase();
+    }
+
     async function loadFirebaseProducts() {
-      const querySnapshot = await getDocs(collection(db, "products"));
-      products = []; querySnapshot.forEach((doc) => products.push({ id: doc.id, ...doc.data() }));
-      
-      const catSelect = document.getElementById("categoryFilter");
-      catSelect.innerHTML = `<option value="All">All Categories</option>`;
-      const uniqueCats = [...new Set(products.filter(p => p.store === PAGE_STORE).map(p => p.category).filter(Boolean))];
-      // Keep the hidden select in sync with category buttons so render() can filter correctly.
-      catSelect.innerHTML += uniqueCats.map(c => `<option value="${c}">${c}</option>`).join("");
-      const catNav = document.getElementById("categoryNav");
-      catNav.innerHTML = `<button class="cat-nav-btn active" data-cat="All">All</button>` +
-        uniqueCats.map(c => `<button class="cat-nav-btn" data-cat="${c}">${c}</button>`).join("");
-      
-      catNav.querySelectorAll(".cat-nav-btn").forEach(btn => {
-        btn.onclick = () => {
-          catNav.querySelectorAll(".cat-nav-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          catSelect.value = btn.dataset.cat;
-          render();
-        };
-      });
-      
-      render();
+      const statusEl = document.getElementById("fashionLoadMessage");
+      const grid = document.getElementById("productGrid");
+      const emptyState = document.getElementById("emptyState");
+      if (statusEl) { statusEl.hidden = false; statusEl.textContent = "Loading fashion collection…"; }
+      if (grid) grid.innerHTML = "";
+      if (emptyState) emptyState.classList.add("hidden");
+
+      try {
+        const querySnapshot = await getDocs(collection(db, "products"));
+        products = [];
+        querySnapshot.forEach((doc) => products.push({ id: doc.id, ...doc.data() }));
+
+        const fashionProducts = products.filter(isFashionProduct);
+        const catSelect = document.getElementById("categoryFilter");
+        const catNav = document.getElementById("categoryNav");
+        const uniqueCats = [...new Set(fashionProducts.map(p => String(p.category || "").trim()).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b));
+
+        // Keep the hidden select in sync with category buttons so render() can filter correctly.
+        catSelect.innerHTML = `<option value="All">All Categories</option>` +
+          uniqueCats.map(c => `<option value="${c.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}">${c.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</option>`).join("");
+        catNav.innerHTML = `<button type="button" class="cat-nav-btn active" data-cat="All">All</button>` +
+          uniqueCats.map(c => `<button type="button" class="cat-nav-btn" data-cat="${c.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}">${c.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</button>`).join("");
+
+        catNav.querySelectorAll(".cat-nav-btn").forEach(btn => {
+          btn.onclick = () => {
+            catNav.querySelectorAll(".cat-nav-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            catSelect.value = btn.dataset.cat;
+            render();
+          };
+        });
+
+        if (statusEl) statusEl.hidden = true;
+        render();
+        if (fashionProducts.length === 0) {
+          const title = document.getElementById("emptyStateTitle");
+          const message = document.getElementById("emptyStateMessage");
+          if (title) title.textContent = "Fashion collection is being updated";
+          if (message) message.textContent = "No products with store = Fashion were returned from the products collection. Please check the product records and Firestore read permissions.";
+        }
+      } catch (error) {
+        console.error("Fashion products could not be loaded:", error);
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.textContent = "We couldn't load the fashion collection. Please refresh the page. If the issue continues, check Firebase Firestore read permissions and the browser console.";
+          statusEl.classList.add("is-error");
+        }
+        if (grid) grid.innerHTML = "";
+        if (emptyState) emptyState.classList.add("hidden");
+      }
     }
 
     function money(v) { return "₹" + Number(v||0).toLocaleString("en-IN"); }
@@ -702,20 +768,24 @@ function stockBadgeHtml(p) {
       const cat = document.getElementById("categoryFilter").value;
       const sort = document.getElementById("sortFilter").value;
       
-      let list = products.filter(p => p.store === PAGE_STORE);
-      if (cat !== "All") list = list.filter(p => p.category === cat);
-      list = list.filter(p => [p.name, p.category].join(" ").toLowerCase().includes(queryStr));
-      if (sort === "low") list.sort((a,b)=>a.price-b.price);
-      if (sort === "high") list.sort((a,b)=>b.price-a.price);
+      let list = products.filter(isFashionProduct);
+      if (cat !== "All") list = list.filter(p => String(p.category || "") === cat);
+      list = list.filter(p => [p.name || "", p.category || ""].join(" ").toLowerCase().includes(queryStr));
+      if (sort === "low") list.sort((a,b)=>(Number(a.price)||0)-(Number(b.price)||0));
+      if (sort === "high") list.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
 
       document.getElementById("productCount").textContent = list.length;
 
       const grid = document.getElementById("productGrid"); 
       const emptyState = document.getElementById("emptyState");
       
-      if (list.length === 0) { 
-        grid.innerHTML = ""; 
-        emptyState.classList.remove("hidden"); 
+      if (list.length === 0) {
+        grid.innerHTML = "";
+        const title = document.getElementById("emptyStateTitle");
+        const message = document.getElementById("emptyStateMessage");
+        if (title) title.textContent = "No products found";
+        if (message) message.textContent = queryStr || cat !== "All" ? "Try another search or category." : "No Fashion products are currently available.";
+        emptyState.classList.remove("hidden");
         return;
       }
       emptyState.classList.add("hidden");
