@@ -664,6 +664,153 @@
     @media(max-width:800px){.market-filter-panel{display:block!important}.market-filter-panel .filter-group{display:block!important}.market-filter-panel .filter-options{grid-template-columns:repeat(2,minmax(0,1fr))!important}.market-filter-panel .size-filter-options{display:flex!important}}
   </style>
 
+
+  <style id="aaradhya-fashion-list-view-fix">
+    /* List view: keep the image in a fixed left column and all product
+       information/actions in a flexible right column. Scoped to this page. */
+    #productGrid.market-list-view {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 12px !important;
+      align-items: stretch !important;
+    }
+    #productGrid.market-list-view > .product-card {
+      display: grid !important;
+      grid-template-columns: 172px minmax(0, 1fr) !important;
+      grid-template-rows: minmax(0, auto) !important;
+      grid-auto-flow: row !important;
+      align-items: stretch !important;
+      gap: 0 18px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: 12px !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+    #productGrid.market-list-view > .product-card > .product-image-wrap {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 190px !important;
+      aspect-ratio: 4 / 5 !important;
+      margin: 0 !important;
+      align-self: stretch !important;
+      overflow: hidden !important;
+      border-radius: 9px !important;
+    }
+    #productGrid.market-list-view > .product-card > .product-image-wrap img {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 190px !important;
+      object-fit: contain !important;
+      display: block !important;
+    }
+    #productGrid.market-list-view > .product-card > .product-info {
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      padding: 7px 5px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      box-sizing: border-box !important;
+    }
+    #productGrid.market-list-view .product-info h3 {
+      min-height: 0 !important;
+      height: auto !important;
+      margin: 0 !important;
+      font-size: 16px !important;
+      line-height: 1.4 !important;
+      overflow-wrap: anywhere !important;
+    }
+    #productGrid.market-list-view .product-category,
+    #productGrid.market-list-view .fashion-rating,
+    #productGrid.market-list-view .price-row,
+    #productGrid.market-list-view .fashion-variant-row {
+      margin: 0 !important;
+    }
+    #productGrid.market-list-view .price-row {
+      display: flex !important;
+      align-items: baseline !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+    }
+    #productGrid.market-list-view .price-row .price-display {
+      font-size: 19px !important;
+      font-weight: 800 !important;
+    }
+    #productGrid.market-list-view .unit-pill,
+    #productGrid.market-list-view .unit-pill-full {
+      max-width: 190px !important;
+      min-width: 110px !important;
+    }
+    #productGrid.market-list-view .product-actions-modern {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      gap: 9px !important;
+      width: 100% !important;
+      margin: 5px 0 0 !important;
+    }
+    #productGrid.market-list-view .product-actions-modern button {
+      flex: 0 1 142px !important;
+      width: auto !important;
+      min-width: 118px !important;
+      min-height: 39px !important;
+      padding: 8px 14px !important;
+      font-size: 12px !important;
+    }
+    #productGrid.market-list-view > .coming-soon-card {
+      grid-column: 1 / -1 !important;
+    }
+    @media (max-width: 650px) {
+      #productGrid.market-list-view > .product-card {
+        grid-template-columns: 112px minmax(0, 1fr) !important;
+        gap: 0 10px !important;
+        padding: 8px !important;
+      }
+      #productGrid.market-list-view > .product-card > .product-image-wrap,
+      #productGrid.market-list-view > .product-card > .product-image-wrap img {
+        min-height: 145px !important;
+      }
+      #productGrid.market-list-view > .product-card > .product-info {
+        padding: 3px 1px !important;
+        gap: 4px !important;
+      }
+      #productGrid.market-list-view .product-info h3 {
+        font-size: 13px !important;
+      }
+      #productGrid.market-list-view .price-row .price-display {
+        font-size: 16px !important;
+      }
+      #productGrid.market-list-view .product-actions-modern {
+        gap: 6px !important;
+      }
+      #productGrid.market-list-view .product-actions-modern button {
+        flex: 1 1 100px !important;
+        min-width: 0 !important;
+        min-height: 34px !important;
+        padding: 7px 5px !important;
+        font-size: 10px !important;
+      }
+    }
+    @media (max-width: 360px) {
+      #productGrid.market-list-view > .product-card {
+        grid-template-columns: 94px minmax(0, 1fr) !important;
+        gap: 0 8px !important;
+      }
+      #productGrid.market-list-view > .product-card > .product-image-wrap,
+      #productGrid.market-list-view > .product-card > .product-image-wrap img {
+        min-height: 125px !important;
+      }
+    }
+  </style>
+
 </head>
 <body>
   <header class="site-header marketplace-header">
@@ -1111,8 +1258,19 @@ function stockBadgeHtml(p) {
       document.getElementById("marketInStockOnly")?.addEventListener("change", render);
       document.getElementById("marketSizeFilters")?.addEventListener("click", e => { const b=e.target.closest("button[data-size]"); if(b){ b.classList.toggle("active"); render(); } });
       document.getElementById("clearMarketFilters")?.addEventListener("click", () => { const price=document.getElementById("marketPriceRange"); price.value=price.max; document.getElementById("marketPriceValue").textContent=money(price.max)+"+"; document.querySelectorAll(".market-cat-check,.market-color-check").forEach(c=>c.checked=false); document.querySelectorAll("#marketSizeFilters button").forEach(b=>b.classList.remove("active")); document.getElementById("marketInStockOnly").checked=false; document.getElementById("categoryFilter").value="All"; document.getElementById("searchInput").value=""; if(topSearch) topSearch.value=""; document.querySelectorAll(".cat-nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.cat==="All")); render(); });
-      document.getElementById("marketListView")?.addEventListener("click", () => { document.getElementById("productGrid")?.classList.toggle("market-list-view"); document.querySelectorAll(".market-view-toggle button").forEach(b=>b.classList.toggle("active",b.id==="marketListView")); });
-      document.querySelector(".market-view-toggle button[aria-label=\"Grid view\"]")?.addEventListener("click", () => { document.getElementById("productGrid")?.classList.remove("market-list-view"); document.querySelectorAll(".market-view-toggle button").forEach(b=>b.classList.toggle("active",b.getAttribute("aria-label")==="Grid view")); });
+      const marketGrid = document.getElementById("productGrid");
+      const marketListButton = document.getElementById("marketListView");
+      const marketGridButton = document.querySelector(".market-view-toggle button[aria-label=\"Grid view\"]");
+      const setMarketView = (view) => {
+        const isList = view === "list";
+        marketGrid?.classList.toggle("market-list-view", isList);
+        marketListButton?.classList.toggle("active", isList);
+        marketGridButton?.classList.toggle("active", !isList);
+        marketListButton?.setAttribute("aria-pressed", String(isList));
+        marketGridButton?.setAttribute("aria-pressed", String(!isList));
+      };
+      marketListButton?.addEventListener("click", () => setMarketView("list"));
+      marketGridButton?.addEventListener("click", () => setMarketView("grid"));
       
       document.addEventListener("click", e => {
         const open = e.target.closest("[data-open]"); const order = e.target.closest("[data-order]"); const cartBtn = e.target.closest("[data-cart]");
