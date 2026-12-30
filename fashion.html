@@ -7,8 +7,21 @@
     <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=2">
 
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aaradhya Fashion | Clothing</title>
+  <title>Aaradhya Fashion | Men’s, Women’s & Kids Clothing | Aaradhya Mart</title>
+  <meta name="description" content="Explore men’s, women’s and kids clothing at Aaradhya Fashion by Aaradhya Mart. Browse T-shirts, trousers and everyday styles with online ordering.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://profiledp.github.io/aaradhya-fashion/fashion.html">
+  <meta name="theme-color" content="#082644">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Aaradhya Fashion | Everyday Clothing">
+  <meta property="og:description" content="Explore everyday fashion for men, women and kids at Aaradhya Fashion.">
+  <meta property="og:url" content="https://profiledp.github.io/aaradhya-fashion/fashion.html">
+  <meta property="og:site_name" content="Aaradhya Mart">
   <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+
   <style>
     .dialog-image-slider { position: relative; width: 100%; height: 100%; min-height: 400px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; }
     .dialog-image-slider img { width: 100%; height: 100%; object-fit: contain; padding: 20px; transition: opacity 0.3s; }
@@ -925,11 +938,58 @@
     }
   </style>
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://profiledp.github.io/aaradhya-fashion/#organization",
+        "name": "Aaradhya Mart",
+        "url": "https://profiledp.github.io/aaradhya-fashion/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://profiledp.github.io/aaradhya-fashion/#website",
+        "name": "Aaradhya Fashion",
+        "url": "https://profiledp.github.io/aaradhya-fashion/",
+        "publisher": {"@id": "https://profiledp.github.io/aaradhya-fashion/#organization"}
+      }
+    ]
+  }
+  </script>
+
+
+  <style id="aaradhya-seo-accessibility-polish">
+    .a11y-skip-link {
+      position:fixed;left:12px;top:8px;z-index:20000;
+      padding:10px 14px;border-radius:7px;
+      background:#fff;color:#082644;border:2px solid #082644;
+      font-weight:800;transform:translateY(-160%);
+    }
+    .a11y-skip-link:focus {transform:translateY(0);outline:3px solid #d7bd8b;outline-offset:2px}
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
+    [tabindex]:focus-visible {
+      outline:3px solid #b47b19!important;
+      outline-offset:3px!important;
+    }
+    .market-filter-panel[role="dialog"] {overscroll-behavior:contain}
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after {
+        scroll-behavior:auto!important;
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+        transition-duration:.01ms!important;
+      }
+    }
+  </style>
+
 </head>
 <body>
-  <header class="site-header marketplace-header">
+  <a class="a11y-skip-link" href="#mainContent">Skip to products</a>
+  <header class="site-header marketplace-header" aria-label="Aaradhya Mart header">
     <a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>Aaradhya Mart</strong><small>Fashion · Style · Everyday</small></span></a>
-    <label class="market-search"><input id="marketSearchInput" type="search" placeholder="Search for shirts, t-shirts, jeans..." aria-label="Search fashion products"><button type="button" id="marketSearchBtn" aria-label="Search">⌕</button></label>
+    <label class="market-search"><input id="marketSearchInput" type="search" placeholder="Search for shirts, t-shirts, jeans..." aria-label="Search fashion products"><button type="button" id="marketSearchBtn" aria-label="Search products">⌕</button></label>
     <div class="header-actions">
       <a href="support.html" class="market-action">♧ <span>Support</span></a>
       <a href="index.html" class="market-action">⌂ <span>Home</span></a>
@@ -941,7 +1001,7 @@
     <a href="#fashionCollection">☰ &nbsp;All Categories</a><a href="#fashionCollection">Men</a><a href="#fashionCollection">Women</a><a href="#fashionCollection">Kids</a><a href="#fashionCollection">Winter Wear</a><a href="#fashionCollection">Sports Wear</a><a href="#fashionCollection">Ethnic Wear</a><a href="#fashionCollection">New Arrivals <small>NEW</small></a><a href="#fashionCollection" class="market-deals">⚡ Deals & Offers</a>
   </nav>
 
-  <main class="section-wrap shop-section">
+  <main id="mainContent" class="section-wrap shop-section" tabindex="-1">
     
     <section id="blinkitDealSection" class="blinkit-deal-banner" style="display:none;">
       <div class="deal-banner-header">
@@ -986,12 +1046,12 @@
         <span>☷ &nbsp;Filter</span><span id="mobileFilterCount" class="mobile-filter-count" hidden>0</span>
       </button>
       <div class="mobile-filter-backdrop" id="mobileFilterBackdrop" aria-hidden="true"></div>
-      <aside class="market-filter-panel" id="marketFilterPanel" aria-label="Filter products">
+      <aside class="market-filter-panel" id="marketFilterPanel" aria-label="Filter products" aria-modal="true" role="dialog">
         <div class="mobile-filter-drawer-head"><strong>☷ &nbsp;Filter Products</strong><button type="button" id="mobileFilterClose" aria-label="Close filters">×</button></div>
         <div class="filter-panel-title">☷ &nbsp;Filter Products</div>
         <div class="filter-group"><h3>Category <span>⌃</span></h3><div id="marketCategoryFilters" class="filter-options"></div></div>
         <div class="filter-group"><h3>Price Range</h3><input id="marketPriceRange" type="range" min="0" max="10000" step="100" value="10000"><div class="price-range-labels"><span>₹0</span><strong id="marketPriceValue">₹10,000+</strong></div></div>
-        <div class="filter-group"><h3>Size</h3><div class="size-filter-options" id="marketSizeFilters"><button type="button" data-size="S">S</button><button type="button" data-size="M">M</button><button type="button" data-size="L">L</button><button type="button" data-size="XL">XL</button><button type="button" data-size="XXL">XXL</button></div></div>
+        <div class="filter-group"><h3>Size</h3><div class="size-filter-options" id="marketSizeFilters"><button type="button" data-size="S" aria-pressed="false">S</button><button type="button" data-size="M" aria-pressed="false">M</button><button type="button" data-size="L" aria-pressed="false">L</button><button type="button" data-size="XL" aria-pressed="false">XL</button><button type="button" data-size="XXL" aria-pressed="false">XXL</button></div></div>
         <div class="filter-group"><h3>Colour</h3><div id="marketColorFilters" class="filter-options"></div></div>
         <div class="filter-group"><h3>Availability</h3><div class="filter-options"><label><input type="checkbox" id="marketInStockOnly"><span>In Stock only</span></label></div></div>
         <button type="button" class="clear-market-filters" id="clearMarketFilters">Clear all filters</button>
@@ -1005,7 +1065,7 @@
     <div class="empty-state hidden" id="emptyState"><span>✧</span><h3>No products found</h3></div>
   </main>
 
-  <dialog class="product-dialog" id="productDialog">
+  <dialog class="product-dialog" id="productDialog" aria-label="Product details">
     <button class="dialog-close" id="dialogClose">×</button>
     <div id="dialogContent"></div>
   </dialog>
@@ -1132,7 +1192,7 @@ function stockBadgeHtml(p) {
         return `
         <article class="product-card">
           <div class="product-image-wrap" data-open="${p.id}">
-            <img src="${firstImg}" alt="${p.name}" loading="lazy" onerror="this.src='${PLACEHOLDER}'">
+            <img src="${firstImg}" alt="${p.name}" loading="lazy" decoding="async" onerror="this.src='${PLACEHOLDER}'">
             <div class="quick-view-overlay">Quick View</div>
             ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
             ${stockBadgeHtml(p)}
@@ -1353,7 +1413,7 @@ function stockBadgeHtml(p) {
           const discount = p.originalPrice > p.price ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
           html += `
             <div class="deal-mini-card" onclick="openProduct('${doc.id}')">
-              <img src="${firstImg}" alt="${p.name}">
+              <img src="${firstImg}" alt="${p.name}" loading="lazy" decoding="async">
               <h4>${p.name}</h4>
               <div class="price">₹${p.price} <span>₹${p.originalPrice}</span></div>
               ${discount > 0 ? `<span class="offer-tag">${discount}% OFF</span>` : ''}
@@ -1397,8 +1457,8 @@ function stockBadgeHtml(p) {
       document.getElementById("marketCategoryFilters")?.addEventListener("change", e => { if (e.target.matches(".market-cat-check")) { const selected=[...document.querySelectorAll(".market-cat-check:checked")].map(c=>c.value); document.getElementById("categoryFilter").value = selected.length===1 ? selected[0] : "All"; document.querySelectorAll(".cat-nav-btn").forEach(b => b.classList.toggle("active", selected.length===0 && b.dataset.cat === "All")); render(); updateMobileFilterCount(); } });
       document.getElementById("marketColorFilters")?.addEventListener("change", e => { if (e.target.matches(".market-color-check")) { render(); updateMobileFilterCount(); } });
       document.getElementById("marketInStockOnly")?.addEventListener("change", () => { render(); updateMobileFilterCount(); });
-      document.getElementById("marketSizeFilters")?.addEventListener("click", e => { const b=e.target.closest("button[data-size]"); if(b){ b.classList.toggle("active"); render(); updateMobileFilterCount(); } });
-      document.getElementById("clearMarketFilters")?.addEventListener("click", () => { const price=document.getElementById("marketPriceRange"); price.value=price.max; document.getElementById("marketPriceValue").textContent=money(price.max)+"+"; document.querySelectorAll(".market-cat-check,.market-color-check").forEach(c=>c.checked=false); document.querySelectorAll("#marketSizeFilters button").forEach(b=>b.classList.remove("active")); document.getElementById("marketInStockOnly").checked=false; document.getElementById("categoryFilter").value="All"; document.getElementById("searchInput").value=""; if(topSearch) topSearch.value=""; document.querySelectorAll(".cat-nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.cat==="All")); render(); updateMobileFilterCount(); });
+      document.getElementById("marketSizeFilters")?.addEventListener("click", e => { const b=e.target.closest("button[data-size]"); if(b){ b.classList.toggle("active"); b.setAttribute("aria-pressed",String(b.classList.contains("active"))); render(); updateMobileFilterCount(); } });
+      document.getElementById("clearMarketFilters")?.addEventListener("click", () => { const price=document.getElementById("marketPriceRange"); price.value=price.max; document.getElementById("marketPriceValue").textContent=money(price.max)+"+"; document.querySelectorAll(".market-cat-check,.market-color-check").forEach(c=>c.checked=false); document.querySelectorAll("#marketSizeFilters button").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-pressed","false");}); document.getElementById("marketInStockOnly").checked=false; document.getElementById("categoryFilter").value="All"; document.getElementById("searchInput").value=""; if(topSearch) topSearch.value=""; document.querySelectorAll(".cat-nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.cat==="All")); render(); updateMobileFilterCount(); });
       
       document.addEventListener("click", e => {
         const open = e.target.closest("[data-open]"); const order = e.target.closest("[data-order]"); const cartBtn = e.target.closest("[data-cart]");
