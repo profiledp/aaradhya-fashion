@@ -811,6 +811,113 @@
     }
   </style>
 
+
+  <style id="aaradhya-mobile-view-polish">
+    /* Reserve room for the fixed bottom navigation and lift floating actions
+       so they never cover product controls on phone-sized viewports. */
+    @media (max-width: 800px) {
+      .shop-section {
+        padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important;
+      }
+      .fashion-floating-actions {
+        right: 10px !important;
+        bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+        z-index: 35 !important;
+        max-width: calc(100vw - 20px) !important;
+      }
+      .market-listing-layout {
+        gap: 14px !important;
+      }
+      .market-results-heading {
+        gap: 10px !important;
+        align-items: center !important;
+      }
+      .market-results-heading h2 {
+        font-size: clamp(19px, 5vw, 23px) !important;
+      }
+      .market-view-toggle button {
+        width: 42px !important;
+        min-width: 42px !important;
+        height: 42px !important;
+      }
+      .market-filter-panel {
+        border-radius: 14px !important;
+        padding: 14px !important;
+      }
+      .market-filter-panel .filter-group {
+        padding-bottom: 12px !important;
+        margin-bottom: 12px !important;
+      }
+      .market-filter-panel .filter-options {
+        column-gap: 12px !important;
+        row-gap: 9px !important;
+      }
+      .market-filter-panel .filter-options label {
+        min-height: 34px !important;
+        font-size: 14px !important;
+      }
+      .market-filter-panel .size-filter-options button {
+        min-width: 38px !important;
+        min-height: 38px !important;
+      }
+    }
+    @media (max-width: 650px) {
+      #productGrid.market-list-view {
+        gap: 10px !important;
+      }
+      #productGrid.market-list-view > .product-card {
+        grid-template-columns: 104px minmax(0, 1fr) !important;
+        gap: 0 10px !important;
+        padding: 9px !important;
+        border-radius: 12px !important;
+      }
+      #productGrid.market-list-view > .product-card > .product-image-wrap,
+      #productGrid.market-list-view > .product-card > .product-image-wrap img {
+        min-height: 142px !important;
+      }
+      #productGrid.market-list-view > .product-card > .product-info {
+        gap: 5px !important;
+      }
+      #productGrid.market-list-view .product-info h3 {
+        font-size: 13px !important;
+        line-height: 1.35 !important;
+      }
+      #productGrid.market-list-view .unit-pill,
+      #productGrid.market-list-view .unit-pill-full {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        min-height: 35px !important;
+        font-size: 12px !important;
+      }
+      #productGrid.market-list-view .product-actions-modern {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+      #productGrid.market-list-view .product-actions-modern button {
+        min-width: 0 !important;
+        width: 100% !important;
+        min-height: 36px !important;
+        padding: 7px 4px !important;
+        font-size: 10px !important;
+      }
+      .fashion-floating-actions {
+        bottom: calc(100px + env(safe-area-inset-bottom)) !important;
+      }
+    }
+    @media (max-width: 370px) {
+      #productGrid.market-list-view > .product-card {
+        grid-template-columns: 88px minmax(0, 1fr) !important;
+        gap: 0 8px !important;
+      }
+      #productGrid.market-list-view > .product-card > .product-image-wrap,
+      #productGrid.market-list-view > .product-card > .product-image-wrap img {
+        min-height: 124px !important;
+      }
+    }
+  </style>
+
 </head>
 <body>
   <header class="site-header marketplace-header">
