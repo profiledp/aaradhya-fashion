@@ -918,6 +918,25 @@
     }
   </style>
 
+
+  <style id="aaradhya-mobile-floating-actions-fix">
+    /* The mobile bottom navigation already exposes Cart. Hide the extra
+       floating capsule on phones so it cannot cover product cards/buttons. */
+    @media (max-width: 800px) {
+      .fashion-floating-actions {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      body {
+        padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+      }
+      .shop-section {
+        padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+      }
+    }
+  </style>
+
 </head>
 <body>
   <header class="site-header marketplace-header">
