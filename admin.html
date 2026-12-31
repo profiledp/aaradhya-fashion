@@ -330,6 +330,15 @@
     @media(prefers-reduced-motion:reduce){.admin-shell,.tab-content.active,.am-live-indicator i{animation:none!important}*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 
+
+  <style id="aaradhya-admin-mfa-style">
+    #adminMfaScreen .login-card{width:min(100%,440px)}
+    #adminMfaScreen #adminMfaError{display:none;margin-top:12px;color:#b91c1c}
+    #adminMfaScreen #adminMfaRecaptcha{margin:14px 0;min-height:0}
+    #adminMfaScreen input{box-sizing:border-box;width:100%}
+    #adminMfaScreen button:disabled{opacity:.65;cursor:wait}
+  </style>
+
 </head>
 <body>
 
@@ -356,6 +365,33 @@
       </div>
     </div>
   </div>
+
+  <section id="adminMfaScreen" class="login-split-wrapper" style="display:none;">
+    <div class="login-left">
+      <div class="brand-logo">AM</div>
+      <h1>Aaradhya Mart</h1>
+      <p>Admin Security Verification</p>
+    </div>
+    <div class="login-right">
+      <div class="login-card">
+        <h2 id="adminMfaTitle">Secure Admin Login</h2>
+        <p id="adminMfaDescription">Add a mobile number to protect the Admin Dashboard with SMS verification.</p>
+        <div class="input-group" id="adminMfaPhoneGroup">
+          <label for="adminMfaPhone">Admin mobile number (include country code)</label>
+          <input id="adminMfaPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91XXXXXXXXXX">
+        </div>
+        <div class="input-group" id="adminMfaCodeGroup" style="display:none;">
+          <label for="adminMfaCode">SMS verification code</label>
+          <input id="adminMfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP">
+        </div>
+        <div id="adminMfaRecaptcha"></div>
+        <button class="btn-login" id="adminMfaSendButton" type="button">SEND SMS CODE</button>
+        <button class="btn-login" id="adminMfaVerifyButton" type="button" style="display:none;">VERIFY & CONTINUE</button>
+        <p id="adminMfaError" class="error-msg" role="alert"></p>
+        <button id="adminMfaCancelButton" type="button" style="margin-top:12px;background:transparent;border:0;color:#64748b;cursor:pointer;">Cancel and sign out</button>
+      </div>
+    </div>
+  </section>
 
   <div id="adminView" class="admin-shell">
     <header class="am-admin-header">
@@ -672,7 +708,11 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, getDoc, setDoc, addDoc, deleteDoc, updateDoc, increment, query, where, orderBy, runTransaction, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+      multiFactor, PhoneAuthProvider, PhoneMultiFactorGenerator,
+      RecaptchaVerifier, getMultiFactorResolver
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
     const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
     const app = initializeApp(firebaseConfig);
@@ -703,26 +743,188 @@
       }, 3500);
     }
 
+    let adminMfaRecaptcha = null;
+    let adminMfaVerificationId = null;
+    let adminMfaResolver = null;
+    let adminMfaMode = "enroll";
+    let adminMfaPhoneNumber = "";
+
+    function showAdminMfaError(message) {
+      const el = document.getElementById("adminMfaError");
+      if (el) { el.textContent = message; el.style.display = "block"; }
+    }
+    function clearAdminMfaError() {
+      const el = document.getElementById("adminMfaError");
+      if (el) { el.textContent = ""; el.style.display = "none"; }
+    }
+    function resetAdminRecaptcha() {
+      if (adminMfaRecaptcha) {
+        try { adminMfaRecaptcha.clear(); } catch (e) {}
+        adminMfaRecaptcha = null;
+      }
+      const box = document.getElementById("adminMfaRecaptcha");
+      if (box) box.innerHTML = "";
+    }
+    function showAdminMfaScreen(mode, phoneHint = "") {
+      adminMfaMode = mode;
+      document.getElementById("loginScreenView").style.display = "none";
+      document.getElementById("adminView").style.display = "none";
+      document.getElementById("adminMfaScreen").style.display = "flex";
+      document.getElementById("adminMfaTitle").textContent =
+        mode === "challenge" ? "Verify Admin Login" : "Secure Admin Login";
+      document.getElementById("adminMfaDescription").textContent =
+        mode === "challenge"
+          ? `Enter the SMS code sent to ${phoneHint || "your enrolled admin mobile number"}.`
+          : "Set up SMS verification for this Admin account. This is required before opening the dashboard.";
+      document.getElementById("adminMfaPhoneGroup").style.display = mode === "challenge" ? "none" : "block";
+      document.getElementById("adminMfaCodeGroup").style.display = "none";
+      document.getElementById("adminMfaSendButton").style.display = mode === "challenge" ? "none" : "block";
+      document.getElementById("adminMfaVerifyButton").style.display = "none";
+      document.getElementById("adminMfaCode").value = "";
+      clearAdminMfaError();
+      resetAdminRecaptcha();
+    }
+    function showAdminDashboard(user) {
+      document.getElementById("loginScreenView").style.display = "none";
+      document.getElementById("adminMfaScreen").style.display = "none";
+      document.getElementById("adminView").style.display = "block";
+      if (user) loadProducts();
+    }
+    function adminHasSmsMfa(user) {
+      return !!user && multiFactor(user).enrolledFactors.some(
+        factor => factor.factorId === PhoneMultiFactorGenerator.FACTOR_ID
+      );
+    }
+
     onAuthStateChanged(auth, (user) => {
-      if(user) {
-        document.getElementById("loginScreenView").style.display = "none";
-        document.getElementById("adminView").style.display = "block";
-        loadProducts();
-      } else {
+      if (!user) {
         document.getElementById("loginScreenView").style.display = "flex";
+        document.getElementById("adminMfaScreen").style.display = "none";
         document.getElementById("adminView").style.display = "none";
+        return;
+      }
+      if (adminHasSmsMfa(user)) {
+        showAdminDashboard(user);
+      } else {
+        showAdminMfaScreen("enroll");
       }
     });
 
+    async function createAdminRecaptcha() {
+      resetAdminRecaptcha();
+      adminMfaRecaptcha = new RecaptchaVerifier(auth, "adminMfaRecaptcha", {
+        size: "normal",
+        callback: () => clearAdminMfaError(),
+        "expired-callback": () => showAdminMfaError("reCAPTCHA expired. Please verify again.")
+      });
+      await adminMfaRecaptcha.render();
+    }
+
+    document.getElementById("adminMfaSendButton").onclick = async () => {
+      clearAdminMfaError();
+      const phone = document.getElementById("adminMfaPhone").value.trim();
+      if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+        showAdminMfaError("Enter a valid mobile number with country code, e.g. +91XXXXXXXXXX.");
+        return;
+      }
+      const user = auth.currentUser;
+      if (!user) { showAdminMfaError("Your admin session expired. Please log in again."); return; }
+      const button = document.getElementById("adminMfaSendButton");
+      button.disabled = true; button.textContent = "SENDING…";
+      try {
+        await createAdminRecaptcha();
+        const session = await multiFactor(user).getSession();
+        const provider = new PhoneAuthProvider(auth);
+        adminMfaVerificationId = await provider.verifyPhoneNumber(
+          { phoneNumber: phone, session }, adminMfaRecaptcha
+        );
+        adminMfaPhoneNumber = phone;
+        document.getElementById("adminMfaCodeGroup").style.display = "block";
+        document.getElementById("adminMfaVerifyButton").style.display = "block";
+        button.style.display = "none";
+        document.getElementById("adminMfaDescription").textContent =
+          `A verification code was sent to ${phone}. Enter it below to finish securing Admin Login.`;
+        showAdminMfaError("");
+      } catch (error) {
+        console.error("Admin MFA SMS send failed:", error);
+        showAdminMfaError(error?.message || "Could not send SMS. Check Firebase MFA settings and phone number.");
+        resetAdminRecaptcha();
+      } finally {
+        button.disabled = false; button.textContent = "SEND SMS CODE";
+      }
+    };
+
+    document.getElementById("adminMfaVerifyButton").onclick = async () => {
+      clearAdminMfaError();
+      const code = document.getElementById("adminMfaCode").value.trim();
+      if (!/^\d{6}$/.test(code)) { showAdminMfaError("Enter the 6-digit SMS code."); return; }
+      const button = document.getElementById("adminMfaVerifyButton");
+      button.disabled = true; button.textContent = "VERIFYING…";
+      try {
+        const phoneCredential = PhoneAuthProvider.credential(adminMfaVerificationId, code);
+        const assertion = PhoneMultiFactorGenerator.assertion(phoneCredential);
+        if (adminMfaMode === "challenge") {
+          if (!adminMfaResolver) throw new Error("Your verification session expired. Please log in again.");
+          const result = await adminMfaResolver.resolveSignIn(assertion);
+          adminMfaResolver = null;
+          showAdminDashboard(result.user);
+        } else {
+          const user = auth.currentUser;
+          if (!user) throw new Error("Your admin session expired. Please log in again.");
+          await multiFactor(user).enroll(assertion, "Aaradhya Mart Admin Phone");
+          showAdminDashboard(user);
+          showToast("Admin SMS verification enabled!");
+        }
+      } catch (error) {
+        console.error("Admin MFA verification failed:", error);
+        showAdminMfaError(error?.message || "OTP verification failed. Please try again.");
+      } finally {
+        button.disabled = false; button.textContent = "VERIFY & CONTINUE";
+      }
+    };
+
+    document.getElementById("adminMfaCancelButton").onclick = async () => {
+      adminMfaResolver = null;
+      resetAdminRecaptcha();
+      try { await signOut(auth); } catch (e) { console.error(e); }
+    };
+
     document.getElementById("loginButton").onclick = async () => {
-      const email = document.getElementById("adminEmail").value;
+      const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPass").value;
       const err = document.getElementById("loginError");
       err.style.display = "none";
-      try { await signInWithEmailAndPassword(auth, email, pass); }
-      catch (e) { err.textContent = "Login failed: " + e.message; err.style.display = "block"; }
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        if (e.code === "auth/multi-factor-auth-required") {
+          try {
+            adminMfaResolver = getMultiFactorResolver(auth, e);
+            const hint = adminMfaResolver.hints.find(
+              item => item.factorId === PhoneMultiFactorGenerator.FACTOR_ID
+            );
+            if (!hint) throw new Error("No enrolled SMS factor was found for this admin account.");
+            showAdminMfaScreen("challenge", hint.phoneNumber);
+            await createAdminRecaptcha();
+            const provider = new PhoneAuthProvider(auth);
+            adminMfaVerificationId = await provider.verifyPhoneNumber(
+              { multiFactorHint: hint, session: adminMfaResolver.session },
+              adminMfaRecaptcha
+            );
+            document.getElementById("adminMfaCodeGroup").style.display = "block";
+            document.getElementById("adminMfaVerifyButton").style.display = "block";
+          } catch (mfaError) {
+            console.error("Admin MFA challenge setup failed:", mfaError);
+            showAdminMfaError(mfaError?.message || "Could not start SMS verification.");
+          }
+        } else {
+          err.textContent = "Login failed: " + (e.message || "Please check your credentials.");
+          err.style.display = "block";
+        }
+      }
     };
-    document.getElementById("logoutButton").onclick = () => { signOut(auth); };
+
+        document.getElementById("logoutButton").onclick = () => { signOut(auth); };
 
     window.switchMainTab = function(tabName, btnElement) {
       document.querySelectorAll('.main-tab-btn').forEach(btn => btn.classList.remove('active'));
