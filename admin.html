@@ -339,6 +339,11 @@
     #adminMfaScreen button:disabled{opacity:.65;cursor:wait}
   </style>
 
+  <style id="aaradhya-admin-email-verification-style">
+    #adminEmailVerifyPanel .btn-login{width:100%;white-space:normal;line-height:1.35;padding:13px 10px}
+    #adminEmailVerifyStatus{overflow-wrap:anywhere}
+  </style>
+
 </head>
 <body>
 
@@ -376,6 +381,13 @@
       <div class="login-card">
         <h2 id="adminMfaTitle">Secure Admin Login</h2>
         <p id="adminMfaDescription">Add a mobile number to protect the Admin Dashboard with SMS verification.</p>
+        <div id="adminEmailVerifyPanel" style="display:none;text-align:left;margin:16px 0;">
+          <p id="adminEmailVerifyStatus" style="font-size:13px;color:#475569;line-height:1.5;">
+            Verify your Admin email address before setting up SMS verification.
+          </p>
+          <button class="btn-login" id="adminSendVerifyEmailButton" type="button">SEND VERIFICATION EMAIL</button>
+          <button class="btn-login" id="adminCheckVerifiedButton" type="button" style="margin-top:10px;">I HAVE VERIFIED — CONTINUE</button>
+        </div>
         <div class="input-group" id="adminMfaPhoneGroup">
           <label for="adminMfaPhone">Admin mobile number (include country code)</label>
           <input id="adminMfaPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91XXXXXXXXXX">
@@ -709,7 +721,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, getDoc, setDoc, addDoc, deleteDoc, updateDoc, increment, query, where, orderBy, runTransaction, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     import {
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification, reload,
       multiFactor, PhoneAuthProvider, PhoneMultiFactorGenerator,
       RecaptchaVerifier, getMultiFactorResolver
     } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
@@ -776,6 +788,7 @@
         mode === "challenge"
           ? `Enter the SMS code sent to ${phoneHint || "your enrolled admin mobile number"}.`
           : "Set up SMS verification for this Admin account. This is required before opening the dashboard.";
+      document.getElementById("adminEmailVerifyPanel").style.display = "none";
       document.getElementById("adminMfaPhoneGroup").style.display = mode === "challenge" ? "none" : "block";
       document.getElementById("adminMfaCodeGroup").style.display = "none";
       document.getElementById("adminMfaSendButton").style.display = mode === "challenge" ? "none" : "block";
@@ -790,20 +803,37 @@
       document.getElementById("adminView").style.display = "block";
       if (user) loadProducts();
     }
+    function showAdminEmailVerification(user) {
+      showAdminMfaScreen("enroll");
+      document.getElementById("adminMfaTitle").textContent = "Verify Admin Email";
+      document.getElementById("adminMfaDescription").textContent =
+        "Email verification is required before SMS security can be enabled.";
+      document.getElementById("adminEmailVerifyPanel").style.display = "block";
+      document.getElementById("adminEmailVerifyStatus").textContent =
+        `Signed in as ${user.email || "Admin"}. Check your inbox and spam folder for the Firebase verification link.`;
+      document.getElementById("adminMfaPhoneGroup").style.display = "none";
+      document.getElementById("adminMfaCodeGroup").style.display = "none";
+      document.getElementById("adminMfaSendButton").style.display = "none";
+      document.getElementById("adminMfaVerifyButton").style.display = "none";
+    }
+
     function adminHasSmsMfa(user) {
       return !!user && multiFactor(user).enrolledFactors.some(
         factor => factor.factorId === PhoneMultiFactorGenerator.FACTOR_ID
       );
     }
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       if (!user) {
         document.getElementById("loginScreenView").style.display = "flex";
         document.getElementById("adminMfaScreen").style.display = "none";
         document.getElementById("adminView").style.display = "none";
         return;
       }
-      if (adminHasSmsMfa(user)) {
+      try { await reload(user); } catch (refreshError) { console.warn("Could not refresh Admin account:", refreshError); }
+      if (!user.emailVerified) {
+        showAdminEmailVerification(user);
+      } else if (adminHasSmsMfa(user)) {
         showAdminDashboard(user);
       } else {
         showAdminMfaScreen("enroll");
@@ -819,6 +849,46 @@
       });
       await adminMfaRecaptcha.render();
     }
+
+    document.getElementById("adminSendVerifyEmailButton").onclick = async () => {
+      clearAdminMfaError();
+      const user = auth.currentUser;
+      if (!user) { showAdminMfaError("Admin session expired. Please log in again."); return; }
+      const button = document.getElementById("adminSendVerifyEmailButton");
+      button.disabled = true; button.textContent = "SENDING…";
+      try {
+        await sendEmailVerification(user);
+        document.getElementById("adminEmailVerifyStatus").textContent =
+          `Verification email sent to ${user.email}. Open the link in that email, then return here and select “I HAVE VERIFIED — CONTINUE”. Check Spam/Junk if it is not in Inbox.`;
+      } catch (error) {
+        console.error("Admin email verification send failed:", error);
+        showAdminMfaError(error?.message || "Could not send verification email. Please try again later.");
+      } finally {
+        button.disabled = false; button.textContent = "RESEND VERIFICATION EMAIL";
+      }
+    };
+
+    document.getElementById("adminCheckVerifiedButton").onclick = async () => {
+      clearAdminMfaError();
+      const button = document.getElementById("adminCheckVerifiedButton");
+      button.disabled = true; button.textContent = "CHECKING…";
+      try {
+        const user = auth.currentUser;
+        if (!user) throw new Error("Admin session expired. Please log in again.");
+        await reload(user);
+        if (!user.emailVerified) {
+          showAdminMfaError("Email is not verified yet. Open the verification link in your inbox, then try again.");
+          return;
+        }
+        if (adminHasSmsMfa(user)) showAdminDashboard(user);
+        else showAdminMfaScreen("enroll");
+      } catch (error) {
+        console.error("Admin email verification check failed:", error);
+        showAdminMfaError(error?.message || "Could not check email verification status.");
+      } finally {
+        button.disabled = false; button.textContent = "I HAVE VERIFIED — CONTINUE";
+      }
+    };
 
     document.getElementById("adminMfaSendButton").onclick = async () => {
       clearAdminMfaError();
